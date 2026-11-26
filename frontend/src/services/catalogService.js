@@ -105,6 +105,14 @@ export async function getPersonalizedProductBuyGuidance(
   return response.data;
 }
 
+export async function getProductReviewInsights(productId) {
+  const response = await apiClient.get(
+    `/products/${productId}/review-insights`,
+    { timeout: 120000 },
+  );
+  return response.data;
+}
+
 export async function getProductReviews(productId, params = {}) {
   const response = await apiClient.get(
     `/products/${productId}/reviews`,

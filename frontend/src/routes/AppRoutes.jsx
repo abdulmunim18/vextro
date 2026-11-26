@@ -17,6 +17,7 @@ const HowItWorksPage = lazy(() => import("../pages/HowItWorksPage"));
 const LoginPage = lazy(() => import("../pages/LoginPage"));
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
 const PriceAlertsPage = lazy(() => import("../pages/PriceAlertsPage"));
+const RecommendationsPage = lazy(() => import("../pages/RecommendationsPage"));
 const PriceAlertsInfoPage = lazy(() => import("../pages/PriceAlertsInfoPage"));
 const PrivacyPage = lazy(() => import("../pages/PrivacyPage"));
 const ProductDetailPage = lazy(() => import("../pages/ProductDetailPage"));
@@ -108,6 +109,10 @@ function AppRoutes() {
           <Route
             path="alerts"
             element={<PriceAlertsPage />}
+          />
+          <Route
+            path="recommendations"
+            element={<RecommendationsPage />}
           />
           <Route
             path="assistant"

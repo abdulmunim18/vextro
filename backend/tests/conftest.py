@@ -214,6 +214,79 @@ def prepare_test_database() -> Generator[None, None, None]:
             ),
         ]
 
+        # As migration c4d8e2a91f70 seeds them.
+        child_categories += [
+            Category(
+                parent_id=electronics.id,
+                name=name,
+                slug=slug,
+                is_active=True,
+            )
+            for name, slug in (
+                ("Cameras", "cameras"),
+                ("Gaming", "gaming"),
+                ("Monitors", "monitors"),
+                ("Printers", "printers"),
+            )
+        ]
+        for parent_name, parent_slug, children in (
+            (
+                "Fashion",
+                "fashion",
+                (
+                    ("Men's Clothing", "mens-clothing"),
+                    ("Women's Clothing", "womens-clothing"),
+                    ("Kids' Clothing", "kids-clothing"),
+                    ("Watches", "watches"),
+                    ("Bags & Luggage", "bags-and-luggage"),
+                    ("Jewellery", "jewellery"),
+                    ("Sunglasses", "sunglasses"),
+                ),
+            ),
+            (
+                "Cosmetics",
+                "cosmetics",
+                (
+                    ("Makeup", "makeup"),
+                    ("Skincare", "skincare"),
+                    ("Hair Care", "hair-care"),
+                    ("Fragrances", "fragrances"),
+                    ("Personal Care", "personal-care"),
+                ),
+            ),
+            (
+                "Shoes",
+                "shoes",
+                (
+                    ("Sneakers", "sneakers"),
+                    ("Sandals", "sandals"),
+                    ("Formal Shoes", "formal-shoes"),
+                    ("Kids' Shoes", "kids-shoes"),
+                ),
+            ),
+            (
+                "Home & Living",
+                "home-and-living",
+                (
+                    ("Furniture", "furniture"),
+                    ("Kitchen & Dining", "kitchen"),
+                    ("Bedding", "bedding"),
+                ),
+            ),
+        ):
+            parent = Category(name=parent_name, slug=parent_slug, is_active=True)
+            database_session.add(parent)
+            database_session.flush()
+            child_categories.extend(
+                Category(
+                    parent_id=parent.id,
+                    name=name,
+                    slug=slug,
+                    is_active=True,
+                )
+                for name, slug in children
+            )
+
         brand_names = [
             "Apple",
             "Samsung",

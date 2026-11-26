@@ -1,0 +1,240 @@
+{
+  "source": "amazon_luxury_beauty_2018_5core",
+  "dataset": "smartcat/Amazon_Luxury_Beauty_2018",
+  "signal": {
+    "kind": "explicit_ratings",
+    "values": "Amazon overall stars from 1 to 5",
+    "missing": "Unobserved user-product pairs are omitted. They are not zeros.",
+    "not_used": "View, click, and purchase weights are not these values. This file has no such events."
+  },
+  "split": "Each user's latest rating is the test row when the user has at least two ratings.",
+  "counts": {
+    "ratings": 42863,
+    "users": 6107,
+    "products_in_ratings": 6085,
+    "catalog_products": 12111,
+    "train_ratings": 36761,
+    "test_ratings": 6102,
+    "test_products_in_catalog": 6092,
+    "ratings_per_user_median": 5
+  },
+  "metadata_rows": 12299,
+  "catalog_products_without_brand": 12099,
+  "rating_counts": {
+    "1": 1746,
+    "2": 2088,
+    "3": 4659,
+    "4": 8854,
+    "5": 25516
+  },
+  "timestamp_min": "2004-06-29 00:00:00+00:00",
+  "timestamp_max": "2018-09-24 00:00:00+00:00",
+  "chance_hit_rate_at_5": 0.000906,
+  "metrics": [
+    {
+      "model": "popularity",
+      "rating_prediction": {
+        "rows": 6102,
+        "rmse": 1.228052,
+        "mae": 0.901465
+      },
+      "hit_rate": {
+        "rows": 6102,
+        "eligible_rows": 6092,
+        "hits": 20,
+        "hit_rate": 0.003283,
+        "absent_from_model": 637,
+        "limit": 5
+      }
+    },
+    {
+      "model": "item_based",
+      "rating_prediction": {
+        "rows": 6102,
+        "rmse": 1.144656,
+        "mae": 0.742242
+      },
+      "hit_rate": {
+        "rows": 6102,
+        "eligible_rows": 6092,
+        "hits": 612,
+        "hit_rate": 0.10046,
+        "absent_from_model": 637,
+        "limit": 5
+      }
+    },
+    {
+      "model": "user_based",
+      "rating_prediction": {
+        "rows": 6102,
+        "rmse": 1.077936,
+        "mae": 0.676531
+      },
+      "hit_rate": {
+        "rows": 6102,
+        "eligible_rows": 6092,
+        "hits": 159,
+        "hit_rate": 0.0261,
+        "absent_from_model": 637,
+        "limit": 5
+      }
+    },
+    {
+      "model": "matrix_factorization",
+      "rating_prediction": {
+        "rows": 6102,
+        "rmse": 1.041881,
+        "mae": 0.75285
+      },
+      "hit_rate": {
+        "rows": 6102,
+        "eligible_rows": 6092,
+        "hits": 28,
+        "hit_rate": 0.004596,
+        "absent_from_model": 637,
+        "limit": 5
+      }
+    }
+  ],
+  "selected_model": "item_based",
+  "selection_rule": "Choose the highest hit rate at 5. If two models are within 0.01, choose the lower RMSE. If still within 0.01 RMSE, choose item-based collaborative filtering.",
+  "cold_start": {
+    "new_user": "No collaborative recommendation. The model has no ratings to compare.",
+    "new_product": "A product with no training ratings is absent from the model and is not recommended."
+  },
+  "examples": [
+    {
+      "user_id": "AYXRDFDORQFBB",
+      "profile_status": "ready",
+      "recommendations": [
+        {
+          "product_id": "B00004U9V2",
+          "product_name": "Crabtree & Evelyn - Gardener's Ultra-Moisturising Hand Therapy Pump - 250g/8.8 OZ",
+          "brand": null,
+          "score": 5.0,
+          "supporting_ratings": 1,
+          "item_rating_count": 18,
+          "support_similarity": 0.046799,
+          "reason": "Recommended because it is rated similarly to blinc Eyebrow Mousse, Black (cosine 0.0468), which you rated."
+        },
+        {
+          "product_id": "B007CMQ9B8",
+          "product_name": "ColorProof Color Care Authority SuperRich Moisture Conditioner",
+          "brand": null,
+          "score": 5.0,
+          "supporting_ratings": 1,
+          "item_rating_count": 14,
+          "support_similarity": 0.019624,
+          "reason": "Recommended because it is rated similarly to blinc Eyebrow Mousse, Black (cosine 0.0196), which you rated."
+        },
+        {
+          "product_id": "B00FRERO7G",
+          "product_name": "Crabtree & Evelyn Gardeners Ultra-Moisturising Hand Cream Therapy - 3.5 oz",
+          "brand": null,
+          "score": 5.0,
+          "supporting_ratings": 1,
+          "item_rating_count": 11,
+          "support_similarity": 0.053828,
+          "reason": "Recommended because it is rated similarly to blinc Eyebrow Mousse, Black (cosine 0.0538), which you rated."
+        },
+        {
+          "product_id": "B001RVJIP4",
+          "product_name": "Elemis Specialty Exfoliators Skin Buff-50 ml",
+          "brand": null,
+          "score": 5.0,
+          "supporting_ratings": 1,
+          "item_rating_count": 5,
+          "support_similarity": 0.243883,
+          "reason": "Recommended because it is rated similarly to blinc Eyebrow Mousse, Black (cosine 0.2439), which you rated."
+        },
+        {
+          "product_id": "B00BMR1BQC",
+          "product_name": "ELEMIS Pro-Collagen Cleansing Balm, Super Cleansing Treatment Balm",
+          "brand": null,
+          "score": 5.0,
+          "supporting_ratings": 1,
+          "item_rating_count": 4,
+          "support_similarity": 0.249589,
+          "reason": "Recommended because it is rated similarly to blinc Eyebrow Mousse, Black (cosine 0.2496), which you rated."
+        }
+      ],
+      "cold_start": false,
+      "history_source": "amazon_luxury_beauty_2018_5core",
+      "history_count": 4,
+      "example_role": "median_history"
+    },
+    {
+      "user_id": "A2GJX2KCUSR0EI",
+      "profile_status": "ready",
+      "recommendations": [
+        {
+          "product_id": "B000O5RVJO",
+          "product_name": "Mario Badescu Buffering Lotion, 1 oz.",
+          "brand": null,
+          "score": 5.0,
+          "supporting_ratings": 3,
+          "item_rating_count": 55,
+          "support_similarity": 0.130262,
+          "reason": "Recommended because it is rated similarly to Mario Badescu Alpha Grapefruit Cleansing Lotion (cosine 0.1303), which you rated."
+        },
+        {
+          "product_id": "B01DQG3DFI",
+          "product_name": "butter LONDON Nail Lacquer",
+          "brand": null,
+          "score": 5.0,
+          "supporting_ratings": 3,
+          "item_rating_count": 52,
+          "support_similarity": 0.672065,
+          "reason": "Recommended because it is rated similarly to butter LONDON Trend Nail Lacquer (cosine 0.6721), which you rated."
+        },
+        {
+          "product_id": "B000O7NP38",
+          "product_name": "PHYTOVOLUME ACTIF Botanical Volumizing Spray | Paraben Free & Sulfate Free | Heat - Activated, Blow Drying, Weightless | For Fine Hair | Voluminous Hair, Plumps Hair | Keratin",
+          "brand": null,
+          "score": 5.0,
+          "supporting_ratings": 3,
+          "item_rating_count": 21,
+          "support_similarity": 0.095897,
+          "reason": "Recommended because it is rated similarly to LIFTLAB Lift + Moisturize Daily Cream (cosine 0.0959), which you rated."
+        },
+        {
+          "product_id": "B000J27ADE",
+          "product_name": "JAPONESQUE Makeup Brush Cleanser",
+          "brand": null,
+          "score": 5.0,
+          "supporting_ratings": 3,
+          "item_rating_count": 17,
+          "support_similarity": 0.023325,
+          "reason": "Recommended because it is rated similarly to Zoya Nail Polish Tickled & Bubbly - Summer 2014 Collection (cosine 0.0233), which you rated."
+        },
+        {
+          "product_id": "B000PHKE0O",
+          "product_name": "OPI Nail Files",
+          "brand": null,
+          "score": 5.0,
+          "supporting_ratings": 3,
+          "item_rating_count": 12,
+          "support_similarity": 0.099241,
+          "reason": "Recommended because it is rated similarly to butter LONDON Trend Nail Lacquer (cosine 0.0992), which you rated."
+        }
+      ],
+      "cold_start": false,
+      "history_source": "amazon_luxury_beauty_2018_5core",
+      "history_count": 118,
+      "example_role": "most_ratings"
+    },
+    {
+      "user_id": "new-user",
+      "profile_status": "no_interactions",
+      "recommendations": [],
+      "cold_start": true,
+      "history_source": "none",
+      "example_role": "no_interactions"
+    },
+    {
+      "product_id": "B0000531EN",
+      "in_model": false,
+      "note": "This catalog product has no training ratings, so collaborative filtering cannot score it."
+    }
+  ]
+}

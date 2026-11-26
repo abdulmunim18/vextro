@@ -1,0 +1,706 @@
+{
+  "model_version": "demand-sarima-v1",
+  "target": "daily_demand in units for each product_id",
+  "dataset_label": "synthetic rohiteng Amazon sales file, not a VEXTRO sales history",
+  "selected_sarima": {
+    "name": "sarima_(1, 0, 1)x(1, 0, 0, 7)_trend_c",
+    "order": [
+      1,
+      0,
+      1
+    ],
+    "seasonal_order": [
+      1,
+      0,
+      0,
+      7
+    ],
+    "trend": "c",
+    "selection_score": 2.844208
+  },
+  "recommended_model": "sarima_(1, 0, 1)x(1, 0, 0, 7)_trend_c",
+  "best_baseline": "historical_mean",
+  "validation_origin": "2023-06-30",
+  "test_origin": "2024-03-30",
+  "horizon_days": 30,
+  "horizons": [
+    7,
+    14,
+    30
+  ],
+  "candidate_policy": "Nonseasonal candidates use autoregressive and moving-average orders of 0 or 1, and differencing of 0 or 1. A model with no differencing includes a constant level. A differenced model is fit once without drift and once with a constant drift. Weekly seasonal terms of order 0 or 1 are then added to the nonseasonal specification with the best validation score. Their period is 7 days. A SARIMA period of 365 is not fit. The prepared market series has lag-365 autocorrelation 0.02268. The yearly comparison is the seasonal naive baseline, which repeats the demand from 365 days earlier. If the mean absolute training residual autocorrelation at lag 2 exceeds 0.1, one additional autoregressive term is scored on validation before the test window is opened. The selection score averages the horizon MAEs for each product, then averages across products. The test window is not used to choose the order.",
+  "external_regressors": {
+    "sarimax_fit": false,
+    "aligned_external_regressors": [],
+    "invoice_fields_present_but_not_used": [
+      "Discount",
+      "Tax",
+      "ShippingCost",
+      "TotalAmount",
+      "UnitPrice"
+    ],
+    "countries_per_city": {
+      "count": 20,
+      "min": 5.0,
+      "p25": 5.0,
+      "median": 5.0,
+      "mean": 5.0,
+      "p75": 5.0,
+      "max": 5.0
+    },
+    "reason": "Temperature, rainfall, holiday, and promotion columns are not in the sales file. Discount, tax, shipping, unit price, and total amount belong to the observed order, and their future values are not known on the forecast date. The inspection found that every city is paired with all five countries, so a weather or holiday series has no single place to join. The weekly cycle is tested with the seasonal SARIMA terms and the seasonal naive baselines."
+  },
+  "saved_fit": "The saved model is fit through each product's last observed day, so it can forecast beyond the sample. The test metrics come from the separate fit that stopped on the last validation day.",
+  "parameters": [
+    {
+      "product_id": "P00001",
+      "converged": true,
+      "aic": 9662.951173,
+      "bic": 9690.49785,
+      "params": {
+        "intercept": 5.244007,
+        "ar.L1": -0.683992,
+        "ma.L1": 0.661465,
+        "ar.S.L7": -0.003339,
+        "sigma2": 11.604151
+      }
+    },
+    {
+      "product_id": "P00002",
+      "converged": true,
+      "aic": 9566.124665,
+      "bic": 9593.671341,
+      "params": {
+        "intercept": 3.207939,
+        "ar.L1": -0.031961,
+        "ma.L1": 0.033388,
+        "ar.S.L7": -0.033396,
+        "sigma2": 11.004994
+      }
+    },
+    {
+      "product_id": "P00003",
+      "converged": true,
+      "aic": 9628.928152,
+      "bic": 9656.472088,
+      "params": {
+        "intercept": 4.023705,
+        "ar.L1": -0.245793,
+        "ma.L1": 0.295432,
+        "ar.S.L7": -0.030889,
+        "sigma2": 11.423232
+      }
+    },
+    {
+      "product_id": "P00004",
+      "converged": true,
+      "aic": 9484.267048,
+      "bic": 9511.813724,
+      "params": {
+        "intercept": 2.323152,
+        "ar.L1": 0.179885,
+        "ma.L1": -0.198299,
+        "ar.S.L7": 0.048136,
+        "sigma2": 10.522153
+      }
+    },
+    {
+      "product_id": "P00005",
+      "converged": true,
+      "aic": 9655.798993,
+      "bic": 9683.337443,
+      "params": {
+        "intercept": 4.681404,
+        "ar.L1": -0.543259,
+        "ma.L1": 0.498204,
+        "ar.S.L7": 0.032233,
+        "sigma2": 11.660202
+      }
+    },
+    {
+      "product_id": "P00006",
+      "converged": true,
+      "aic": 9496.838167,
+      "bic": 9524.379361,
+      "params": {
+        "intercept": 4.692661,
+        "ar.L1": -0.535376,
+        "ma.L1": 0.506862,
+        "ar.S.L7": 0.019904,
+        "sigma2": 10.655558
+      }
+    },
+    {
+      "product_id": "P00007",
+      "converged": true,
+      "aic": 9730.836238,
+      "bic": 9758.380174,
+      "params": {
+        "intercept": 2.02115,
+        "ar.L1": 0.36205,
+        "ma.L1": -0.389404,
+        "ar.S.L7": -0.005656,
+        "sigma2": 12.079186
+      }
+    },
+    {
+      "product_id": "P00008",
+      "converged": true,
+      "aic": 9647.935018,
+      "bic": 9675.481694,
+      "params": {
+        "intercept": 0.791376,
+        "ar.L1": 0.754041,
+        "ma.L1": -0.727456,
+        "ar.S.L7": -0.033845,
+        "sigma2": 11.511953
+      }
+    },
+    {
+      "product_id": "P00009",
+      "converged": true,
+      "aic": 9605.093818,
+      "bic": 9632.637754,
+      "params": {
+        "intercept": 3.502739,
+        "ar.L1": -0.139431,
+        "ma.L1": 0.168343,
+        "ar.S.L7": 0.00558,
+        "sigma2": 11.276901
+      }
+    },
+    {
+      "product_id": "P00010",
+      "converged": true,
+      "aic": 9521.909096,
+      "bic": 9549.447546,
+      "params": {
+        "intercept": 3.16416,
+        "ar.L1": -0.046032,
+        "ma.L1": 0.023551,
+        "ar.S.L7": 0.016787,
+        "sigma2": 10.834139
+      }
+    },
+    {
+      "product_id": "P00011",
+      "converged": true,
+      "aic": 9529.423756,
+      "bic": 9556.96495,
+      "params": {
+        "intercept": 2.92803,
+        "ar.L1": 0.039187,
+        "ma.L1": -0.060982,
+        "ar.S.L7": -0.03288,
+        "sigma2": 10.847611
+      }
+    },
+    {
+      "product_id": "P00012",
+      "converged": true,
+      "aic": 9591.782569,
+      "bic": 9619.323762,
+      "params": {
+        "intercept": 3.341212,
+        "ar.L1": -0.101924,
+        "ma.L1": 0.077659,
+        "ar.S.L7": 0.022756,
+        "sigma2": 11.225163
+      }
+    },
+    {
+      "product_id": "P00013",
+      "converged": true,
+      "aic": 9572.321369,
+      "bic": 9599.862563,
+      "params": {
+        "intercept": 3.005321,
+        "ar.L1": 0.039154,
+        "ma.L1": -0.020643,
+        "ar.S.L7": 0.007337,
+        "sigma2": 11.105836
+      }
+    },
+    {
+      "product_id": "P00014",
+      "converged": true,
+      "aic": 9603.191462,
+      "bic": 9630.738138,
+      "params": {
+        "intercept": 2.791438,
+        "ar.L1": 0.148024,
+        "ma.L1": -0.099778,
+        "ar.S.L7": -0.060179,
+        "sigma2": 11.231266
+      }
+    },
+    {
+      "product_id": "P00015",
+      "converged": true,
+      "aic": 9557.220588,
+      "bic": 9584.759038,
+      "params": {
+        "intercept": 3.113393,
+        "ar.L1": 0.000923,
+        "ma.L1": 0.022286,
+        "ar.S.L7": 0.002308,
+        "sigma2": 11.046229
+      }
+    },
+    {
+      "product_id": "P00016",
+      "converged": true,
+      "aic": 9625.238793,
+      "bic": 9652.785469,
+      "params": {
+        "intercept": 4.574483,
+        "ar.L1": -0.504375,
+        "ma.L1": 0.527944,
+        "ar.S.L7": 0.010504,
+        "sigma2": 11.367314
+      }
+    },
+    {
+      "product_id": "P00017",
+      "converged": true,
+      "aic": 9718.355647,
+      "bic": 9745.902324,
+      "params": {
+        "intercept": 3.000468,
+        "ar.L1": 0.079049,
+        "ma.L1": -0.082667,
+        "ar.S.L7": -0.025695,
+        "sigma2": 11.962089
+      }
+    },
+    {
+      "product_id": "P00018",
+      "converged": true,
+      "aic": 9690.906123,
+      "bic": 9718.452799,
+      "params": {
+        "intercept": 3.20067,
+        "ar.L1": -0.001132,
+        "ma.L1": 0.013501,
+        "ar.S.L7": -0.010779,
+        "sigma2": 11.783748
+      }
+    },
+    {
+      "product_id": "P00019",
+      "converged": true,
+      "aic": 9739.548965,
+      "bic": 9767.092901,
+      "params": {
+        "intercept": 3.206114,
+        "ar.L1": -0.022329,
+        "ma.L1": 0.034905,
+        "ar.S.L7": 0.037792,
+        "sigma2": 12.137196
+      }
+    },
+    {
+      "product_id": "P00020",
+      "converged": true,
+      "aic": 9631.629225,
+      "bic": 9659.173161,
+      "params": {
+        "intercept": 3.10046,
+        "ar.L1": 0.042475,
+        "ma.L1": -0.049181,
+        "ar.S.L7": -0.034496,
+        "sigma2": 11.440137
+      }
+    },
+    {
+      "product_id": "P00021",
+      "converged": true,
+      "aic": 9588.717343,
+      "bic": 9616.261279,
+      "params": {
+        "intercept": 2.065239,
+        "ar.L1": 0.316392,
+        "ma.L1": -0.326106,
+        "ar.S.L7": -0.011488,
+        "sigma2": 11.168752
+      }
+    },
+    {
+      "product_id": "P00022",
+      "converged": true,
+      "aic": 9685.778519,
+      "bic": 9713.322454,
+      "params": {
+        "intercept": 3.264371,
+        "ar.L1": -0.028206,
+        "ma.L1": 0.025404,
+        "ar.S.L7": 0.013022,
+        "sigma2": 11.784919
+      }
+    },
+    {
+      "product_id": "P00023",
+      "converged": true,
+      "aic": 9604.667539,
+      "bic": 9632.211475,
+      "params": {
+        "intercept": 0.078316,
+        "ar.L1": 0.974717,
+        "ma.L1": -0.991987,
+        "ar.S.L7": 0.008413,
+        "sigma2": 11.270048
+      }
+    },
+    {
+      "product_id": "P00024",
+      "converged": true,
+      "aic": 9740.656573,
+      "bic": 9768.203249,
+      "params": {
+        "intercept": 0.587641,
+        "ar.L1": 0.811529,
+        "ma.L1": -0.786908,
+        "ar.S.L7": -0.008953,
+        "sigma2": 12.106546
+      }
+    },
+    {
+      "product_id": "P00025",
+      "converged": true,
+      "aic": 9503.940954,
+      "bic": 9531.482148,
+      "params": {
+        "intercept": 0.745833,
+        "ar.L1": 0.758715,
+        "ma.L1": -0.739982,
+        "ar.S.L7": -0.011603,
+        "sigma2": 10.694899
+      }
+    },
+    {
+      "product_id": "P00026",
+      "converged": true,
+      "aic": 9561.521503,
+      "bic": 9589.068179,
+      "params": {
+        "intercept": 3.080719,
+        "ar.L1": -0.04618,
+        "ma.L1": 0.014331,
+        "ar.S.L7": 0.013454,
+        "sigma2": 10.977012
+      }
+    },
+    {
+      "product_id": "P00027",
+      "converged": true,
+      "aic": 9489.2278,
+      "bic": 9516.771736,
+      "params": {
+        "intercept": 3.708003,
+        "ar.L1": -0.207544,
+        "ma.L1": 0.173857,
+        "ar.S.L7": -0.008146,
+        "sigma2": 10.581271
+      }
+    },
+    {
+      "product_id": "P00028",
+      "converged": true,
+      "aic": 9641.261128,
+      "bic": 9668.807804,
+      "params": {
+        "intercept": 3.068898,
+        "ar.L1": 0.041422,
+        "ma.L1": -0.012843,
+        "ar.S.L7": -0.03115,
+        "sigma2": 11.467127
+      }
+    },
+    {
+      "product_id": "P00029",
+      "converged": true,
+      "aic": 9548.246332,
+      "bic": 9575.793008,
+      "params": {
+        "intercept": 2.883345,
+        "ar.L1": 0.032493,
+        "ma.L1": -0.021472,
+        "ar.S.L7": 0.023127,
+        "sigma2": 10.89764
+      }
+    },
+    {
+      "product_id": "P00030",
+      "converged": true,
+      "aic": 9604.974485,
+      "bic": 9632.518421,
+      "params": {
+        "intercept": 4.798173,
+        "ar.L1": -0.615679,
+        "ma.L1": 0.586015,
+        "ar.S.L7": 0.015709,
+        "sigma2": 11.274346
+      }
+    },
+    {
+      "product_id": "P00031",
+      "converged": true,
+      "aic": 9733.255089,
+      "bic": 9760.801766,
+      "params": {
+        "intercept": 4.589699,
+        "ar.L1": -0.473962,
+        "ma.L1": 0.498142,
+        "ar.S.L7": 0.017478,
+        "sigma2": 12.060554
+      }
+    },
+    {
+      "product_id": "P00032",
+      "converged": true,
+      "aic": 9738.948274,
+      "bic": 9766.49495,
+      "params": {
+        "intercept": 5.986342,
+        "ar.L1": -0.857993,
+        "ma.L1": 0.836063,
+        "ar.S.L7": -0.012374,
+        "sigma2": 12.098042
+      }
+    },
+    {
+      "product_id": "P00033",
+      "converged": true,
+      "aic": 9619.721668,
+      "bic": 9647.265604,
+      "params": {
+        "intercept": 4.867153,
+        "ar.L1": -0.55031,
+        "ma.L1": 0.495934,
+        "ar.S.L7": -0.03572,
+        "sigma2": 11.365707
+      }
+    },
+    {
+      "product_id": "P00034",
+      "converged": true,
+      "aic": 9554.700769,
+      "bic": 9582.241963,
+      "params": {
+        "intercept": 3.189243,
+        "ar.L1": 0.015407,
+        "ma.L1": -0.012776,
+        "ar.S.L7": -0.030357,
+        "sigma2": 10.999183
+      }
+    },
+    {
+      "product_id": "P00035",
+      "converged": true,
+      "aic": 9457.472508,
+      "bic": 9485.016443,
+      "params": {
+        "intercept": 2.918067,
+        "ar.L1": 0.020664,
+        "ma.L1": -0.020414,
+        "ar.S.L7": 0.013528,
+        "sigma2": 10.398363
+      }
+    },
+    {
+      "product_id": "P00036",
+      "converged": true,
+      "aic": 9593.307762,
+      "bic": 9620.854438,
+      "params": {
+        "intercept": 3.325275,
+        "ar.L1": -0.06751,
+        "ma.L1": 0.050108,
+        "ar.S.L7": 0.010444,
+        "sigma2": 11.170126
+      }
+    },
+    {
+      "product_id": "P00037",
+      "converged": true,
+      "aic": 9812.446025,
+      "bic": 9839.989961,
+      "params": {
+        "intercept": 2.259859,
+        "ar.L1": 0.300534,
+        "ma.L1": -0.270507,
+        "ar.S.L7": -0.006155,
+        "sigma2": 12.631441
+      }
+    },
+    {
+      "product_id": "P00038",
+      "converged": true,
+      "aic": 9545.049283,
+      "bic": 9572.595959,
+      "params": {
+        "intercept": 3.005186,
+        "ar.L1": -0.026183,
+        "ma.L1": 0.022691,
+        "ar.S.L7": 0.030601,
+        "sigma2": 10.878566
+      }
+    },
+    {
+      "product_id": "P00039",
+      "converged": true,
+      "aic": 9472.766341,
+      "bic": 9500.313017,
+      "params": {
+        "intercept": 5.82682,
+        "ar.L1": -0.927859,
+        "ma.L1": 0.939105,
+        "ar.S.L7": -0.016001,
+        "sigma2": 10.456253
+      }
+    },
+    {
+      "product_id": "P00040",
+      "converged": true,
+      "aic": 9676.412114,
+      "bic": 9703.95879,
+      "params": {
+        "intercept": 3.246279,
+        "ar.L1": -0.038249,
+        "ma.L1": 0.044439,
+        "ar.S.L7": 0.021128,
+        "sigma2": 11.690696
+      }
+    },
+    {
+      "product_id": "P00041",
+      "converged": true,
+      "aic": 9632.500189,
+      "bic": 9660.046865,
+      "params": {
+        "intercept": 1.081544,
+        "ar.L1": 0.654772,
+        "ma.L1": -0.636973,
+        "ar.S.L7": -0.008325,
+        "sigma2": 11.412909
+      }
+    },
+    {
+      "product_id": "P00042",
+      "converged": true,
+      "aic": 9701.221497,
+      "bic": 9728.765433,
+      "params": {
+        "intercept": 3.007937,
+        "ar.L1": -0.012657,
+        "ma.L1": 0.010858,
+        "ar.S.L7": 0.022942,
+        "sigma2": 11.88511
+      }
+    },
+    {
+      "product_id": "P00043",
+      "converged": true,
+      "aic": 9614.613928,
+      "bic": 9642.160605,
+      "params": {
+        "intercept": 3.046905,
+        "ar.L1": 0.009246,
+        "ma.L1": -0.001009,
+        "ar.S.L7": -0.004041,
+        "sigma2": 11.3012
+      }
+    },
+    {
+      "product_id": "P00044",
+      "converged": true,
+      "aic": 9492.323761,
+      "bic": 9519.85672,
+      "params": {
+        "intercept": 2.934221,
+        "ar.L1": 0.061074,
+        "ma.L1": -0.013609,
+        "ar.S.L7": -0.018421,
+        "sigma2": 10.720839
+      }
+    },
+    {
+      "product_id": "P00045",
+      "converged": true,
+      "aic": 9560.413213,
+      "bic": 9587.957149,
+      "params": {
+        "intercept": 4.986993,
+        "ar.L1": -0.680117,
+        "ma.L1": 0.715862,
+        "ar.S.L7": 0.035651,
+        "sigma2": 11.00221
+      }
+    },
+    {
+      "product_id": "P00046",
+      "converged": true,
+      "aic": 9531.522987,
+      "bic": 9559.061437,
+      "params": {
+        "intercept": 2.914916,
+        "ar.L1": 0.029188,
+        "ma.L1": -0.045619,
+        "ar.S.L7": -0.012265,
+        "sigma2": 10.891321
+      }
+    },
+    {
+      "product_id": "P00047",
+      "converged": true,
+      "aic": 9578.95139,
+      "bic": 9606.495326,
+      "params": {
+        "intercept": 3.310319,
+        "ar.L1": -0.019897,
+        "ma.L1": 0.01351,
+        "ar.S.L7": -0.014723,
+        "sigma2": 11.114546
+      }
+    },
+    {
+      "product_id": "P00048",
+      "converged": true,
+      "aic": 9648.600409,
+      "bic": 9676.133368,
+      "params": {
+        "intercept": 3.138273,
+        "ar.L1": 0.051902,
+        "ma.L1": -0.022191,
+        "ar.S.L7": -0.050172,
+        "sigma2": 11.68225
+      }
+    },
+    {
+      "product_id": "P00049",
+      "converged": true,
+      "aic": 9365.127341,
+      "bic": 9392.671276,
+      "params": {
+        "intercept": 0.540719,
+        "ar.L1": 0.812792,
+        "ma.L1": -0.778436,
+        "ar.S.L7": -0.007766,
+        "sigma2": 9.88345
+      }
+    },
+    {
+      "product_id": "P00050",
+      "converged": true,
+      "aic": 9540.143937,
+      "bic": 9567.690614,
+      "params": {
+        "intercept": 3.207207,
+        "ar.L1": -0.080642,
+        "ma.L1": 0.062385,
+        "ar.S.L7": 0.02215,
+        "sigma2": 10.849759
+      }
+    }
+  ]
+}

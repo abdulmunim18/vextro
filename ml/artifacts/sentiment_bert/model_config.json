@@ -1,0 +1,41 @@
+{
+  "model_name": "bert-base-uncased",
+  "fine_tuned": true,
+  "pretrained_checkpoint_has_sentiment_head": false,
+  "max_length": 128,
+  "learning_rate": 2e-05,
+  "weight_decay": 0.01,
+  "weight_decay_excluded": [
+    "bias",
+    "LayerNorm.weight"
+  ],
+  "optimizer": "AdamW",
+  "batch_size": 8,
+  "gradient_accumulation_steps": 2,
+  "effective_batch_size": 16,
+  "max_epochs": 3,
+  "best_epoch": 3,
+  "early_stopping_patience": 1,
+  "early_stopping_metric": "validation_macro_f1",
+  "warmup_ratio": 0.06,
+  "max_grad_norm": 1.0,
+  "mixed_precision": "fp16",
+  "class_weights": {
+    "negative": 1.2793869972229004,
+    "neutral": 4.701899528503418,
+    "positive": 0.49858012795448303
+  },
+  "seed": 42,
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "parameter_count": 109484547,
+  "train_rows": 56183,
+  "validation_rows": 12040,
+  "test_rows": 12164,
+  "training_reviews_longer_than_max_length": {
+    "reviews": 56183,
+    "longer_than_max_length": 7337,
+    "max_length": 128
+  },
+  "label_source": "rating_1_2_negative_3_neutral_4_5_positive"
+}

@@ -1,0 +1,13 @@
+{
+  "model_name": "ARIMA",
+  "model_version": "price-arima-v1",
+  "order": {
+    "p": 0,
+    "d": 1,
+    "q": 0
+  },
+  "selection": "Lowest training AIC, with a simpler model kept when it is within 2 AIC points.",
+  "seasonal_period_checked": 7,
+  "weekly_seasonality_supported": false,
+  "training_aic": 24.448633789271945
+}

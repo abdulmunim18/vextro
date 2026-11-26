@@ -6,3 +6,20 @@
 # statsmodels
 # transformers
 # pytest
+
+# Module 6.4 dataset preparation, local Jupyter:
+# pip install pandas pyarrow matplotlib statsmodels
+pandas
+pyarrow
+matplotlib
+statsmodels
+langdetect
+
+# Module 6.5 BERT fine-tuning. C: had about 0.04 GB free, so this was installed with:
+# python -m pip install --target D:\Work\kashif\.pydeps transformers==4.46.3
+transformers==4.46.3
+
+# Experimental LSTM only. The CUDA wheel is about 2.8 GB.
+# This machine's C: drive could not hold it, so it was installed with:
+# python -m pip install --target D:\Work\kashif\.pydeps torch --index-url https://download.pytorch.org/whl/cu128
+# The notebook adds .pydeps to the import path. Do not add a bare torch line here.

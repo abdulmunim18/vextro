@@ -1,0 +1,226 @@
+{
+  "source": {
+    "publisher": "Griko Nibras",
+    "title": "Amazon Cell Phones Reviews",
+    "license": "CC0: Public Domain",
+    "kaggle_url": "https://www.kaggle.com/datasets/grikomsn/amazon-cell-phones-reviews",
+    "downloaded_from": "https://github.com/cycnc35/AMZ-Cellphone-Review/blob/master/amz_cellphone_review/data/reviews.csv",
+    "items_downloaded_from": "https://github.com/cycnc35/AMZ-Cellphone-Review/blob/master/amz_cellphone_review/data/items.csv",
+    "download_note": "This machine has no Kaggle credentials. The files used are the reviews.csv and items.csv committed in cycnc35/AMZ-Cellphone-Review, whose README names the Griko Nibras Kaggle dataset. The measured row count is the count in these files. It is not the 67,987-review figure quoted in secondary descriptions of the Kaggle page."
+  },
+  "raw": {
+    "review_rows": 82815,
+    "review_columns": [
+      "asin",
+      "name",
+      "rating",
+      "date",
+      "verified",
+      "title",
+      "body",
+      "helpfulVotes"
+    ],
+    "item_rows": 792,
+    "item_columns": [
+      "asin",
+      "brand",
+      "title",
+      "url",
+      "image",
+      "rating",
+      "reviewUrl",
+      "totalReviews",
+      "prices"
+    ],
+    "unique_products": 792,
+    "products_in_item_file": 792,
+    "review_products_missing_from_items": 0,
+    "missing_review_text_body": 26,
+    "missing_review_title": 26,
+    "missing_title_and_body": 1,
+    "missing_reviewer_name": 6,
+    "missing_helpful_votes": 49681,
+    "missing_rating": 0,
+    "missing_date": 0,
+    "missing_product_id": 0,
+    "exact_duplicate_rows": 9,
+    "duplicate_product_reviewer_date_rating_text": 37,
+    "rating_counts": {
+      "1": 16429,
+      "2": 4907,
+      "3": 5757,
+      "4": 10710,
+      "5": 45012
+    },
+    "review_date_min": "2003-11-24",
+    "review_date_max": "2019-09-27",
+    "body_characters": {
+      "count": 82815,
+      "min": 0.0,
+      "p25": 43.0,
+      "median": 117.0,
+      "p75": 279.0,
+      "max": 27661.0,
+      "mean": 272.97805953027836
+    },
+    "combined_word_count": {
+      "count": 82815,
+      "min": 0.0,
+      "p25": 11.0,
+      "median": 27.0,
+      "p75": 59.0,
+      "max": 5305.0,
+      "mean": 55.67219706574896
+    },
+    "reviews_with_no_letter": 69,
+    "bodies_with_a_known_html_tag": 1,
+    "reviews_per_product": {
+      "count": 792,
+      "min": 1.0,
+      "p25": 10.0,
+      "median": 31.5,
+      "p75": 122.25,
+      "max": 984.0,
+      "mean": 104.56439393939394
+    },
+    "products_with_one_review": 44,
+    "verified_purchase_true": 75565,
+    "verified_purchase_false": 7250,
+    "reviewer_name_amazon_customer": 8822,
+    "unique_reviewer_names": 55972,
+    "brands": {
+      "Samsung": 397,
+      "Apple": 101,
+      "Motorola": 100,
+      "Nokia": 49,
+      "HUAWEI": 36,
+      "Google": 33,
+      "Sony": 29,
+      "Xiaomi": 27,
+      "ASUS": 13,
+      "OnePlus": 7
+    }
+  },
+  "fields_absent": [
+    "review_id",
+    "reviewer_id",
+    "sentiment_label"
+  ],
+  "label_rule": {
+    "negative": "1-2 stars",
+    "neutral": "3 stars",
+    "positive": "4-5 stars",
+    "label_source": "rating_1_2_negative_3_neutral_4_5_positive",
+    "note": "The sentiment label is a weak label derived from the star rating. It is not an independently verified human annotation of the text."
+  },
+  "preparation": {
+    "removed_no_usable_text": 69,
+    "removed_duplicate_reviews": 37,
+    "cleaned_rows": 82709,
+    "sentiment_label_counts": {
+      "positive": 55632,
+      "negative": 21323,
+      "neutral": 5754
+    },
+    "language_counts": {
+      "en": 77349,
+      "es": 2971,
+      "af": 426,
+      "so": 272,
+      "fr": 268,
+      "ro": 225,
+      "ca": 183,
+      "sv": 151,
+      "de": 147,
+      "pt": 125,
+      "no": 100,
+      "it": 72,
+      "cy": 59,
+      "nl": 51,
+      "da": 44,
+      "sl": 42,
+      "sq": 36,
+      "tl": 34,
+      "et": 29,
+      "pl": 25,
+      "vi": 21,
+      "id": 15,
+      "hr": 13,
+      "sk": 10,
+      "fi": 10,
+      "hu": 9,
+      "tr": 9,
+      "sw": 6,
+      "lt": 5,
+      "cs": 2
+    },
+    "excluded_language_rows": 2322,
+    "language_rule": "A review is excluded from the modeling splits only when it has at least 40 characters and langdetect probability at least 0.9 for a language other than English. Shorter text stays in the split because the detector is unreliable there. langdetect is not a human language annotation. Detection uses the first 500 characters and DetectorFactory.seed 0.",
+    "text_cleaning": "HTML entities are decoded. Known HTML tags are removed and their visible text is kept. Angle-bracket words such as <sigh> stay. Whitespace is collapsed. Case, punctuation, emoji, and negation are not removed. Stopwords are not removed and the text is not stemmed or lowercased.",
+    "length_filter": "A review is removed when the cleaned title and body together contain no letter. Short comments such as 'Great' are kept.",
+    "duplicate_rule": "The first source row is kept for the same product, reviewer name, date, rating, and cleaned text. The same short phrase on two products is kept.",
+    "split_seed": 42,
+    "split_targets": {
+      "train": 0.7,
+      "validation": 0.15,
+      "test": 0.15
+    },
+    "split_counts": {
+      "train": 56183,
+      "test": 12164,
+      "validation": 12040,
+      "excluded_language": 2322
+    },
+    "split_label_counts": {
+      "test": {
+        "positive": 8178,
+        "negative": 3123,
+        "neutral": 863
+      },
+      "train": {
+        "positive": 37562,
+        "negative": 14638,
+        "neutral": 3983
+      },
+      "validation": {
+        "positive": 8247,
+        "negative": 2990,
+        "neutral": 803
+      }
+    },
+    "products_per_split": {
+      "test": 101,
+      "train": 586,
+      "validation": 104
+    },
+    "shared_products_between_splits": {
+      "train_validation": 0,
+      "train_test": 0,
+      "validation_test": 0
+    },
+    "reviewer_name_overlap": {
+      "names_in_more_than_one_split": 3652,
+      "test_rows_with_a_specific_name": 10807,
+      "test_rows_whose_name_appears_in_another_split": 3310,
+      "note": "The file has display names, not reviewer ids. The same name can belong to different people, so these rows were not grouped. Blank names and Amazon Customer are excluded from this count."
+    },
+    "model_text_words": {
+      "count": 80387,
+      "min": 1.0,
+      "p25": 11.0,
+      "median": 27.0,
+      "p75": 60.0,
+      "max": 5305.0,
+      "mean": 56.4280169679177
+    }
+  },
+  "output_dir": "D:\\Work\\kashif\\ml\\datasets\\amazon_cell_phones\\prepared",
+  "figures": {
+    "rating": "D:\\Work\\kashif\\ml\\figures\\sentiment_rating_distribution.png",
+    "labels": "D:\\Work\\kashif\\ml\\figures\\sentiment_label_distribution.png",
+    "length": "D:\\Work\\kashif\\ml\\figures\\sentiment_review_length.png",
+    "coverage": "D:\\Work\\kashif\\ml\\figures\\sentiment_product_coverage.png",
+    "language": "D:\\Work\\kashif\\ml\\figures\\sentiment_language_distribution.png",
+    "splits": "D:\\Work\\kashif\\ml\\figures\\sentiment_split_labels.png"
+  }
+}

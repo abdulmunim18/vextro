@@ -1,0 +1,152 @@
+{
+  "part_bytes": 41943040,
+  "note": "These pieces are the original bytes. python ml/restore_github_models.py joins them. It does not train.",
+  "files": [
+    {
+      "path": "ml/artifacts/sentiment_bert/fine_tuned/model.safetensors",
+      "size": 437961724,
+      "sha256": "62f5fee0b6412ae722ca82a5ec7a6c2c68664a06514b6c5ad001a152b0e5a1b4",
+      "parts": [
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__fine_tuned__model.safetensors/part-001",
+          "size": 41943040,
+          "sha256": "5b76d936b65089c963b6d42aef6f4d0d80d735826d60b7a20c1466f79c8455c9"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__fine_tuned__model.safetensors/part-002",
+          "size": 41943040,
+          "sha256": "918337c401f50ae47f04d65a0461e40cbf216309ef2fa48a1d79639d7943ea6c"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__fine_tuned__model.safetensors/part-003",
+          "size": 41943040,
+          "sha256": "2c28aa368a7388cf4679c1d785b9bc5d7800464e416435adc8d597f7a059539d"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__fine_tuned__model.safetensors/part-004",
+          "size": 41943040,
+          "sha256": "6e332248b6ff906aed72b101cc80b5a28b9145b303f0a6277b542db527d9ab79"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__fine_tuned__model.safetensors/part-005",
+          "size": 41943040,
+          "sha256": "b82cdfd0e34334df286c7ef0a586a262e1831a79020914c0f7f400ed0c2ca209"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__fine_tuned__model.safetensors/part-006",
+          "size": 41943040,
+          "sha256": "2c9d4922c1ff6c2dbab2e310645ccd60380f837935a64a8257abe212c934ce3b"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__fine_tuned__model.safetensors/part-007",
+          "size": 41943040,
+          "sha256": "1226e51d9955a53840254e7f2cc4ffe31c735ad3fe6285d203c84df269bd8200"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__fine_tuned__model.safetensors/part-008",
+          "size": 41943040,
+          "sha256": "b1aa1d6eb5931a98bac00eb4092d1447fab19f64478f7b11c869b3f896dce09a"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__fine_tuned__model.safetensors/part-009",
+          "size": 41943040,
+          "sha256": "ad274029e437acccb41670f756a1ae5bae89f9aab86ea2d33d5650f47779660f"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__fine_tuned__model.safetensors/part-010",
+          "size": 41943040,
+          "sha256": "3ca741aa756a6375b555f85d6fe728b80cec2db87bf71be4677044be7eedcb90"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__fine_tuned__model.safetensors/part-011",
+          "size": 18531324,
+          "sha256": "31d79f4f530ee49c7bac3693ee4297ef094abad22865e87ade236308fbb90912"
+        }
+      ]
+    },
+    {
+      "path": "ml/artifacts/sentiment_bert/best_checkpoint.pt",
+      "size": 438005093,
+      "sha256": "a2f0cbaa158da5b9d69361b444ee6d84fc76b50ddf5e88b8e73c732eb85ade10",
+      "parts": [
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__best_checkpoint_pt/part-001",
+          "size": 41943040,
+          "sha256": "f4507c191120e5ce29d1586885c57ccbb2354635a53e5287a3d5939575926bdb"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__best_checkpoint_pt/part-002",
+          "size": 41943040,
+          "sha256": "c32029c6f4624a722c8682b000b61206f711e2bdee2dcb4d5d12c5967752cd39"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__best_checkpoint_pt/part-003",
+          "size": 41943040,
+          "sha256": "e21d7d4bc81554787a5879001a9fbf56ef7f6661d44ce63d76524c55824e9727"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__best_checkpoint_pt/part-004",
+          "size": 41943040,
+          "sha256": "071644e872a4747a9a34e22232adfd88369c99a00ff04f1b031fdda567b15112"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__best_checkpoint_pt/part-005",
+          "size": 41943040,
+          "sha256": "47a040180691015a2138153cd2589d6076d59dca092702817dab6b4c9bf1e3fb"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__best_checkpoint_pt/part-006",
+          "size": 41943040,
+          "sha256": "42c154285fd34c7ecefd8f8901384b0e7c468a6c76875bb4d840225ddcdeed65"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__best_checkpoint_pt/part-007",
+          "size": 41943040,
+          "sha256": "0a094132b3ce01ee60c164ce53a698a3bb7668d81372623d62f165057a323cb8"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__best_checkpoint_pt/part-008",
+          "size": 41943040,
+          "sha256": "8753f7e360bb6f646f0a17578df81b8934884dc4a9aae3bd09c4fe4672641ba0"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__best_checkpoint_pt/part-009",
+          "size": 41943040,
+          "sha256": "ea224db304dfb7c54f70d15ab90470117e2428581bfa3a85a03d2452c90fc0b0"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__best_checkpoint_pt/part-010",
+          "size": 41943040,
+          "sha256": "8b7ebd790dac746581f0fc025dadd1616f93d2958666498835dc88801439b52c"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__artifacts__sentiment_bert__best_checkpoint_pt/part-011",
+          "size": 18574693,
+          "sha256": "939ab320841ddb365356eceb6bc6746d02bb62a3fb8485def401d0a4a895d050"
+        }
+      ]
+    },
+    {
+      "path": "ml/datasets/base_retail_gb_snappy.parquet",
+      "size": 104526467,
+      "sha256": "9d712bbead729442277d73692daee90b9535ed10e0b1834227f97d637560fe15",
+      "parts": [
+        {
+          "path": "ml/github_parts/parts/ml__datasets__base_retail_gb_snappy.parquet/part-001",
+          "size": 41943040,
+          "sha256": "2b1f29266c2298d712ef9b94e4e73710109b3e41d3f53613529ff484a97305ca"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__datasets__base_retail_gb_snappy.parquet/part-002",
+          "size": 41943040,
+          "sha256": "3298e0885fa6e2401da74197b2eae55467ea06f7e167e5686ebfd347050a4c46"
+        },
+        {
+          "path": "ml/github_parts/parts/ml__datasets__base_retail_gb_snappy.parquet/part-003",
+          "size": 20640387,
+          "sha256": "da3622ba3aa4e695d12551fc90202f9bfb8f95e5a01f58096ca1437937c9928f"
+        }
+      ]
+    }
+  ]
+}

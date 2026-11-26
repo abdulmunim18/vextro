@@ -23,6 +23,15 @@ from app.api.routes.auth import router as auth_router
 from app.api.routes.catalog import router as catalog_router
 from app.api.routes.acquisition import router as acquisition_router
 from app.api.routes.forecast_integration import router as forecast_integration_router
+from app.api.routes.review_nlp import router as review_nlp_router
+from app.api.routes.recommendations import (
+    infer_router as recommendation_infer_router,
+    public_router as recommendation_router,
+)
+from app.api.routes.smart_inventory import (
+    infer_router as inventory_infer_router,
+    sme_router as inventory_sme_router,
+)
 from app.api.routes.notifications import (
     router as notifications_router,
 )
@@ -104,6 +113,11 @@ app.include_router(admin_router)
 app.include_router(admin_catalog_router)
 app.include_router(acquisition_router)
 app.include_router(forecast_integration_router)
+app.include_router(review_nlp_router)
+app.include_router(recommendation_infer_router)
+app.include_router(recommendation_router)
+app.include_router(inventory_infer_router)
+app.include_router(inventory_sme_router)
 app.include_router(sme_router)
 app.include_router(notifications_router)
 app.include_router(assistant_router)

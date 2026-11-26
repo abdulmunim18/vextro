@@ -47,8 +47,9 @@ def test_list_categories_with_hierarchy(
 
     items = response.json()["items"]
 
-    # Electronics and its seven, Home Appliances and its five.
-    assert len(items) == 14
+    # Electronics and its eleven, Home Appliances and its five, plus
+    # Fashion, Cosmetics, Shoes, Home & Living and their children.
+    assert len(items) == 41
 
     categories_by_slug = {
         category["slug"]: category

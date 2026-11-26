@@ -1,20 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
+import { shopCategoryGroups } from "../utils/categories";
+
 const popularSearches = [
   "iPhone 16 Pro Max",
   "Samsung Galaxy S25",
   "AirPods Pro",
   "Gaming laptop",
-];
-
-const categoryLinks = [
-  { icon: "📱", label: "Smartphones", slug: "mobile-phones" },
-  { icon: "📲", label: "Tablets", slug: "tablets" },
-  { icon: "💻", label: "Laptops", slug: "laptops" },
-  { icon: "⌚", label: "Wearables", slug: "smart-watches" },
-  { icon: "🎧", label: "Audio", slug: "audio-and-earbuds" },
-  { icon: "❄️", label: "Appliances", slug: "home-appliances" },
 ];
 
 const howItWorks = [
@@ -251,16 +244,25 @@ function HomePage() {
             <Link className="text-sm font-black text-vextro-primary hover:text-vextro-primary-dark" to="/products">View all products →</Link>
           </div>
 
-          <div className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {categoryLinks.map((category) => (
-              <Link
-                key={category.label}
-                className="group rounded-2xl border border-vextro-border bg-white p-5 transition hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg"
-                to={`/products?category=${category.slug}`}
-              >
-                <span className="grid size-11 place-items-center rounded-xl bg-vextro-canvas text-xl transition group-hover:bg-emerald-50">{category.icon}</span>
-                <strong className="mt-4 block text-sm text-vextro-ink">{category.label}</strong>
-              </Link>
+          <div className="mt-9 space-y-10">
+            {shopCategoryGroups.map((group) => (
+              <div key={group.title}>
+                <h3 className="text-sm font-black uppercase tracking-[0.12em] text-vextro-muted">
+                  {group.title}
+                </h3>
+                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                  {group.items.map((category) => (
+                    <Link
+                      key={category.slug}
+                      className="group rounded-2xl border border-vextro-border bg-white p-4 transition hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg"
+                      to={`/products?category=${category.slug}`}
+                    >
+                      <span className="grid size-11 place-items-center rounded-xl bg-vextro-canvas text-xl transition group-hover:bg-emerald-50">{category.icon}</span>
+                      <strong className="mt-3 block text-sm text-vextro-ink">{category.label}</strong>
+                    </Link>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </div>

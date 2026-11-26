@@ -1,0 +1,1322 @@
+{
+  "complete": true,
+  "dataset": "Amazon Cell Phones Reviews, prepared English splits",
+  "product_id_note": "product_id is the Amazon ASIN in the prepared review file. A numeric id such as 101 is not an id in this file.",
+  "model_name": "sshleifer/distilbart-cnn-12-6",
+  "model_reason": "DistilBART CNN is a distilled BART summarizer trained on CNN/DailyMail. bart-large-cnn is the larger BART summarizer. DistilBART is the one run here because this laptop GPU has 4 GB.",
+  "parameters": 305510400,
+  "device": "cuda",
+  "trained_for_this_task": false,
+  "gold_summaries": null,
+  "sample": [
+    {
+      "role": "most_reviews",
+      "product_id": "B071ZN4K8V",
+      "review_count": 979,
+      "reason": "Most English reviews."
+    },
+    {
+      "role": "highest_negative_share",
+      "product_id": "B01NH5HCGZ",
+      "review_count": 87,
+      "reason": "Highest share of 1-2 star labels among products with 40 to 250 English reviews."
+    },
+    {
+      "role": "highest_positive_share",
+      "product_id": "B07R4PP7FF",
+      "review_count": 26,
+      "reason": "Highest share of 4-5 star labels among products with 20 to 80 English reviews."
+    },
+    {
+      "role": "fewest_reviews",
+      "product_id": "B001GQ3DJM",
+      "review_count": 3,
+      "reason": "Fewest English reviews among products that have at least 3."
+    }
+  ],
+  "products": [
+    {
+      "product_id": "B071ZN4K8V",
+      "brand": "Google",
+      "product_title": "Google Pixel XL, Quite Black 32GB - Verizon + Unlocked GSM (Renewed)",
+      "review_count": 979,
+      "sentence_count": 4052,
+      "extractive_candidate_count": 3087,
+      "general_opinion": {
+        "text": "Of 979 English reviews, 539 have a 4 or 5 star rating, 72 have 3 stars, and 368 have a 1 or 2 star rating.",
+        "majority_rating_label": "positive",
+        "counts": {
+          "positive": 539,
+          "neutral": 72,
+          "negative": 368
+        },
+        "note": "The opinion counts are the star-rating weak labels already stored for this product. They are not a new sentiment classification and they do not name a feature.",
+        "mean_rating": 3.3361,
+        "rating_counts": {
+          "1": 273,
+          "2": 95,
+          "3": 72,
+          "4": 108,
+          "5": 431
+        }
+      },
+      "extractive_summary": "The good - good phone, good price, very good condition. I had the phone for 4 months. Great camera, battery life is as good as any other phone. I will never buy another Google phone again!",
+      "extractive_method": "textrank_tfidf_cosine",
+      "extractive_evidence": [
+        {
+          "sentence": "The good - good phone, good price, very good condition.",
+          "source_row": 50048,
+          "score": 0.002068,
+          "support": 1
+        },
+        {
+          "sentence": "I had the phone for 4 months.",
+          "source_row": 50174,
+          "score": 0.001912,
+          "support": 1
+        },
+        {
+          "sentence": "Great camera, battery life is as good as any other phone.",
+          "source_row": 50712,
+          "score": 0.001726,
+          "support": 1
+        },
+        {
+          "sentence": "I will never buy another Google phone again!",
+          "source_row": 50974,
+          "score": 0.001392,
+          "support": 1
+        }
+      ],
+      "abstractive_summary": "The phone arrived in like new condition with no scratches on the body or the screen . Arrived with audio output broken . Phone stopped working speaker stopped working .",
+      "abstractive_input": "The good - good phone, good price, very good condition. I had the phone for 4 months. Great camera, battery life is as good as any other phone. I will never buy another Google phone again! The phone arrived in like new condition with no scratches on the body or the screen. The phone came in non original box with cable and charger.It was in great condition. This product came in and on day one the battery died within 2 hours of using. I loved the phone while it lasted, but very disappointed that it only lasted 10 months. Bad quality Arrived with audio output broken Phone stopped working speaker stopped working.",
+      "abstractive_input_omitted": [],
+      "key_positive_points": [
+        "new (151 reviews): The phone arrived in like new condition with no scratches on the body or the screen.",
+        "condition (97 reviews): The phone came in non original box with cable and charger.It was in great condition.",
+        "price (75 reviews): The price was very good and the phone arrived a day before it was supposed to.",
+        "camera (67 reviews): The camera is really nice and the layout of the screen is simple, sharp and uncluttered.",
+        "scratches (53 reviews): This phone came on time and just as described, no scratches, box was a pixel xl."
+      ],
+      "key_negative_points": [
+        "battery (97 reviews): This product came in and on day one the battery died within 2 hours of using.",
+        "months (87 reviews): I loved the phone while it lasted, but very disappointed that it only lasted 10 months.",
+        "refurbished (83 reviews): So the phone was defective and I don't know how it could have been \"certified refurbished\".",
+        "calls (57 reviews): FIRST PROBLEM : FIRST PHONE AFTER 1 MONTH ALL SOUND DOES NOT WORK PHONE CALLS CRASH THE PHONE.",
+        "screen (56 reviews): This phone seemed okay at first but it ran very slow, and suddenly the screen started to go black."
+      ],
+      "positive_point_evidence": [
+        {
+          "term": "new",
+          "review_count": 151,
+          "sentence": "The phone arrived in like new condition with no scratches on the body or the screen.",
+          "source_row": 50054
+        },
+        {
+          "term": "condition",
+          "review_count": 97,
+          "sentence": "The phone came in non original box with cable and charger.It was in great condition.",
+          "source_row": 50034
+        },
+        {
+          "term": "price",
+          "review_count": 75,
+          "sentence": "The price was very good and the phone arrived a day before it was supposed to.",
+          "source_row": 50827
+        },
+        {
+          "term": "camera",
+          "review_count": 67,
+          "sentence": "The camera is really nice and the layout of the screen is simple, sharp and uncluttered.",
+          "source_row": 50124
+        },
+        {
+          "term": "scratches",
+          "review_count": 53,
+          "sentence": "This phone came on time and just as described, no scratches, box was a pixel xl.",
+          "source_row": 50109
+        }
+      ],
+      "negative_point_evidence": [
+        {
+          "term": "battery",
+          "review_count": 97,
+          "sentence": "This product came in and on day one the battery died within 2 hours of using.",
+          "source_row": 50784
+        },
+        {
+          "term": "months",
+          "review_count": 87,
+          "sentence": "I loved the phone while it lasted, but very disappointed that it only lasted 10 months.",
+          "source_row": 50095
+        },
+        {
+          "term": "refurbished",
+          "review_count": 83,
+          "sentence": "So the phone was defective and I don't know how it could have been \"certified refurbished\".",
+          "source_row": 50090
+        },
+        {
+          "term": "calls",
+          "review_count": 57,
+          "sentence": "FIRST PROBLEM : FIRST PHONE AFTER 1 MONTH ALL SOUND DOES NOT WORK PHONE CALLS CRASH THE PHONE.",
+          "source_row": 50097
+        },
+        {
+          "term": "screen",
+          "review_count": 56,
+          "sentence": "This phone seemed okay at first but it ran very slow, and suddenly the screen started to go black.",
+          "source_row": 50028
+        }
+      ],
+      "quality_complaints": [
+        {
+          "text": "Bad quality",
+          "support": 2,
+          "common": true,
+          "source_rows": [
+            50285,
+            50288
+          ],
+          "cues": [
+            "bad"
+          ]
+        }
+      ],
+      "shipping_complaints": [],
+      "durability_complaints": [
+        {
+          "text": "Phone stopped working",
+          "support": 2,
+          "common": true,
+          "source_rows": [
+            50264,
+            50674
+          ],
+          "cues": [
+            "stopped working"
+          ]
+        },
+        {
+          "text": "speaker stopped working.",
+          "support": 2,
+          "common": true,
+          "source_rows": [
+            50429,
+            50796
+          ],
+          "cues": [
+            "stopped working"
+          ]
+        }
+      ],
+      "quality_complaint_mentions": [
+        {
+          "text": "Bad quality",
+          "support": 2,
+          "common": true,
+          "source_rows": [
+            50285,
+            50288
+          ],
+          "cues": [
+            "bad"
+          ]
+        },
+        {
+          "text": "#1 from Kanga Supply - bad speaker/ringer and crashed.",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50018
+          ],
+          "cues": [
+            "bad"
+          ]
+        },
+        {
+          "text": "1 speaker not working",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50699
+          ],
+          "cues": [
+            "not working"
+          ]
+        },
+        {
+          "text": "Also has one speaker that doesn't work",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50072
+          ],
+          "cues": [
+            "does not work"
+          ]
+        },
+        {
+          "text": "Condition Poor w/ Screen burn-in",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50019
+          ],
+          "cues": [
+            "poor"
+          ]
+        },
+        {
+          "text": "Current 3* review because one of the bottom 2 speakers doesn't work.",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50699
+          ],
+          "cues": [
+            "does not work"
+          ]
+        },
+        {
+          "text": "Deceiving and horrible quality.",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50572
+          ],
+          "cues": [
+            "horrible"
+          ]
+        },
+        {
+          "text": "Defective Speaker",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50878
+          ],
+          "cues": [
+            "defective"
+          ]
+        }
+      ],
+      "shipping_complaint_mentions": [
+        {
+          "text": "Arrived with audio output broken",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50721
+          ],
+          "cues": [
+            "broken"
+          ]
+        },
+        {
+          "text": "Broken on arrival",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50376
+          ],
+          "cues": [
+            "broken"
+          ]
+        },
+        {
+          "text": "Defective on Delivery",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50825
+          ],
+          "cues": [
+            "defective"
+          ]
+        },
+        {
+          "text": "I received it with 1-day delivery after my old phone broke.",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50672
+          ],
+          "cues": [
+            "broke"
+          ]
+        },
+        {
+          "text": "It arrived with microphone not working.",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50710
+          ],
+          "cues": [
+            "not working"
+          ]
+        },
+        {
+          "text": "Microphone dead on arrival.",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50241
+          ],
+          "cues": [
+            "dead"
+          ]
+        },
+        {
+          "text": "One of the latter arrived with a dead battery",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50079
+          ],
+          "cues": [
+            "dead"
+          ]
+        },
+        {
+          "text": "Phone arrived broken",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50164
+          ],
+          "cues": [
+            "broken"
+          ]
+        }
+      ],
+      "durability_complaint_mentions": [
+        {
+          "text": "Phone stopped working",
+          "support": 2,
+          "common": true,
+          "source_rows": [
+            50264,
+            50674
+          ],
+          "cues": [
+            "stopped working"
+          ]
+        },
+        {
+          "text": "speaker stopped working.",
+          "support": 2,
+          "common": true,
+          "source_rows": [
+            50429,
+            50796
+          ],
+          "cues": [
+            "stopped working"
+          ]
+        },
+        {
+          "text": "2 broken phone and advertised tech support worthless",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50051
+          ],
+          "cues": [
+            "broken"
+          ]
+        },
+        {
+          "text": "2 broken so far....",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50821
+          ],
+          "cues": [
+            "broken"
+          ]
+        },
+        {
+          "text": "2 out of 4 stopped working within weeks the 3rd just died a couple months later.",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50258
+          ],
+          "cues": [
+            "stopped working",
+            "died"
+          ]
+        },
+        {
+          "text": "After only a few months the microphone stopped working and all my video recordings don't have sound!!",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50956
+          ],
+          "cues": [
+            "stopped working"
+          ]
+        },
+        {
+          "text": "Amazon is selling these for over $100 and they are very literally the trash that someone else broke and sent back to Amazon.",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50028
+          ],
+          "cues": [
+            "broke"
+          ]
+        },
+        {
+          "text": "Arrived with audio output broken",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            50721
+          ],
+          "cues": [
+            "broken"
+          ]
+        }
+      ],
+      "complaint_note": "A complaint is a clause from this product that mentions quality, shipping, or durability and also contains a negative cue. The clause text is copied. Support is the number of this product's reviews that contain the same clause. Common means support is at least 2. No cue means the complaint list is empty.",
+      "evaluation": {
+        "gold_reference": null,
+        "note": "The cell-phone reviews have no human reference summaries. ROUGE-1, ROUGE-2, and ROUGE-L compare the abstractive output with two texts from the same product: the extractive sentences, and the evidence packet actually given to the generator. Neither score is accuracy against a gold summary. Words listed as absent are exact tokens in the generated summary that do not occur in this product's reviews. A paraphrase can appear there without being a new fact, and a matching word can still be used in a new claim.",
+        "extractive_sentences_are_verbatim": true,
+        "extractive_rouge1_precision_against_source": 1.0,
+        "rouge_against_extractive": {
+          "rouge1": {
+            "precision": 0.185185,
+            "recall": 0.142857,
+            "f1": 0.16129
+          },
+          "rouge2": {
+            "precision": 0.038462,
+            "recall": 0.029412,
+            "f1": 0.033333
+          },
+          "rougeL": {
+            "precision": 0.185185,
+            "recall": 0.142857,
+            "f1": 0.16129
+          }
+        },
+        "rouge_against_abstractive_input": {
+          "rouge1": {
+            "precision": 1.0,
+            "recall": 0.241071,
+            "f1": 0.388489
+          },
+          "rouge2": {
+            "precision": 0.961538,
+            "recall": 0.225225,
+            "f1": 0.364964
+          },
+          "rougeL": {
+            "precision": 1.0,
+            "recall": 0.241071,
+            "f1": 0.388489
+          }
+        },
+        "summary_words_absent_from_reviews": []
+      },
+      "sample_role": "most_reviews",
+      "sample_reason": "Most English reviews.",
+      "abstractive_model": {
+        "model_name": "sshleifer/distilbart-cnn-12-6",
+        "device": "cuda",
+        "input_tokens": 130,
+        "input_truncated": false,
+        "max_length": 71,
+        "min_length": 8,
+        "num_beams": 4,
+        "length_penalty": 1.0,
+        "no_repeat_ngram_size": 3,
+        "half_precision": false
+      },
+      "elapsed_seconds": 14.077
+    },
+    {
+      "product_id": "B01NH5HCGZ",
+      "brand": "Motorola",
+      "product_title": "Motorola Moto Z Droid Edition XT1650-01 Gold/White 32GB - Verizon (Renewed)",
+      "review_count": 87,
+      "sentence_count": 328,
+      "extractive_candidate_count": 246,
+      "general_opinion": {
+        "text": "Of 87 English reviews, 31 have a 4 or 5 star rating, 5 have 3 stars, and 51 have a 1 or 2 star rating.",
+        "majority_rating_label": "negative",
+        "counts": {
+          "positive": 31,
+          "neutral": 5,
+          "negative": 51
+        },
+        "note": "The opinion counts are the star-rating weak labels already stored for this product. They are not a new sentiment classification and they do not name a feature.",
+        "mean_rating": 2.5977,
+        "rating_counts": {
+          "1": 42,
+          "2": 9,
+          "3": 5,
+          "4": 4,
+          "5": 27
+        }
+      },
+      "extractive_summary": "but the battery issues are just too much. Received moto z play droid instead of moto z droid ... The phone was in great condition for being refurbished, the battery however was not good. There is an issue with the battery.",
+      "extractive_method": "textrank_tfidf_cosine",
+      "extractive_evidence": [
+        {
+          "sentence": "but the battery issues are just too much.",
+          "source_row": 44030,
+          "score": 0.00815,
+          "support": 1
+        },
+        {
+          "sentence": "Received moto z play droid instead of moto z droid ...",
+          "source_row": 44057,
+          "score": 0.009191,
+          "support": 1
+        },
+        {
+          "sentence": "The phone was in great condition for being refurbished, the battery however was not good.",
+          "source_row": 44088,
+          "score": 0.012263,
+          "support": 1
+        },
+        {
+          "sentence": "There is an issue with the battery.",
+          "source_row": 44089,
+          "score": 0.009803,
+          "support": 1
+        }
+      ],
+      "abstractive_summary": "The Moto Z Droid Force Edition 1650-02 was in great condition for being refurbished . The phone would shut down like the battery was dead even though it had 30% life on it . 5 months after purchase now and the battery is not holding a charge for long and shuts off and says it's dead around 35% .",
+      "abstractive_input": "but the battery issues are just too much. Received moto z play droid instead of moto z droid ... The phone was in great condition for being refurbished, the battery however was not good. There is an issue with the battery. Like the phone but wished it had a longer battery life. I really wanted the Moto Z Droid Force Edition 1650-02. The phone would shut down like the battery was dead even though it had 30% life on it. 5 months after purchase now and the battery is not holding a charge for long and shuts off and says it's dead around 35%. Speaker doesn't work at all Battery Died after 5 months of use",
+      "abstractive_input_omitted": [],
+      "key_positive_points": [
+        "battery life (6 reviews): Like the phone but wished it had a longer battery life.",
+        "droid (5 reviews): I really wanted the Moto Z Droid Force Edition 1650-02.",
+        "purchase (4 reviews): Color is different than pictured, but overall a great purchase for this chronic OS flip-flopper.",
+        "price (4 reviews): Great phone and I could not believe the price I paid for.",
+        "described (3 reviews): Is what described I just bought the wrong phone."
+      ],
+      "key_negative_points": [
+        "battery (25 reviews): The phone would shut down like the battery was dead even though it had 30% life on it.",
+        "charge (12 reviews): 5 months after purchase now and the battery is not holding a charge for long and shuts off and says it's dead around 35%.",
+        "months (8 reviews): Battery Died after 5 months of use",
+        "charger (8 reviews): It has a scratch on the screen, didn't come with a factory charger or back cover.",
+        "refurbished (7 reviews): However, I am very disappointed in this certified refurbished phone."
+      ],
+      "positive_point_evidence": [
+        {
+          "term": "battery life",
+          "review_count": 6,
+          "sentence": "Like the phone but wished it had a longer battery life.",
+          "source_row": 44043
+        },
+        {
+          "term": "droid",
+          "review_count": 5,
+          "sentence": "I really wanted the Moto Z Droid Force Edition 1650-02.",
+          "source_row": 44087
+        },
+        {
+          "term": "purchase",
+          "review_count": 4,
+          "sentence": "Color is different than pictured, but overall a great purchase for this chronic OS flip-flopper.",
+          "source_row": 44013
+        },
+        {
+          "term": "price",
+          "review_count": 4,
+          "sentence": "Great phone and I could not believe the price I paid for.",
+          "source_row": 44090
+        },
+        {
+          "term": "described",
+          "review_count": 3,
+          "sentence": "Is what described I just bought the wrong phone.",
+          "source_row": 44025
+        }
+      ],
+      "negative_point_evidence": [
+        {
+          "term": "battery",
+          "review_count": 25,
+          "sentence": "The phone would shut down like the battery was dead even though it had 30% life on it.",
+          "source_row": 44027
+        },
+        {
+          "term": "charge",
+          "review_count": 12,
+          "sentence": "5 months after purchase now and the battery is not holding a charge for long and shuts off and says it's dead around 35%.",
+          "source_row": 44078
+        },
+        {
+          "term": "months",
+          "review_count": 8,
+          "sentence": "Battery Died after 5 months of use",
+          "source_row": 44080
+        },
+        {
+          "term": "charger",
+          "review_count": 8,
+          "sentence": "It has a scratch on the screen, didn't come with a factory charger or back cover.",
+          "source_row": 44039
+        },
+        {
+          "term": "refurbished",
+          "review_count": 7,
+          "sentence": "However, I am very disappointed in this certified refurbished phone.",
+          "source_row": 44023
+        }
+      ],
+      "quality_complaints": [],
+      "shipping_complaints": [],
+      "durability_complaints": [],
+      "quality_complaint_mentions": [
+        {
+          "text": "Speaker doesn't work at all",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            44060
+          ],
+          "cues": [
+            "does not work"
+          ]
+        }
+      ],
+      "shipping_complaint_mentions": [],
+      "durability_complaint_mentions": [
+        {
+          "text": "Battery Died after 5 months of use",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            44080
+          ],
+          "cues": [
+            "died"
+          ]
+        },
+        {
+          "text": "Broken battery.",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            44059
+          ],
+          "cues": [
+            "broken"
+          ]
+        },
+        {
+          "text": "Broken button",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            44022
+          ],
+          "cues": [
+            "broken"
+          ]
+        },
+        {
+          "text": "Completely stopped working.",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            44031
+          ],
+          "cues": [
+            "stopped working"
+          ]
+        },
+        {
+          "text": "It's now January 2018 and the phone is broken.",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            44097
+          ],
+          "cues": [
+            "broken"
+          ]
+        },
+        {
+          "text": "possibly mandating that be replaced as well if it gets broken in the process.",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            44075
+          ],
+          "cues": [
+            "broken"
+          ]
+        }
+      ],
+      "complaint_note": "A complaint is a clause from this product that mentions quality, shipping, or durability and also contains a negative cue. The clause text is copied. Support is the number of this product's reviews that contain the same clause. Common means support is at least 2. No cue means the complaint list is empty.",
+      "evaluation": {
+        "gold_reference": null,
+        "note": "The cell-phone reviews have no human reference summaries. ROUGE-1, ROUGE-2, and ROUGE-L compare the abstractive output with two texts from the same product: the extractive sentences, and the evidence packet actually given to the generator. Neither score is accuracy against a gold summary. Words listed as absent are exact tokens in the generated summary that do not occur in this product's reviews. A paraphrase can appear there without being a new fact, and a matching word can still be used in a new claim.",
+        "extractive_sentences_are_verbatim": true,
+        "extractive_rouge1_precision_against_source": 1.0,
+        "rouge_against_extractive": {
+          "rouge1": {
+            "precision": 0.350877,
+            "recall": 0.5,
+            "f1": 0.412371
+          },
+          "rouge2": {
+            "precision": 0.214286,
+            "recall": 0.307692,
+            "f1": 0.252632
+          },
+          "rougeL": {
+            "precision": 0.280702,
+            "recall": 0.4,
+            "f1": 0.329897
+          }
+        },
+        "rouge_against_abstractive_input": {
+          "rouge1": {
+            "precision": 1.0,
+            "recall": 0.491379,
+            "f1": 0.65896
+          },
+          "rouge2": {
+            "precision": 0.982143,
+            "recall": 0.478261,
+            "f1": 0.643275
+          },
+          "rougeL": {
+            "precision": 0.929825,
+            "recall": 0.456897,
+            "f1": 0.612717
+          }
+        },
+        "summary_words_absent_from_reviews": []
+      },
+      "sample_role": "highest_negative_share",
+      "sample_reason": "Highest share of 1-2 star labels among products with 40 to 250 English reviews.",
+      "abstractive_model": {
+        "model_name": "sshleifer/distilbart-cnn-12-6",
+        "device": "cuda",
+        "input_tokens": 135,
+        "input_truncated": false,
+        "max_length": 74,
+        "min_length": 8,
+        "num_beams": 4,
+        "length_penalty": 1.0,
+        "no_repeat_ngram_size": 3,
+        "half_precision": false
+      },
+      "elapsed_seconds": 1.182
+    },
+    {
+      "product_id": "B07R4PP7FF",
+      "brand": "Xiaomi",
+      "product_title": "Xiaomi Mi 9 64GB + 6GB RAM - 48MP Ultra High Resolution Camera LTE Factory Unlocked GSM Smartphone (Global Version) (Piano Black)",
+      "review_count": 26,
+      "sentence_count": 79,
+      "extractive_candidate_count": 59,
+      "general_opinion": {
+        "text": "Of 26 English reviews, 25 have a 4 or 5 star rating, 0 have 3 stars, and 1 has a 1 or 2 star rating.",
+        "majority_rating_label": "positive",
+        "counts": {
+          "positive": 25,
+          "neutral": 0,
+          "negative": 1
+        },
+        "note": "The opinion counts are the star-rating weak labels already stored for this product. They are not a new sentiment classification and they do not name a feature.",
+        "mean_rating": 4.6538,
+        "rating_counts": {
+          "2": 1,
+          "4": 6,
+          "5": 19
+        }
+      },
+      "extractive_summary": "Very good phone, the camera could be better It is a very good phone considering the price, although the camera is not that good. Great phone for a good price - But need to download google camera app instead of default The phone is a very nice phone.",
+      "extractive_method": "textrank_tfidf_cosine",
+      "extractive_evidence": [
+        {
+          "sentence": "Very good phone, the camera could be better",
+          "source_row": 81529,
+          "score": 0.04771,
+          "support": 1
+        },
+        {
+          "sentence": "It is a very good phone considering the price, although the camera is not that good.",
+          "source_row": 81529,
+          "score": 0.045078,
+          "support": 1
+        },
+        {
+          "sentence": "Great phone for a good price - But need to download google camera app instead of default",
+          "source_row": 81530,
+          "score": 0.051437,
+          "support": 1
+        },
+        {
+          "sentence": "The phone is a very nice phone.",
+          "source_row": 81537,
+          "score": 0.06682,
+          "support": 1
+        }
+      ],
+      "abstractive_summary": "Great phone for a good price - But need to download google camera app instead of default . The battery is lasting 2 days, with fairly constant use .",
+      "abstractive_input": "Very good phone, the camera could be better It is a very good phone considering the price, although the camera is not that good. Great phone for a good price - But need to download google camera app instead of default The phone is a very nice phone. The battery is lasting 2 days, with fairly constant use. pitifully it came with the broken microphone.",
+      "abstractive_input_omitted": [],
+      "key_positive_points": [
+        "battery (5 reviews): The battery is lasting 2 days, with fairly constant use.",
+        "price (5 reviews): It is a very good phone considering the price, although the camera is not that good.",
+        "fast (4 reviews): Games run smooth and the charger charges super fast.",
+        "camera (3 reviews): Great phone for a good price - But need to download google camera app instead of default",
+        "quality (3 reviews): Xiaomi is amazing where else can you get Samsung flagship quality for a third of the price."
+      ],
+      "key_negative_points": [],
+      "positive_point_evidence": [
+        {
+          "term": "battery",
+          "review_count": 5,
+          "sentence": "The battery is lasting 2 days, with fairly constant use.",
+          "source_row": 81531
+        },
+        {
+          "term": "price",
+          "review_count": 5,
+          "sentence": "It is a very good phone considering the price, although the camera is not that good.",
+          "source_row": 81529
+        },
+        {
+          "term": "fast",
+          "review_count": 4,
+          "sentence": "Games run smooth and the charger charges super fast.",
+          "source_row": 81538
+        },
+        {
+          "term": "camera",
+          "review_count": 3,
+          "sentence": "Great phone for a good price - But need to download google camera app instead of default",
+          "source_row": 81530
+        },
+        {
+          "term": "quality",
+          "review_count": 3,
+          "sentence": "Xiaomi is amazing where else can you get Samsung flagship quality for a third of the price.",
+          "source_row": 81544
+        }
+      ],
+      "negative_point_evidence": [],
+      "quality_complaints": [],
+      "shipping_complaints": [],
+      "durability_complaints": [],
+      "quality_complaint_mentions": [],
+      "shipping_complaint_mentions": [],
+      "durability_complaint_mentions": [
+        {
+          "text": "pitifully it came with the broken microphone.",
+          "support": 1,
+          "common": false,
+          "source_rows": [
+            81550
+          ],
+          "cues": [
+            "broken"
+          ]
+        }
+      ],
+      "complaint_note": "A complaint is a clause from this product that mentions quality, shipping, or durability and also contains a negative cue. The clause text is copied. Support is the number of this product's reviews that contain the same clause. Common means support is at least 2. No cue means the complaint list is empty.",
+      "evaluation": {
+        "gold_reference": null,
+        "note": "The cell-phone reviews have no human reference summaries. ROUGE-1, ROUGE-2, and ROUGE-L compare the abstractive output with two texts from the same product: the extractive sentences, and the evidence packet actually given to the generator. Neither score is accuracy against a gold summary. Words listed as absent are exact tokens in the generated summary that do not occur in this product's reviews. A paraphrase can appear there without being a new fact, and a matching word can still be used in a new claim.",
+        "extractive_sentences_are_verbatim": true,
+        "extractive_rouge1_precision_against_source": 1.0,
+        "rouge_against_extractive": {
+          "rouge1": {
+            "precision": 0.692308,
+            "recall": 0.382979,
+            "f1": 0.493151
+          },
+          "rouge2": {
+            "precision": 0.64,
+            "recall": 0.347826,
+            "f1": 0.450704
+          },
+          "rougeL": {
+            "precision": 0.692308,
+            "recall": 0.382979,
+            "f1": 0.493151
+          }
+        },
+        "rouge_against_abstractive_input": {
+          "rouge1": {
+            "precision": 1.0,
+            "recall": 0.40625,
+            "f1": 0.577778
+          },
+          "rouge2": {
+            "precision": 1.0,
+            "recall": 0.396825,
+            "f1": 0.568182
+          },
+          "rougeL": {
+            "precision": 1.0,
+            "recall": 0.40625,
+            "f1": 0.577778
+          }
+        },
+        "summary_words_absent_from_reviews": []
+      },
+      "sample_role": "highest_positive_share",
+      "sample_reason": "Highest share of 4-5 star labels among products with 20 to 80 English reviews.",
+      "abstractive_model": {
+        "model_name": "sshleifer/distilbart-cnn-12-6",
+        "device": "cuda",
+        "input_tokens": 75,
+        "input_truncated": false,
+        "max_length": 41,
+        "min_length": 8,
+        "num_beams": 4,
+        "length_penalty": 1.0,
+        "no_repeat_ngram_size": 3,
+        "half_precision": false
+      },
+      "elapsed_seconds": 0.567
+    },
+    {
+      "product_id": "B001GQ3DJM",
+      "brand": "Nokia",
+      "product_title": "Nokia 1680 Black Phone (T-Mobile)",
+      "review_count": 3,
+      "sentence_count": 37,
+      "extractive_candidate_count": 32,
+      "general_opinion": {
+        "text": "Of 3 English reviews, 1 has a 4 or 5 star rating, 1 has 3 stars, and 1 has a 1 or 2 star rating.",
+        "majority_rating_label": "tie",
+        "counts": {
+          "positive": 1,
+          "neutral": 1,
+          "negative": 1
+        },
+        "note": "The opinion counts are the star-rating weak labels already stored for this product. They are not a new sentiment classification and they do not name a feature.",
+        "mean_rating": 2.6667,
+        "rating_counts": {
+          "1": 1,
+          "3": 1,
+          "4": 1
+        }
+      },
+      "extractive_summary": "Short: This phone works fine as a basic phone, if that is all you are looking for. Long: My old phone's LCD croaked on me, and I wanted to wait a bit before buying an HTC Dream, so I went with this cheap phone. No way to get data to phone via USB cable, at least if you live in the US. In any event, I'll be getting a new phone in a few months so I'll live with this phone for now.",
+      "extractive_method": "textrank_tfidf_cosine",
+      "extractive_evidence": [
+        {
+          "sentence": "Short: This phone works fine as a basic phone, if that is all you are looking for.",
+          "source_row": 83,
+          "score": 0.066085,
+          "support": 1
+        },
+        {
+          "sentence": "Long: My old phone's LCD croaked on me, and I wanted to wait a bit before buying an HTC Dream, so I went with this cheap phone.",
+          "source_row": 83,
+          "score": 0.048108,
+          "support": 1
+        },
+        {
+          "sentence": "No way to get data to phone via USB cable, at least if you live in the US.",
+          "source_row": 83,
+          "score": 0.055896,
+          "support": 1
+        },
+        {
+          "sentence": "In any event, I'll be getting a new phone in a few months so I'll live with this phone for now.",
+          "source_row": 83,
+          "score": 0.062403,
+          "support": 1
+        }
+      ],
+      "abstractive_summary": "No way to get data to phone via USB cable, at least if you live in the US .",
+      "abstractive_input": "Short: This phone works fine as a basic phone, if that is all you are looking for. Long: My old phone's LCD croaked on me, and I wanted to wait a bit before buying an HTC Dream, so I went with this cheap phone. No way to get data to phone via USB cable, at least if you live in the US. In any event, I'll be getting a new phone in a few months so I'll live with this phone for now.",
+      "abstractive_input_omitted": [],
+      "key_positive_points": [],
+      "key_negative_points": [],
+      "positive_point_evidence": [],
+      "negative_point_evidence": [],
+      "quality_complaints": [],
+      "shipping_complaints": [],
+      "durability_complaints": [],
+      "quality_complaint_mentions": [],
+      "shipping_complaint_mentions": [],
+      "durability_complaint_mentions": [],
+      "complaint_note": "A complaint is a clause from this product that mentions quality, shipping, or durability and also contains a negative cue. The clause text is copied. Support is the number of this product's reviews that contain the same clause. Common means support is at least 2. No cue means the complaint list is empty.",
+      "evaluation": {
+        "gold_reference": null,
+        "note": "The cell-phone reviews have no human reference summaries. ROUGE-1, ROUGE-2, and ROUGE-L compare the abstractive output with two texts from the same product: the extractive sentences, and the evidence packet actually given to the generator. Neither score is accuracy against a gold summary. Words listed as absent are exact tokens in the generated summary that do not occur in this product's reviews. A paraphrase can appear there without being a new fact, and a matching word can still be used in a new claim.",
+        "extractive_sentences_are_verbatim": true,
+        "extractive_rouge1_precision_against_source": 1.0,
+        "rouge_against_extractive": {
+          "rouge1": {
+            "precision": 1.0,
+            "recall": 0.216867,
+            "f1": 0.356436
+          },
+          "rouge2": {
+            "precision": 1.0,
+            "recall": 0.207317,
+            "f1": 0.343434
+          },
+          "rougeL": {
+            "precision": 1.0,
+            "recall": 0.216867,
+            "f1": 0.356436
+          }
+        },
+        "rouge_against_abstractive_input": {
+          "rouge1": {
+            "precision": 1.0,
+            "recall": 0.216867,
+            "f1": 0.356436
+          },
+          "rouge2": {
+            "precision": 1.0,
+            "recall": 0.207317,
+            "f1": 0.343434
+          },
+          "rougeL": {
+            "precision": 1.0,
+            "recall": 0.216867,
+            "f1": 0.356436
+          }
+        },
+        "summary_words_absent_from_reviews": []
+      },
+      "sample_role": "fewest_reviews",
+      "sample_reason": "Fewest English reviews among products that have at least 3.",
+      "abstractive_model": {
+        "model_name": "sshleifer/distilbart-cnn-12-6",
+        "device": "cuda",
+        "input_tokens": 100,
+        "input_truncated": false,
+        "max_length": 55,
+        "min_length": 8,
+        "num_beams": 4,
+        "length_penalty": 1.0,
+        "no_repeat_ngram_size": 3,
+        "half_precision": false
+      },
+      "elapsed_seconds": 0.492
+    }
+  ],
+  "evaluation": {
+    "gold_reference": null,
+    "note": "The cell-phone reviews have no human reference summaries. ROUGE-1, ROUGE-2, and ROUGE-L compare the abstractive output with two texts from the same product: the extractive sentences, and the evidence packet actually given to the generator. Neither score is accuracy against a gold summary. Words listed as absent are exact tokens in the generated summary that do not occur in this product's reviews. A paraphrase can appear there without being a new fact, and a matching word can still be used in a new claim.",
+    "product_count": 4,
+    "mean_rouge_against_extractive": {
+      "rouge1": {
+        "precision": 0.557092,
+        "recall": 0.310676,
+        "f1": 0.355812
+      },
+      "rouge2": {
+        "precision": 0.473187,
+        "recall": 0.223062,
+        "f1": 0.270026
+      },
+      "rougeL": {
+        "precision": 0.539549,
+        "recall": 0.285676,
+        "f1": 0.335193
+      }
+    },
+    "mean_rouge_against_abstractive_input": {
+      "rouge1": {
+        "precision": 1.0,
+        "recall": 0.338892,
+        "f1": 0.495416
+      },
+      "rouge2": {
+        "precision": 0.98592,
+        "recall": 0.326907,
+        "f1": 0.479964
+      },
+      "rougeL": {
+        "precision": 0.982456,
+        "recall": 0.330271,
+        "f1": 0.483855
+      }
+    },
+    "products": [
+      {
+        "product_id": "B071ZN4K8V",
+        "sample_role": "most_reviews",
+        "rouge_against_extractive": {
+          "rouge1": {
+            "precision": 0.185185,
+            "recall": 0.142857,
+            "f1": 0.16129
+          },
+          "rouge2": {
+            "precision": 0.038462,
+            "recall": 0.029412,
+            "f1": 0.033333
+          },
+          "rougeL": {
+            "precision": 0.185185,
+            "recall": 0.142857,
+            "f1": 0.16129
+          }
+        },
+        "rouge_against_abstractive_input": {
+          "rouge1": {
+            "precision": 1.0,
+            "recall": 0.241071,
+            "f1": 0.388489
+          },
+          "rouge2": {
+            "precision": 0.961538,
+            "recall": 0.225225,
+            "f1": 0.364964
+          },
+          "rougeL": {
+            "precision": 1.0,
+            "recall": 0.241071,
+            "f1": 0.388489
+          }
+        },
+        "extractive_rouge1_precision_against_source": 1.0,
+        "summary_words_absent_from_reviews": [],
+        "extractive_sentences_are_verbatim": true
+      },
+      {
+        "product_id": "B01NH5HCGZ",
+        "sample_role": "highest_negative_share",
+        "rouge_against_extractive": {
+          "rouge1": {
+            "precision": 0.350877,
+            "recall": 0.5,
+            "f1": 0.412371
+          },
+          "rouge2": {
+            "precision": 0.214286,
+            "recall": 0.307692,
+            "f1": 0.252632
+          },
+          "rougeL": {
+            "precision": 0.280702,
+            "recall": 0.4,
+            "f1": 0.329897
+          }
+        },
+        "rouge_against_abstractive_input": {
+          "rouge1": {
+            "precision": 1.0,
+            "recall": 0.491379,
+            "f1": 0.65896
+          },
+          "rouge2": {
+            "precision": 0.982143,
+            "recall": 0.478261,
+            "f1": 0.643275
+          },
+          "rougeL": {
+            "precision": 0.929825,
+            "recall": 0.456897,
+            "f1": 0.612717
+          }
+        },
+        "extractive_rouge1_precision_against_source": 1.0,
+        "summary_words_absent_from_reviews": [],
+        "extractive_sentences_are_verbatim": true
+      },
+      {
+        "product_id": "B07R4PP7FF",
+        "sample_role": "highest_positive_share",
+        "rouge_against_extractive": {
+          "rouge1": {
+            "precision": 0.692308,
+            "recall": 0.382979,
+            "f1": 0.493151
+          },
+          "rouge2": {
+            "precision": 0.64,
+            "recall": 0.347826,
+            "f1": 0.450704
+          },
+          "rougeL": {
+            "precision": 0.692308,
+            "recall": 0.382979,
+            "f1": 0.493151
+          }
+        },
+        "rouge_against_abstractive_input": {
+          "rouge1": {
+            "precision": 1.0,
+            "recall": 0.40625,
+            "f1": 0.577778
+          },
+          "rouge2": {
+            "precision": 1.0,
+            "recall": 0.396825,
+            "f1": 0.568182
+          },
+          "rougeL": {
+            "precision": 1.0,
+            "recall": 0.40625,
+            "f1": 0.577778
+          }
+        },
+        "extractive_rouge1_precision_against_source": 1.0,
+        "summary_words_absent_from_reviews": [],
+        "extractive_sentences_are_verbatim": true
+      },
+      {
+        "product_id": "B001GQ3DJM",
+        "sample_role": "fewest_reviews",
+        "rouge_against_extractive": {
+          "rouge1": {
+            "precision": 1.0,
+            "recall": 0.216867,
+            "f1": 0.356436
+          },
+          "rouge2": {
+            "precision": 1.0,
+            "recall": 0.207317,
+            "f1": 0.343434
+          },
+          "rougeL": {
+            "precision": 1.0,
+            "recall": 0.216867,
+            "f1": 0.356436
+          }
+        },
+        "rouge_against_abstractive_input": {
+          "rouge1": {
+            "precision": 1.0,
+            "recall": 0.216867,
+            "f1": 0.356436
+          },
+          "rouge2": {
+            "precision": 1.0,
+            "recall": 0.207317,
+            "f1": 0.343434
+          },
+          "rougeL": {
+            "precision": 1.0,
+            "recall": 0.216867,
+            "f1": 0.356436
+          }
+        },
+        "extractive_rouge1_precision_against_source": 1.0,
+        "summary_words_absent_from_reviews": [],
+        "extractive_sentences_are_verbatim": true
+      }
+    ]
+  },
+  "elapsed_seconds": 19.554
+}

@@ -783,7 +783,38 @@ returned by this foundation endpoint.
 ## GET `/api/v1/recommendations`
 
 **Access:** Consumer  
-**Purpose:** Return personalized or cold-start recommendations.
+**Purpose:** Return personalized or cold-start recommendations for the authenticated user.
+
+The user id is the access token subject. The route does not accept another account's id.
+
+Query parameters:
+
+| Name | Rule |
+|---|---|
+| `limit` | Optional. 1 to 20. Default 5. |
+| `category` | Optional. Repeatable category name. |
+| `brand` | Optional. Repeatable brand name. |
+| `budget_min` | Optional. Zero or greater. |
+| `budget_max` | Optional. Zero or greater, and not below `budget_min`. |
+| `search` | Optional. At most 200 characters. |
+
+A missing or invalid token returns 401. An account without the consumer role returns 403. An inverted budget returns 422.
+
+There is no consumer interaction table yet. With no category, brand, budget, or search, the route returns eligible canonical products in catalog order and says that no product has been rated. Marketplace review counts are not used as those ratings. A selected category, brand, budget, or search is taken from this request only.
+
+### Response — 200
+
+```json
+{
+  "user_id": 25,
+  "product_ids": [2, 10],
+  "scores": [0.0, 0.0],
+  "reason": "No product has been rated, so this list follows catalog order.",
+  "model_version": "hybrid_v1"
+}
+```
+
+`user_id` is the authenticated account. `product_ids` are canonical product ids in rank order. `scores` are the scores that produced that order. In this example the account has no stored ratings and the catalog contains products 2 and 10, so both scores are 0 and the order is numeric. The values 0.94, 0.87, and 0.82 are not produced by this route.
 
 ---
 

@@ -1,0 +1,14 @@
+{
+  "product_id": "tesco-nescafe-original-instant-coffee-300g",
+  "product_name": "Nescafe Original Instant Coffee 300g",
+  "platform": "Tesco",
+  "currency": "GBP",
+  "time_index": "One step is the next observed price. Missing scrape days were not filled.",
+  "train_start": "2024-01-09",
+  "train_end": "2024-03-30",
+  "test_start": "2024-03-31",
+  "test_end": "2024-04-13",
+  "train_rows": 75,
+  "test_rows": 14,
+  "split": "Chronological. The last 14 observed prices are the test set."
+}

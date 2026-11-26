@@ -1,0 +1,29 @@
+[
+  {
+    "source_row": 45,
+    "true_sentiment": "negative",
+    "review_excerpt": "the battery fits but the plastic guard on the side opposite the contacts is separated once inserting the battery due to poor fit\nI highly doubt this phone is a genuine Nokia product. The battery door does not fit properly, the battery fits ",
+    "predicted_sentiment": "negative",
+    "negative_probability": 0.994541347026825,
+    "neutral_probability": 0.00447603315114975,
+    "positive_probability": 0.000982670928351581
+  },
+  {
+    "source_row": 672,
+    "true_sentiment": "neutral",
+    "review_excerpt": "LaPorteLS\nGreat basic phone. Love the metal attached clip as l keep a tether on my phone.i had rugby 1 and loved it too. HOWEVER, the battery cover on Rugby 2 is MUCH LESS RELIABLE than rugby 1. The half circle guide that the locking screw ",
+    "predicted_sentiment": "neutral",
+    "negative_probability": 0.0034869674127548933,
+    "neutral_probability": 0.9941535592079163,
+    "positive_probability": 0.002359433099627495
+  },
+  {
+    "source_row": 44,
+    "true_sentiment": "positive",
+    "review_excerpt": "Second one in 5 years\nI've owned this phone now for 5 years and have just replaced it due to its age and me beating the tar out of it. Doesn't look like it will be available for much longer as it is no longer in production. I'm not interest",
+    "predicted_sentiment": "positive",
+    "negative_probability": 0.037310339510440826,
+    "neutral_probability": 0.12036241590976715,
+    "positive_probability": 0.8423272371292114
+  }
+]

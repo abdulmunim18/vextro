@@ -1,0 +1,562 @@
+{
+  "source": "amazon_luxury_beauty_2018_5core",
+  "dataset": "smartcat/Amazon_Luxury_Beauty_2018",
+  "catalogs": {
+    "content_method": "The same TF-IDF content index, fit on luxury-beauty titles and descriptions.",
+    "collaborative_method": "Item-based cosine neighborhood, the model selected for these ratings.",
+    "cell_phone_id_overlap": 0,
+    "note": "Cell-phone content scores are not blended with these ratings. The product ids are a different catalog."
+  },
+  "signal": {
+    "content": "TF-IDF cosine of title, brand, and description. A 1 or 2 star rating does not enter the profile. A 3 star rating keeps half of the review weight. A 4 or 5 keeps the full review weight.",
+    "collaborative": "Explicit stars from 1 to 5. Missing ratings stay missing inside that model.",
+    "hybrid": "alpha * normalized content + (1 - alpha) * normalized collaborative. A model with no score contributes 0. That 0 is not a stored rating."
+  },
+  "split": "Latest rating is test when the user has at least two ratings. The rating before that is validation when the user has at least three.",
+  "counts": {
+    "train_ratings": 30818,
+    "validation_ratings": 5943,
+    "test_ratings": 6102,
+    "catalog_products": 12111,
+    "content_products": 12111,
+    "content_terms": 126045,
+    "descriptions_present": 11966
+  },
+  "normalization_reason": "rating_scale maps cosine into 0-1 and stars from 1-5 into 0-1. user_minmax and user_rank rescale each user by the other candidates. The validation hit rate chooses among them.",
+  "selection_rule": "Highest validation hit rate at 5. If a rating-scale setting is within 0.01, choose that, because it uses the star scale and does not depend on the other candidates. If the hit rates are still equal, keep the smaller alpha.",
+  "validation": [
+    {
+      "normalization": "rating_scale",
+      "alpha": 0.0,
+      "hits": 618,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.104181,
+      "limit": 5
+    },
+    {
+      "normalization": "rating_scale",
+      "alpha": 0.1,
+      "hits": 796,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.134187,
+      "limit": 5
+    },
+    {
+      "normalization": "rating_scale",
+      "alpha": 0.2,
+      "hits": 769,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.129636,
+      "limit": 5
+    },
+    {
+      "normalization": "rating_scale",
+      "alpha": 0.3,
+      "hits": 851,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.143459,
+      "limit": 5
+    },
+    {
+      "normalization": "rating_scale",
+      "alpha": 0.4,
+      "hits": 911,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.153574,
+      "limit": 5
+    },
+    {
+      "normalization": "rating_scale",
+      "alpha": 0.5,
+      "hits": 926,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.156102,
+      "limit": 5
+    },
+    {
+      "normalization": "rating_scale",
+      "alpha": 0.6,
+      "hits": 955,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.160991,
+      "limit": 5
+    },
+    {
+      "normalization": "rating_scale",
+      "alpha": 0.7,
+      "hits": 952,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.160486,
+      "limit": 5
+    },
+    {
+      "normalization": "rating_scale",
+      "alpha": 0.8,
+      "hits": 964,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.162508,
+      "limit": 5
+    },
+    {
+      "normalization": "rating_scale",
+      "alpha": 0.9,
+      "hits": 961,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.162003,
+      "limit": 5
+    },
+    {
+      "normalization": "rating_scale",
+      "alpha": 1.0,
+      "hits": 1004,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.169252,
+      "limit": 5
+    },
+    {
+      "normalization": "user_minmax",
+      "alpha": 0.0,
+      "hits": 618,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.104181,
+      "limit": 5
+    },
+    {
+      "normalization": "user_minmax",
+      "alpha": 0.1,
+      "hits": 799,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.134693,
+      "limit": 5
+    },
+    {
+      "normalization": "user_minmax",
+      "alpha": 0.2,
+      "hits": 783,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.131996,
+      "limit": 5
+    },
+    {
+      "normalization": "user_minmax",
+      "alpha": 0.3,
+      "hits": 881,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.148517,
+      "limit": 5
+    },
+    {
+      "normalization": "user_minmax",
+      "alpha": 0.4,
+      "hits": 932,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.157114,
+      "limit": 5
+    },
+    {
+      "normalization": "user_minmax",
+      "alpha": 0.5,
+      "hits": 952,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.160486,
+      "limit": 5
+    },
+    {
+      "normalization": "user_minmax",
+      "alpha": 0.6,
+      "hits": 970,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.16352,
+      "limit": 5
+    },
+    {
+      "normalization": "user_minmax",
+      "alpha": 0.7,
+      "hits": 957,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.161328,
+      "limit": 5
+    },
+    {
+      "normalization": "user_minmax",
+      "alpha": 0.8,
+      "hits": 964,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.162508,
+      "limit": 5
+    },
+    {
+      "normalization": "user_minmax",
+      "alpha": 0.9,
+      "hits": 967,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.163014,
+      "limit": 5
+    },
+    {
+      "normalization": "user_minmax",
+      "alpha": 1.0,
+      "hits": 1004,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.169252,
+      "limit": 5
+    },
+    {
+      "normalization": "user_rank",
+      "alpha": 0.0,
+      "hits": 618,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.104181,
+      "limit": 5
+    },
+    {
+      "normalization": "user_rank",
+      "alpha": 0.1,
+      "hits": 795,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.134019,
+      "limit": 5
+    },
+    {
+      "normalization": "user_rank",
+      "alpha": 0.2,
+      "hits": 795,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.134019,
+      "limit": 5
+    },
+    {
+      "normalization": "user_rank",
+      "alpha": 0.3,
+      "hits": 795,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.134019,
+      "limit": 5
+    },
+    {
+      "normalization": "user_rank",
+      "alpha": 0.4,
+      "hits": 795,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.134019,
+      "limit": 5
+    },
+    {
+      "normalization": "user_rank",
+      "alpha": 0.5,
+      "hits": 795,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.134019,
+      "limit": 5
+    },
+    {
+      "normalization": "user_rank",
+      "alpha": 0.6,
+      "hits": 795,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.134019,
+      "limit": 5
+    },
+    {
+      "normalization": "user_rank",
+      "alpha": 0.7,
+      "hits": 795,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.134019,
+      "limit": 5
+    },
+    {
+      "normalization": "user_rank",
+      "alpha": 0.8,
+      "hits": 795,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.134019,
+      "limit": 5
+    },
+    {
+      "normalization": "user_rank",
+      "alpha": 0.9,
+      "hits": 795,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.134019,
+      "limit": 5
+    },
+    {
+      "normalization": "user_rank",
+      "alpha": 1.0,
+      "hits": 1004,
+      "eligible_rows": 5932,
+      "unscored_rows": 10,
+      "hit_rate": 0.169252,
+      "limit": 5
+    }
+  ],
+  "selected": {
+    "normalization": "rating_scale",
+    "alpha": 1.0,
+    "hit_rate": 0.169252
+  },
+  "test_comparison": [
+    {
+      "normalization": "rating_scale",
+      "alpha": 0.0,
+      "hits": 608,
+      "eligible_rows": 6092,
+      "unscored_rows": 13,
+      "hit_rate": 0.099803,
+      "limit": 5,
+      "model": "collaborative"
+    },
+    {
+      "normalization": "rating_scale",
+      "alpha": 1.0,
+      "hits": 1025,
+      "eligible_rows": 6092,
+      "unscored_rows": 13,
+      "hit_rate": 0.168253,
+      "limit": 5,
+      "model": "hybrid"
+    },
+    {
+      "normalization": "rating_scale",
+      "alpha": 1.0,
+      "hits": 1025,
+      "eligible_rows": 6092,
+      "unscored_rows": 13,
+      "hit_rate": 0.168253,
+      "limit": 5,
+      "model": "content"
+    }
+  ],
+  "examples": [
+    {
+      "example_role": "median_history",
+      "user_id": "A0067293ETUPO6WG7DKU",
+      "history_count": 4,
+      "held_out_product_id": "B01740RSL2",
+      "held_out_product_name": "amika The Shield Style Extending Spray",
+      "held_out_rating": 4.0,
+      "lists": {
+        "collaborative": {
+          "recommendations": [
+            {
+              "product_id": "B01D90BYKC",
+              "product_name": "theBalm Mad Lash Mascara,  0.27 oz.",
+              "brand": null,
+              "score": 1.0,
+              "content_score": 0.021621,
+              "collaborative_score": 5.0,
+              "content_weight": 0.0,
+              "collaborative_weight": 1.0,
+              "reason": "Recommended because it is rated similarly to Klorane Dry Shampoo with Nettle (cosine 0.0431), which you rated."
+            },
+            {
+              "product_id": "B001PLXLU4",
+              "product_name": "Sensibio Moisturizing Eye Contour Gel Cream for Puffiness and Wrinkles -  0.5 fl oz",
+              "brand": null,
+              "score": 1.0,
+              "content_score": 0.06454,
+              "collaborative_score": 5.0,
+              "content_weight": 0.0,
+              "collaborative_weight": 1.0,
+              "reason": "Recommended because it is rated similarly to AHAVA Dead Sea Mineral Hand Creams (cosine 0.1094), which you rated."
+            },
+            {
+              "product_id": "B000J4FGAG",
+              "product_name": "essie Nail Color Polish",
+              "brand": null,
+              "score": 1.0,
+              "content_score": 0.004344,
+              "collaborative_score": 5.0,
+              "content_weight": 0.0,
+              "collaborative_weight": 1.0,
+              "reason": "Recommended because it is rated similarly to Klorane Dry Shampoo with Nettle (cosine 0.0740), which you rated."
+            },
+            {
+              "product_id": "B0058TE4WI",
+              "product_name": "essie Nail Color Polish",
+              "brand": null,
+              "score": 1.0,
+              "content_score": 0.004344,
+              "collaborative_score": 5.0,
+              "content_weight": 0.0,
+              "collaborative_weight": 1.0,
+              "reason": "Recommended because it is rated similarly to Klorane Dry Shampoo with Nettle (cosine 0.0832), which you rated."
+            },
+            {
+              "product_id": "B007PORYUI",
+              "product_name": "essie Nail Color Polish",
+              "brand": null,
+              "score": 1.0,
+              "content_score": 0.004344,
+              "collaborative_score": 5.0,
+              "content_weight": 0.0,
+              "collaborative_weight": 1.0,
+              "reason": "Recommended because it is rated similarly to Klorane Dry Shampoo with Nettle (cosine 0.0832), which you rated."
+            }
+          ],
+          "held_out_in_top_5": false
+        },
+        "content": {
+          "recommendations": [
+            {
+              "product_id": "B00LA5NKTM",
+              "product_name": "Clarisonic Sensitive Facial Cleansing Brush Head Replacement",
+              "brand": null,
+              "score": 0.424239,
+              "content_score": 0.424239,
+              "collaborative_score": 4.8,
+              "content_weight": 0.424239,
+              "collaborative_weight": 0.0,
+              "reason": "Recommended because it is similar to Clarisonic Acne Facial Cleansing Brush Head Replacement, which you rated 5 stars."
+            },
+            {
+              "product_id": "B00LA5NHXQ",
+              "product_name": "Clarisonic Deep Pore Facial Cleansing Brush Head Replacement",
+              "brand": null,
+              "score": 0.410827,
+              "content_score": 0.410827,
+              "collaborative_score": 4.689655,
+              "content_weight": 0.410827,
+              "collaborative_weight": 0.0,
+              "reason": "Recommended because it is similar to Clarisonic Acne Facial Cleansing Brush Head Replacement, which you rated 5 stars."
+            },
+            {
+              "product_id": "B007IFT0EW",
+              "product_name": "AHAVA Men's Dead Sea Mineral Hand Cream, Time to Energize - 3.4 Fl Oz",
+              "brand": null,
+              "score": 0.39548,
+              "content_score": 0.39548,
+              "collaborative_score": null,
+              "content_weight": 0.39548,
+              "collaborative_weight": 0.0,
+              "reason": "Recommended because it is similar to AHAVA Dead Sea Mineral Hand Creams, which you rated 5 stars."
+            },
+            {
+              "product_id": "B000Q38512",
+              "product_name": "Klorane Shampoo with Nettle - Oily Hair",
+              "brand": null,
+              "score": 0.38863,
+              "content_score": 0.38863,
+              "collaborative_score": 3.0,
+              "content_weight": 0.38863,
+              "collaborative_weight": 0.0,
+              "reason": "Recommended because it is similar to Klorane Dry Shampoo with Nettle, which you rated 5 stars."
+            },
+            {
+              "product_id": "B00NOZI1TU",
+              "product_name": "Clarisonic Radiance Facial Cleansing Brush Head Replacement",
+              "brand": null,
+              "score": 0.344607,
+              "content_score": 0.344607,
+              "collaborative_score": 4.857143,
+              "content_weight": 0.344607,
+              "collaborative_weight": 0.0,
+              "reason": "Recommended because it is similar to Clarisonic Acne Facial Cleansing Brush Head Replacement, which you rated 5 stars."
+            }
+          ],
+          "held_out_in_top_5": false
+        },
+        "hybrid": {
+          "recommendations": [
+            {
+              "product_id": "B00LA5NKTM",
+              "product_name": "Clarisonic Sensitive Facial Cleansing Brush Head Replacement",
+              "brand": null,
+              "score": 0.424239,
+              "content_score": 0.424239,
+              "collaborative_score": 4.8,
+              "content_weight": 0.424239,
+              "collaborative_weight": 0.0,
+              "reason": "Recommended because it is similar to Clarisonic Acne Facial Cleansing Brush Head Replacement, which you rated 5 stars."
+            },
+            {
+              "product_id": "B00LA5NHXQ",
+              "product_name": "Clarisonic Deep Pore Facial Cleansing Brush Head Replacement",
+              "brand": null,
+              "score": 0.410827,
+              "content_score": 0.410827,
+              "collaborative_score": 4.689655,
+              "content_weight": 0.410827,
+              "collaborative_weight": 0.0,
+              "reason": "Recommended because it is similar to Clarisonic Acne Facial Cleansing Brush Head Replacement, which you rated 5 stars."
+            },
+            {
+              "product_id": "B007IFT0EW",
+              "product_name": "AHAVA Men's Dead Sea Mineral Hand Cream, Time to Energize - 3.4 Fl Oz",
+              "brand": null,
+              "score": 0.39548,
+              "content_score": 0.39548,
+              "collaborative_score": null,
+              "content_weight": 0.39548,
+              "collaborative_weight": 0.0,
+              "reason": "Recommended because it is similar to AHAVA Dead Sea Mineral Hand Creams, which you rated 5 stars."
+            },
+            {
+              "product_id": "B000Q38512",
+              "product_name": "Klorane Shampoo with Nettle - Oily Hair",
+              "brand": null,
+              "score": 0.38863,
+              "content_score": 0.38863,
+              "collaborative_score": 3.0,
+              "content_weight": 0.38863,
+              "collaborative_weight": 0.0,
+              "reason": "Recommended because it is similar to Klorane Dry Shampoo with Nettle, which you rated 5 stars."
+            },
+            {
+              "product_id": "B00NOZI1TU",
+              "product_name": "Clarisonic Radiance Facial Cleansing Brush Head Replacement",
+              "brand": null,
+              "score": 0.344607,
+              "content_score": 0.344607,
+              "collaborative_score": 4.857143,
+              "content_weight": 0.344607,
+              "collaborative_weight": 0.0,
+              "reason": "Recommended because it is similar to Clarisonic Acne Facial Cleansing Brush Head Replacement, which you rated 5 stars."
+            }
+          ],
+          "held_out_in_top_5": false
+        }
+      }
+    },
+    {
+      "example_role": "no_interactions",
+      "user_id": "new-user",
+      "profile_status": "no_interactions",
+      "cold_start": true,
+      "recommendations": []
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "representation": "tfidf",
+  "catalog_products": 792,
+  "represented_products": 792,
+  "unrepresented_products": [],
+  "missing_text_fields": [
+    "description",
+    "specifications"
+  ],
+  "category": "Cell Phones",
+  "category_used_in_tfidf": false,
+  "category_reason": "Every product has the same dataset category, so the category token cannot separate products.",
+  "examples": [
+    {
+      "product_id": "B0009N5L7K",
+      "product_name": "Motorola I265 phone",
+      "brand": "Motorola",
+      "neighbors": [
+        {
+          "product_id": "B000SKTZ0S",
+          "similarity": 0.593334
+        },
+        {
+          "product_id": "B003W646YK",
+          "similarity": 0.553385
+        },
+        {
+          "product_id": "B0714DBSNH",
+          "similarity": 0.443968
+        },
+        {
+          "product_id": "B07HXHPNKH",
+          "similarity": 0.382432
+        },
+        {
+          "product_id": "B0029X7UHC",
+          "similarity": 0.353085
+        }
+      ]
+    },
+    {
+      "product_id": "B015FZLA8A",
+      "product_name": "OnePlus 2 A2005 Unlocked 4G LTE 5.5\" Smartphone, 64GB Sandstone Black (US Version \u2013 NO Warranty )",
+      "brand": "OnePlus",
+      "neighbors": [
+        {
+          "product_id": "B07KQNCDP3",
+          "similarity": 0.386972
+        },
+        {
+          "product_id": "B01H3V07EW",
+          "similarity": 0.368209
+        },
+        {
+          "product_id": "B07RCXCPV5",
+          "similarity": 0.345139
+        },
+        {
+          "product_id": "B07D9TTLZG",
+          "similarity": 0.282885
+        },
+        {
+          "product_id": "B07RYBGNDQ",
+          "similarity": 0.216116
+        }
+      ]
+    },
+    {
+      "product_id": "B00280QJFU",
+      "product_name": "Samsung T301G Prepaid Phone (Tracfone)",
+      "brand": "Samsung",
+      "neighbors": [
+        {
+          "product_id": "B005WJJKE6",
+          "similarity": 0.471242
+        },
+        {
+          "product_id": "B004UVR9A4",
+          "similarity": 0.450971
+        },
+        {
+          "product_id": "B008PAW5EQ",
+          "similarity": 0.418375
+        },
+        {
+          "product_id": "B00QQPNYZ6",
+          "similarity": 0.396769
+        },
+        {
+          "product_id": "B0027VKQPE",
+          "similarity": 0.366843
+        }
+      ]
+    }
+  ]
+}

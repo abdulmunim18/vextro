@@ -1,0 +1,6 @@
+*.pkl binary
+*.npz binary
+*.safetensors binary
+*.pt binary
+*.parquet binary
+ml/github_parts/parts/** binary

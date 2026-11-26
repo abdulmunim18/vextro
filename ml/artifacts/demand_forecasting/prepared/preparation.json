@@ -1,0 +1,473 @@
+{
+  "transformations": [
+    {
+      "step": "date_conversion",
+      "rule": "OrderDate is parsed with errors coerced. An unparseable date is removed and counted."
+    },
+    {
+      "step": "numeric_conversion",
+      "rule": "Quantity is parsed as a number. Text that is not a number is removed and counted."
+    },
+    {
+      "step": "missing_values",
+      "rule": "Empty product ids are removed. The raw missing-value count is stored with the report."
+    },
+    {
+      "step": "duplicate_transactions",
+      "rule": "An exact copy of a row is removed. An order id that appears more than once is removed with all of its rows, because the file does not say which copy is the sale."
+    },
+    {
+      "step": "invalid_quantity",
+      "rule": "A missing, negative, zero, or fractional quantity is removed. A positive whole number is kept."
+    },
+    {
+      "step": "order_status",
+      "rule": "Delivered, Shipped, and Pending count as demand. Cancelled is not a sale. Returned has no separate return date, so it is not counted as net units sold. Any other status is left out and counted as unclassified."
+    },
+    {
+      "step": "product_identification",
+      "rule": "ProductID is the series key. The product name is attached only when that id has one name."
+    },
+    {
+      "step": "chronological_sort",
+      "rule": "Kept lines are sorted by product, date, and order id. The daily panel is sorted by product and date."
+    },
+    {
+      "step": "daily_aggregation",
+      "rule": "Quantity is summed by product id and order date."
+    },
+    {
+      "step": "missing_dates",
+      "rule": "Inside a product's first and last valid order, a date with orders elsewhere in the file and no demand for this product is stored as zero. Dates with no orders in the file, and dates outside that product's own first and last order, are not created."
+    },
+    {
+      "step": "moving_averages",
+      "rule": "The 7-day and 30-day means drawn on the chart use the current day and earlier days only. They are not columns in the saved CSV."
+    },
+    {
+      "step": "split",
+      "rule": "Distinct panel dates are ordered. The earliest 70 percent are training, the next 15 percent are validation, and the last 15 percent are test."
+    }
+  ],
+  "cleaning": {
+    "raw_rows": 100000,
+    "exact_duplicate_rows_removed": 0,
+    "order_ids_with_more_than_one_row": 0,
+    "rows_removed_because_the_order_id_was_repeated": 0,
+    "missing_values_in_raw_file": {
+      "OrderID": 0,
+      "OrderDate": 0,
+      "CustomerID": 0,
+      "CustomerName": 0,
+      "ProductID": 0,
+      "ProductName": 0,
+      "Category": 0,
+      "Brand": 0,
+      "Quantity": 0,
+      "UnitPrice": 0,
+      "Discount": 0,
+      "Tax": 0,
+      "ShippingCost": 0,
+      "TotalAmount": 0,
+      "PaymentMethod": 0,
+      "OrderStatus": 0,
+      "City": 0,
+      "State": 0,
+      "Country": 0,
+      "SellerID": 0
+    },
+    "disposition_counts": {
+      "keep": 93923,
+      "excluded_status": 6077
+    },
+    "kept_rows_by_status": {
+      "Delivered": 74628,
+      "Shipped": 15192,
+      "Pending": 4103
+    },
+    "kept_quantity_by_status": {
+      "Delivered": 223759,
+      "Pending": 12338,
+      "Shipped": 45660
+    },
+    "excluded_rows_by_status": {
+      "Returned": 3049,
+      "Cancelled": 3028
+    },
+    "excluded_quantity_by_status": {
+      "Cancelled": 9242,
+      "Returned": 9141
+    },
+    "product_ids_with_more_than_one_name": 0,
+    "demand_statuses": [
+      "Delivered",
+      "Pending",
+      "Shipped"
+    ],
+    "excluded_statuses": [
+      "Cancelled",
+      "Returned"
+    ]
+  },
+  "calendar": {
+    "recorded_days": 1825,
+    "first_recorded_day": "2020-01-01",
+    "last_recorded_day": "2024-12-29",
+    "calendar_days_in_span": 1825,
+    "span_days_with_no_recorded_order": 0,
+    "product_days_left_out_because_the_day_had_no_orders": 0,
+    "product_days_before_the_product_first_order": 21,
+    "product_days_after_the_product_last_order": 30,
+    "products_starting_after_the_first_recorded_day": [
+      {
+        "product_id": "P00007",
+        "product_name": "Mechanical Keyboard",
+        "first_date": "2020-01-02",
+        "last_date": "2024-12-29"
+      },
+      {
+        "product_id": "P00013",
+        "product_name": "Action Camera",
+        "first_date": "2020-01-02",
+        "last_date": "2024-12-28"
+      },
+      {
+        "product_id": "P00023",
+        "product_name": "Cookware Set",
+        "first_date": "2020-01-02",
+        "last_date": "2024-12-29"
+      },
+      {
+        "product_id": "P00030",
+        "product_name": "Dress Shirt",
+        "first_date": "2020-01-02",
+        "last_date": "2024-12-29"
+      },
+      {
+        "product_id": "P00033",
+        "product_name": "Puzzle 1000pc",
+        "first_date": "2020-01-02",
+        "last_date": "2024-12-29"
+      },
+      {
+        "product_id": "P00034",
+        "product_name": "Desk Organizer",
+        "first_date": "2020-01-02",
+        "last_date": "2024-12-28"
+      },
+      {
+        "product_id": "P00037",
+        "product_name": "Router",
+        "first_date": "2020-01-02",
+        "last_date": "2024-12-29"
+      },
+      {
+        "product_id": "P00047",
+        "product_name": "Memory Card 128GB",
+        "first_date": "2020-01-02",
+        "last_date": "2024-12-29"
+      },
+      {
+        "product_id": "P00048",
+        "product_name": "Wireless Charger",
+        "first_date": "2020-01-02",
+        "last_date": "2024-12-25"
+      },
+      {
+        "product_id": "P00010",
+        "product_name": "Smartwatch",
+        "first_date": "2020-01-03",
+        "last_date": "2024-12-28"
+      },
+      {
+        "product_id": "P00011",
+        "product_name": "Fitness Band",
+        "first_date": "2020-01-03",
+        "last_date": "2024-12-29"
+      },
+      {
+        "product_id": "P00012",
+        "product_name": "Noise Cancelling Headphones",
+        "first_date": "2020-01-03",
+        "last_date": "2024-12-29"
+      },
+      {
+        "product_id": "P00015",
+        "product_name": "Instant Pot",
+        "first_date": "2020-01-04",
+        "last_date": "2024-12-29"
+      },
+      {
+        "product_id": "P00044",
+        "product_name": "Power Bank 20000mAh",
+        "first_date": "2020-01-04",
+        "last_date": "2024-12-27"
+      }
+    ],
+    "products_ending_before_the_last_recorded_day": [
+      {
+        "product_id": "P00048",
+        "product_name": "Wireless Charger",
+        "first_date": "2020-01-02",
+        "last_date": "2024-12-25"
+      },
+      {
+        "product_id": "P00005",
+        "product_name": "Laptop Sleeve",
+        "first_date": "2020-01-01",
+        "last_date": "2024-12-26"
+      },
+      {
+        "product_id": "P00046",
+        "product_name": "Car Charger",
+        "first_date": "2020-01-01",
+        "last_date": "2024-12-26"
+      },
+      {
+        "product_id": "P00006",
+        "product_name": "Gaming Mouse",
+        "first_date": "2020-01-01",
+        "last_date": "2024-12-27"
+      },
+      {
+        "product_id": "P00044",
+        "product_name": "Power Bank 20000mAh",
+        "first_date": "2020-01-04",
+        "last_date": "2024-12-27"
+      },
+      {
+        "product_id": "P00025",
+        "product_name": "Running Shoes",
+        "first_date": "2020-01-01",
+        "last_date": "2024-12-27"
+      },
+      {
+        "product_id": "P00003",
+        "product_name": "Smartphone Case",
+        "first_date": "2020-01-01",
+        "last_date": "2024-12-28"
+      },
+      {
+        "product_id": "P00045",
+        "product_name": "Phone Tripod",
+        "first_date": "2020-01-01",
+        "last_date": "2024-12-28"
+      },
+      {
+        "product_id": "P00042",
+        "product_name": "Projector Mini",
+        "first_date": "2020-01-01",
+        "last_date": "2024-12-28"
+      },
+      {
+        "product_id": "P00035",
+        "product_name": "Desk Plant",
+        "first_date": "2020-01-01",
+        "last_date": "2024-12-28"
+      },
+      {
+        "product_id": "P00034",
+        "product_name": "Desk Organizer",
+        "first_date": "2020-01-02",
+        "last_date": "2024-12-28"
+      },
+      {
+        "product_id": "P00022",
+        "product_name": "Water Bottle",
+        "first_date": "2020-01-01",
+        "last_date": "2024-12-28"
+      },
+      {
+        "product_id": "P00021",
+        "product_name": "Backpack",
+        "first_date": "2020-01-01",
+        "last_date": "2024-12-28"
+      },
+      {
+        "product_id": "P00020",
+        "product_name": "Office Chair",
+        "first_date": "2020-01-01",
+        "last_date": "2024-12-28"
+      },
+      {
+        "product_id": "P00019",
+        "product_name": "LED Desk Lamp",
+        "first_date": "2020-01-01",
+        "last_date": "2024-12-28"
+      },
+      {
+        "product_id": "P00013",
+        "product_name": "Action Camera",
+        "first_date": "2020-01-02",
+        "last_date": "2024-12-28"
+      },
+      {
+        "product_id": "P00010",
+        "product_name": "Smartwatch",
+        "first_date": "2020-01-03",
+        "last_date": "2024-12-28"
+      },
+      {
+        "product_id": "P00009",
+        "product_name": "Portable SSD 1TB",
+        "first_date": "2020-01-01",
+        "last_date": "2024-12-28"
+      },
+      {
+        "product_id": "P00027",
+        "product_name": "Winter Jacket",
+        "first_date": "2020-01-01",
+        "last_date": "2024-12-28"
+      },
+      {
+        "product_id": "P00049",
+        "product_name": "Children's Book",
+        "first_date": "2020-01-01",
+        "last_date": "2024-12-28"
+      }
+    ],
+    "observed_product_days": 58620,
+    "zero_product_days": 32579,
+    "daily_demand_sum": 281757,
+    "demand_line_quantity_sum": 281757
+  },
+  "seasonality": {
+    "available": true,
+    "weekday_mean_daily_demand": {
+      "Monday": 153.865385,
+      "Tuesday": 155.907692,
+      "Wednesday": 152.62069,
+      "Thursday": 156.417625,
+      "Friday": 154.111111,
+      "Saturday": 154.547893,
+      "Sunday": 153.245211
+    },
+    "month_mean_daily_demand": {
+      "1": 158.148387,
+      "2": 150.577465,
+      "3": 152.032258,
+      "4": 154.793333,
+      "5": 155.193548,
+      "6": 157.986667,
+      "7": 153.612903,
+      "8": 157.019355,
+      "9": 154.153333,
+      "10": 151.16129,
+      "11": 152.386667,
+      "12": 155.333333
+    },
+    "year_total_demand": {
+      "2020": 56565,
+      "2021": 55854,
+      "2022": 56450,
+      "2023": 57026,
+      "2024": 55862
+    },
+    "autocorrelation": {
+      "7": 0.003193,
+      "30": 0.016344,
+      "365": 0.02268
+    },
+    "calendar_dates": [
+      {
+        "label": "1 January",
+        "occurrences": 5,
+        "mean_daily_demand": 182.0,
+        "all_days_mean": 154.387397
+      },
+      {
+        "label": "25 December",
+        "occurrences": 5,
+        "mean_daily_demand": 149.4,
+        "all_days_mean": 154.387397
+      }
+    ],
+    "holiday_calendar_joined": false
+  },
+  "category_demand": {
+    "available": true,
+    "note": "Category is the label on the order line. In this file it is not a fixed attribute of the product, so these totals are not a category forecast.",
+    "categories_per_product": {
+      "count": 50,
+      "min": 6.0,
+      "median": 6.0,
+      "mean": 6.0,
+      "max": 6.0
+    },
+    "quantity_by_category": {
+      "Electronics": 47650,
+      "Sports & Outdoors": 47501,
+      "Books": 46930,
+      "Toys & Games": 46658,
+      "Clothing": 46555,
+      "Home & Kitchen": 46463
+    }
+  },
+  "split": {
+    "rule": "The distinct dates in the panel are ordered. The first 70 percent are training, the next 15 percent are validation, and the last 15 percent are test. The cut is the date, so every product on that date stays in the same part.",
+    "fractions": {
+      "train": 0.7,
+      "validation": 0.15,
+      "test": 0.15
+    },
+    "parts": [
+      {
+        "split": "train",
+        "first_date": "2020-01-01",
+        "last_date": "2023-06-30",
+        "distinct_dates": 1277,
+        "rows": 63829,
+        "daily_demand_sum": 197210
+      },
+      {
+        "split": "validation",
+        "first_date": "2023-07-01",
+        "last_date": "2024-03-30",
+        "distinct_dates": 274,
+        "rows": 13700,
+        "daily_demand_sum": 42459
+      },
+      {
+        "split": "test",
+        "first_date": "2024-03-31",
+        "last_date": "2024-12-29",
+        "distinct_dates": 274,
+        "rows": 13670,
+        "daily_demand_sum": 42088
+      }
+    ]
+  },
+  "aggregation_example": {
+    "product_id": "P00001",
+    "product_name": "Wireless Earbuds",
+    "date": "2020-01-04",
+    "line_quantities": [
+      1,
+      2
+    ],
+    "daily_demand": 3
+  },
+  "rows": {
+    "raw": 100000,
+    "structurally_valid": 100000,
+    "demand_lines": 93923,
+    "daily_rows": 91199
+  },
+  "source_file": "D:\\Work\\kashif\\.cache\\kagglehub\\datasets\\rohiteng\\amazon-sales-dataset\\versions\\1\\Amazon.csv",
+  "outputs": {
+    "daily_demand": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\prepared\\daily_demand.csv",
+    "catalog": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\prepared\\product_catalog.csv",
+    "train": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\prepared\\daily_demand_train.csv",
+    "validation": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\prepared\\daily_demand_validation.csv",
+    "test": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\prepared\\daily_demand_test.csv",
+    "figures": [
+      "D:\\Work\\kashif\\ml\\figures\\demand_by_category.png",
+      "D:\\Work\\kashif\\ml\\figures\\demand_by_product.png",
+      "D:\\Work\\kashif\\ml\\figures\\demand_daily_trend.png",
+      "D:\\Work\\kashif\\ml\\figures\\demand_distribution.png",
+      "D:\\Work\\kashif\\ml\\figures\\demand_monthly_pattern.png",
+      "D:\\Work\\kashif\\ml\\figures\\demand_seasonality.png",
+      "D:\\Work\\kashif\\ml\\figures\\demand_weekly_pattern.png"
+    ]
+  }
+}

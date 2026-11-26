@@ -1,0 +1,1670 @@
+{
+  "target": "daily_demand in units for each product_id",
+  "dataset_label": "synthetic rohiteng Amazon sales file, not a VEXTRO sales history",
+  "horizon_days": 30,
+  "horizons": [
+    7,
+    14,
+    30
+  ],
+  "components": [
+    {
+      "component": "autoregressive",
+      "symbol": "p",
+      "meaning": "Current demand depends on the previous p days of demand."
+    },
+    {
+      "component": "differencing",
+      "symbol": "d",
+      "meaning": "Demand is replaced by its change from the previous day, repeated d times, before the autoregressive and moving-average terms are fit."
+    },
+    {
+      "component": "moving_average",
+      "symbol": "q",
+      "meaning": "Current demand depends on the previous q one-step forecast errors."
+    },
+    {
+      "component": "seasonal_autoregressive",
+      "symbol": "P",
+      "meaning": "Current demand depends on demand at the same position in earlier seasons."
+    },
+    {
+      "component": "seasonal_differencing",
+      "symbol": "D",
+      "meaning": "Demand is replaced by its change from one season earlier, repeated D times."
+    },
+    {
+      "component": "seasonal_moving_average",
+      "symbol": "Q",
+      "meaning": "Current demand depends on the forecast errors from earlier seasons."
+    },
+    {
+      "component": "seasonal_period",
+      "symbol": "s",
+      "meaning": "The number of days in one season. The fitted seasonal candidates use 7."
+    }
+  ],
+  "candidate_policy": "Nonseasonal candidates use autoregressive and moving-average orders of 0 or 1, and differencing of 0 or 1. A model with no differencing includes a constant level. A differenced model is fit once without drift and once with a constant drift. Weekly seasonal terms of order 0 or 1 are then added to the nonseasonal specification with the best validation score. Their period is 7 days. A SARIMA period of 365 is not fit. The prepared market series has lag-365 autocorrelation 0.02268. The yearly comparison is the seasonal naive baseline, which repeats the demand from 365 days earlier. If the mean absolute training residual autocorrelation at lag 2 exceeds 0.1, one additional autoregressive term is scored on validation before the test window is opened. The selection score averages the horizon MAEs for each product, then averages across products. The test window is not used to choose the order.",
+  "external_regressors": {
+    "sarimax_fit": false,
+    "aligned_external_regressors": [],
+    "invoice_fields_present_but_not_used": [
+      "Discount",
+      "Tax",
+      "ShippingCost",
+      "TotalAmount",
+      "UnitPrice"
+    ],
+    "countries_per_city": {
+      "count": 20,
+      "min": 5.0,
+      "p25": 5.0,
+      "median": 5.0,
+      "mean": 5.0,
+      "p75": 5.0,
+      "max": 5.0
+    },
+    "reason": "Temperature, rainfall, holiday, and promotion columns are not in the sales file. Discount, tax, shipping, unit price, and total amount belong to the observed order, and their future values are not known on the forecast date. The inspection found that every city is paired with all five countries, so a weather or holiday series has no single place to join. The weekly cycle is tested with the seasonal SARIMA terms and the seasonal naive baselines."
+  },
+  "selection": {
+    "metric": "Mean across products of the mean MAE at horizons 7, 14, 30.",
+    "fit_rows": "train",
+    "scored_rows": "validation",
+    "origin_date": "2023-06-30",
+    "first_forecast_date": "2023-07-01",
+    "nonseasonal_and_baselines": [
+      {
+        "name": "sarima_(1, 0, 1)x(0, 0, 0, 0)_trend_c",
+        "kind": "sarima",
+        "method": null,
+        "order": [
+          1,
+          0,
+          1
+        ],
+        "seasonal_order": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trend": "c",
+        "period": null,
+        "selection_score": 2.844652,
+        "mae_by_horizon": {
+          "7": 2.969699,
+          "14": 2.817072,
+          "30": 2.747184
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "sarima_(0, 0, 1)x(0, 0, 0, 0)_trend_c",
+        "kind": "sarima",
+        "method": null,
+        "order": [
+          0,
+          0,
+          1
+        ],
+        "seasonal_order": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trend": "c",
+        "period": null,
+        "selection_score": 2.845194,
+        "mae_by_horizon": {
+          "7": 2.970587,
+          "14": 2.817397,
+          "30": 2.747598
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "sarima_(1, 0, 0)x(0, 0, 0, 0)_trend_c",
+        "kind": "sarima",
+        "method": null,
+        "order": [
+          1,
+          0,
+          0
+        ],
+        "seasonal_order": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trend": "c",
+        "period": null,
+        "selection_score": 2.845342,
+        "mae_by_horizon": {
+          "7": 2.970841,
+          "14": 2.817526,
+          "30": 2.74766
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "historical_mean",
+        "kind": "baseline",
+        "method": "historical_mean",
+        "order": null,
+        "seasonal_order": null,
+        "trend": null,
+        "period": null,
+        "selection_score": 2.845404,
+        "mae_by_horizon": {
+          "7": 2.970949,
+          "14": 2.81758,
+          "30": 2.747682
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "sarima_(0, 0, 0)x(0, 0, 0, 0)_trend_c",
+        "kind": "sarima",
+        "method": null,
+        "order": [
+          0,
+          0,
+          0
+        ],
+        "seasonal_order": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trend": "c",
+        "period": null,
+        "selection_score": 2.845404,
+        "mae_by_horizon": {
+          "7": 2.970949,
+          "14": 2.81758,
+          "30": 2.747682
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "sarima_(1, 1, 1)x(0, 0, 0, 0)_trend_n",
+        "kind": "sarima",
+        "method": null,
+        "order": [
+          1,
+          1,
+          1
+        ],
+        "seasonal_order": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trend": "n",
+        "period": null,
+        "selection_score": 2.853078,
+        "mae_by_horizon": {
+          "7": 2.977275,
+          "14": 2.824676,
+          "30": 2.757283
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "sarima_(0, 1, 1)x(0, 0, 0, 0)_trend_n",
+        "kind": "sarima",
+        "method": null,
+        "order": [
+          0,
+          1,
+          1
+        ],
+        "seasonal_order": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trend": "n",
+        "period": null,
+        "selection_score": 2.85312,
+        "mae_by_horizon": {
+          "7": 2.976894,
+          "14": 2.824846,
+          "30": 2.757618
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "sarima_(0, 1, 1)x(0, 0, 0, 0)_trend_c",
+        "kind": "sarima",
+        "method": null,
+        "order": [
+          0,
+          1,
+          1
+        ],
+        "seasonal_order": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trend": "c",
+        "period": null,
+        "selection_score": 2.855909,
+        "mae_by_horizon": {
+          "7": 2.978149,
+          "14": 2.825675,
+          "30": 2.763904
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "sarima_(1, 1, 1)x(0, 0, 0, 0)_trend_c",
+        "kind": "sarima",
+        "method": null,
+        "order": [
+          1,
+          1,
+          1
+        ],
+        "seasonal_order": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trend": "c",
+        "period": null,
+        "selection_score": 2.856168,
+        "mae_by_horizon": {
+          "7": 2.978546,
+          "14": 2.825923,
+          "30": 2.764034
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "sarima_(1, 1, 0)x(0, 0, 0, 0)_trend_n",
+        "kind": "sarima",
+        "method": null,
+        "order": [
+          1,
+          1,
+          0
+        ],
+        "seasonal_order": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trend": "n",
+        "period": null,
+        "selection_score": 3.575909,
+        "mae_by_horizon": {
+          "7": 3.764286,
+          "14": 3.496885,
+          "30": 3.466557
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "sarima_(1, 1, 0)x(0, 0, 0, 0)_trend_c",
+        "kind": "sarima",
+        "method": null,
+        "order": [
+          1,
+          1,
+          0
+        ],
+        "seasonal_order": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trend": "c",
+        "period": null,
+        "selection_score": 3.583626,
+        "mae_by_horizon": {
+          "7": 3.767819,
+          "14": 3.503352,
+          "30": 3.479706
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "seasonal_naive_365",
+        "kind": "baseline",
+        "method": "seasonal_naive",
+        "order": null,
+        "seasonal_order": null,
+        "trend": null,
+        "period": 365,
+        "selection_score": 3.628762,
+        "mae_by_horizon": {
+          "7": 3.768571,
+          "14": 3.545714,
+          "30": 3.572
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "seasonal_naive_7",
+        "kind": "baseline",
+        "method": "seasonal_naive",
+        "order": null,
+        "seasonal_order": null,
+        "trend": null,
+        "period": 7,
+        "selection_score": 3.741048,
+        "mae_by_horizon": {
+          "7": 3.905714,
+          "14": 3.711429,
+          "30": 3.606
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "naive",
+        "kind": "baseline",
+        "method": "naive",
+        "order": null,
+        "seasonal_order": null,
+        "trend": null,
+        "period": null,
+        "selection_score": 4.025111,
+        "mae_by_horizon": {
+          "7": 4.24,
+          "14": 3.98,
+          "30": 3.855333
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "sarima_(0, 1, 0)x(0, 0, 0, 0)_trend_n",
+        "kind": "sarima",
+        "method": null,
+        "order": [
+          0,
+          1,
+          0
+        ],
+        "seasonal_order": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trend": "n",
+        "period": null,
+        "selection_score": 4.025111,
+        "mae_by_horizon": {
+          "7": 4.24,
+          "14": 3.98,
+          "30": 3.855333
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "sarima_(0, 1, 0)x(0, 0, 0, 0)_trend_c",
+        "kind": "sarima",
+        "method": null,
+        "order": [
+          0,
+          1,
+          0
+        ],
+        "seasonal_order": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trend": "c",
+        "period": null,
+        "selection_score": 4.036165,
+        "mae_by_horizon": {
+          "7": 4.244748,
+          "14": 3.989289,
+          "30": 3.874457
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      }
+    ],
+    "seasonal_extensions": [
+      {
+        "name": "sarima_(1, 0, 1)x(1, 0, 0, 7)_trend_c",
+        "kind": "sarima",
+        "method": null,
+        "order": [
+          1,
+          0,
+          1
+        ],
+        "seasonal_order": [
+          1,
+          0,
+          0,
+          7
+        ],
+        "trend": "c",
+        "period": null,
+        "selection_score": 2.844208,
+        "mae_by_horizon": {
+          "7": 2.969109,
+          "14": 2.816577,
+          "30": 2.746939
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "sarima_(1, 0, 1)x(0, 0, 1, 7)_trend_c",
+        "kind": "sarima",
+        "method": null,
+        "order": [
+          1,
+          0,
+          1
+        ],
+        "seasonal_order": [
+          0,
+          0,
+          1,
+          7
+        ],
+        "trend": "c",
+        "period": null,
+        "selection_score": 2.844421,
+        "mae_by_horizon": {
+          "7": 2.969391,
+          "14": 2.81686,
+          "30": 2.747013
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "sarima_(1, 0, 1)x(0, 0, 0, 0)_trend_c",
+        "kind": "sarima",
+        "method": null,
+        "order": [
+          1,
+          0,
+          1
+        ],
+        "seasonal_order": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trend": "c",
+        "period": null,
+        "selection_score": 2.844652,
+        "mae_by_horizon": {
+          "7": 2.969699,
+          "14": 2.817072,
+          "30": 2.747184
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "sarima_(1, 0, 1)x(1, 0, 1, 7)_trend_c",
+        "kind": "sarima",
+        "method": null,
+        "order": [
+          1,
+          0,
+          1
+        ],
+        "seasonal_order": [
+          1,
+          0,
+          1,
+          7
+        ],
+        "trend": "c",
+        "period": null,
+        "selection_score": 2.856826,
+        "mae_by_horizon": {
+          "7": 2.98461,
+          "14": 2.832739,
+          "30": 2.753129
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      },
+      {
+        "name": "sarima_(1, 0, 1)x(0, 1, 0, 7)_trend_n",
+        "kind": "sarima",
+        "method": null,
+        "order": [
+          1,
+          0,
+          1
+        ],
+        "seasonal_order": [
+          0,
+          1,
+          0,
+          7
+        ],
+        "trend": "n",
+        "period": null,
+        "selection_score": 3.730835,
+        "mae_by_horizon": {
+          "7": 3.885764,
+          "14": 3.703973,
+          "30": 3.602769
+        },
+        "products_scored": 50,
+        "products_failed": 0,
+        "eligible": true,
+        "failure_examples": []
+      }
+    ],
+    "residual_gate": {
+      "applied": true,
+      "threshold": 0.1,
+      "accepted": false,
+      "mean_abs_acf_lag2": 0.013254
+    },
+    "selected_sarima": {
+      "name": "sarima_(1, 0, 1)x(1, 0, 0, 7)_trend_c",
+      "kind": "sarima",
+      "method": null,
+      "order": [
+        1,
+        0,
+        1
+      ],
+      "seasonal_order": [
+        1,
+        0,
+        0,
+        7
+      ],
+      "trend": "c",
+      "period": null,
+      "selection_score": 2.844208,
+      "mae_by_horizon": {
+        "7": 2.969109,
+        "14": 2.816577,
+        "30": 2.746939
+      },
+      "products_scored": 50,
+      "products_failed": 0,
+      "eligible": true,
+      "failure_examples": []
+    },
+    "best_baseline": {
+      "name": "historical_mean",
+      "kind": "baseline",
+      "method": "historical_mean",
+      "order": null,
+      "seasonal_order": null,
+      "trend": null,
+      "period": null,
+      "selection_score": 2.845404,
+      "mae_by_horizon": {
+        "7": 2.970949,
+        "14": 2.81758,
+        "30": 2.747682
+      },
+      "products_scored": 50,
+      "products_failed": 0,
+      "eligible": true,
+      "failure_examples": []
+    },
+    "recommended_model": "sarima_(1, 0, 1)x(1, 0, 0, 7)_trend_c",
+    "validation_margin": 0.001196
+  },
+  "test": {
+    "fit_rows": "train+validation",
+    "origin_date": "2024-03-30",
+    "first_forecast_date": "2024-03-31",
+    "last_forecast_date": "2024-04-29",
+    "available_test_days": 274,
+    "scored_days": 30,
+    "models": [
+      {
+        "name": "naive",
+        "by_horizon": {
+          "7": {
+            "mae": 3.514286,
+            "rmse": 4.584446,
+            "mape": 93.627265,
+            "smape": 113.619886,
+            "products": 50,
+            "product_days": 350,
+            "zero_actual_fraction": 0.382857
+          },
+          "14": {
+            "mae": 3.482857,
+            "rmse": 4.510622,
+            "mape": 94.296327,
+            "smape": 114.02674,
+            "products": 50,
+            "product_days": 700,
+            "zero_actual_fraction": 0.374286
+          },
+          "30": {
+            "mae": 3.520667,
+            "rmse": 4.53174,
+            "mape": 95.448162,
+            "smape": 115.489202,
+            "products": 50,
+            "product_days": 1500,
+            "zero_actual_fraction": 0.366667
+          }
+        }
+      },
+      {
+        "name": "historical_mean",
+        "by_horizon": {
+          "7": {
+            "mae": 2.929397,
+            "rmse": 3.667878,
+            "mape": 60.48165,
+            "smape": 113.432241,
+            "products": 50,
+            "product_days": 350,
+            "zero_actual_fraction": 0.382857
+          },
+          "14": {
+            "mae": 2.81975,
+            "rmse": 3.475932,
+            "mape": 60.758742,
+            "smape": 111.476317,
+            "products": 50,
+            "product_days": 700,
+            "zero_actual_fraction": 0.374286
+          },
+          "30": {
+            "mae": 2.726003,
+            "rmse": 3.363913,
+            "mape": 57.562403,
+            "smape": 108.809197,
+            "products": 50,
+            "product_days": 1500,
+            "zero_actual_fraction": 0.366667
+          }
+        }
+      },
+      {
+        "name": "seasonal_naive_7",
+        "by_horizon": {
+          "7": {
+            "mae": 3.685714,
+            "rmse": 4.935006,
+            "mape": 108.697575,
+            "smape": 115.664048,
+            "products": 50,
+            "product_days": 350,
+            "zero_actual_fraction": 0.382857
+          },
+          "14": {
+            "mae": 3.611429,
+            "rmse": 4.799107,
+            "mape": 107.767889,
+            "smape": 118.299251,
+            "products": 50,
+            "product_days": 700,
+            "zero_actual_fraction": 0.374286
+          },
+          "30": {
+            "mae": 3.676,
+            "rmse": 4.89544,
+            "mape": 98.865819,
+            "smape": 120.109573,
+            "products": 50,
+            "product_days": 1500,
+            "zero_actual_fraction": 0.366667
+          }
+        }
+      },
+      {
+        "name": "seasonal_naive_365",
+        "by_horizon": {
+          "7": {
+            "mae": 3.877143,
+            "rmse": 5.195877,
+            "mape": 110.793299,
+            "smape": 122.299026,
+            "products": 50,
+            "product_days": 350,
+            "zero_actual_fraction": 0.382857
+          },
+          "14": {
+            "mae": 3.711429,
+            "rmse": 4.962718,
+            "mape": 103.628,
+            "smape": 123.161794,
+            "products": 50,
+            "product_days": 700,
+            "zero_actual_fraction": 0.374286
+          },
+          "30": {
+            "mae": 3.600667,
+            "rmse": 4.780028,
+            "mape": 98.968926,
+            "smape": 119.786036,
+            "products": 50,
+            "product_days": 1500,
+            "zero_actual_fraction": 0.366667
+          }
+        }
+      },
+      {
+        "name": "sarima_(1, 0, 1)x(1, 0, 0, 7)_trend_c",
+        "by_horizon": {
+          "7": {
+            "mae": 2.93578,
+            "rmse": 3.668953,
+            "mape": 60.519537,
+            "smape": 113.421459,
+            "products": 50,
+            "product_days": 350,
+            "zero_actual_fraction": 0.382857
+          },
+          "14": {
+            "mae": 2.82469,
+            "rmse": 3.476782,
+            "mape": 60.827581,
+            "smape": 111.483079,
+            "products": 50,
+            "product_days": 700,
+            "zero_actual_fraction": 0.374286
+          },
+          "30": {
+            "mae": 2.728412,
+            "rmse": 3.363525,
+            "mape": 57.595063,
+            "smape": 108.790414,
+            "products": 50,
+            "product_days": 1500,
+            "zero_actual_fraction": 0.366667
+          }
+        }
+      }
+    ],
+    "market": [
+      {
+        "name": "naive",
+        "by_horizon": {
+          "7": {
+            "mae": 30.0,
+            "rmse": 36.746234,
+            "mape": 21.409013,
+            "smape": 18.450371
+          },
+          "14": {
+            "mae": 29.857143,
+            "rmse": 36.057494,
+            "mape": 21.416436,
+            "smape": 18.47127
+          },
+          "30": {
+            "mae": 29.833333,
+            "rmse": 35.36995,
+            "mape": 21.347845,
+            "smape": 18.463035
+          }
+        }
+      },
+      {
+        "name": "historical_mean",
+        "by_horizon": {
+          "7": {
+            "mae": 24.899683,
+            "rmse": 30.705473,
+            "mape": 15.695817,
+            "smape": 15.66943
+          },
+          "14": {
+            "mae": 20.918942,
+            "rmse": 25.642674,
+            "mape": 13.597992,
+            "smape": 13.416617
+          },
+          "30": {
+            "mae": 18.195506,
+            "rmse": 22.731783,
+            "mape": 12.033696,
+            "smape": 11.789077
+          }
+        }
+      },
+      {
+        "name": "seasonal_naive_7",
+        "by_horizon": {
+          "7": {
+            "mae": 32.571429,
+            "rmse": 40.65886,
+            "mape": 22.190298,
+            "smape": 20.020386
+          },
+          "14": {
+            "mae": 28.714286,
+            "rmse": 34.08393,
+            "mape": 19.567157,
+            "smape": 17.884172
+          },
+          "30": {
+            "mae": 25.0,
+            "rmse": 30.495901,
+            "mape": 17.304396,
+            "smape": 15.699793
+          }
+        }
+      },
+      {
+        "name": "seasonal_naive_365",
+        "by_horizon": {
+          "7": {
+            "mae": 21.285714,
+            "rmse": 32.198048,
+            "mape": 13.038273,
+            "smape": 13.392842
+          },
+          "14": {
+            "mae": 23.857143,
+            "rmse": 33.18993,
+            "mape": 15.202338,
+            "smape": 15.391606
+          },
+          "30": {
+            "mae": 25.566667,
+            "rmse": 33.912141,
+            "mape": 16.90595,
+            "smape": 16.543584
+          }
+        }
+      },
+      {
+        "name": "sarima_(1, 0, 1)x(1, 0, 0, 7)_trend_c",
+        "by_horizon": {
+          "7": {
+            "mae": 24.630184,
+            "rmse": 30.563591,
+            "mape": 15.608191,
+            "smape": 15.497117
+          },
+          "14": {
+            "mae": 20.822459,
+            "rmse": 25.58454,
+            "mape": 13.595949,
+            "smape": 13.354946
+          },
+          "30": {
+            "mae": 18.154466,
+            "rmse": 22.713653,
+            "mape": 12.045763,
+            "smape": 11.762745
+          }
+        }
+      }
+    ],
+    "negative_raw_forecasts": 0
+  },
+  "forward": {
+    "fit_rows": "all observed product-days",
+    "note": "The saved model is fit through each product's last observed day, so it can forecast beyond the sample. The test metrics come from the separate fit that stopped on the last validation day.",
+    "horizon_days": 30,
+    "saved_model": "sarima_(1, 0, 1)x(1, 0, 0, 7)_trend_c",
+    "products": 50
+  },
+  "parameters": [
+    {
+      "product_id": "P00001",
+      "converged": true,
+      "aic": 9662.951173,
+      "bic": 9690.49785,
+      "params": {
+        "intercept": 5.244007,
+        "ar.L1": -0.683992,
+        "ma.L1": 0.661465,
+        "ar.S.L7": -0.003339,
+        "sigma2": 11.604151
+      }
+    },
+    {
+      "product_id": "P00002",
+      "converged": true,
+      "aic": 9566.124665,
+      "bic": 9593.671341,
+      "params": {
+        "intercept": 3.207939,
+        "ar.L1": -0.031961,
+        "ma.L1": 0.033388,
+        "ar.S.L7": -0.033396,
+        "sigma2": 11.004994
+      }
+    },
+    {
+      "product_id": "P00003",
+      "converged": true,
+      "aic": 9628.928152,
+      "bic": 9656.472088,
+      "params": {
+        "intercept": 4.023705,
+        "ar.L1": -0.245793,
+        "ma.L1": 0.295432,
+        "ar.S.L7": -0.030889,
+        "sigma2": 11.423232
+      }
+    },
+    {
+      "product_id": "P00004",
+      "converged": true,
+      "aic": 9484.267048,
+      "bic": 9511.813724,
+      "params": {
+        "intercept": 2.323152,
+        "ar.L1": 0.179885,
+        "ma.L1": -0.198299,
+        "ar.S.L7": 0.048136,
+        "sigma2": 10.522153
+      }
+    },
+    {
+      "product_id": "P00005",
+      "converged": true,
+      "aic": 9655.798993,
+      "bic": 9683.337443,
+      "params": {
+        "intercept": 4.681404,
+        "ar.L1": -0.543259,
+        "ma.L1": 0.498204,
+        "ar.S.L7": 0.032233,
+        "sigma2": 11.660202
+      }
+    },
+    {
+      "product_id": "P00006",
+      "converged": true,
+      "aic": 9496.838167,
+      "bic": 9524.379361,
+      "params": {
+        "intercept": 4.692661,
+        "ar.L1": -0.535376,
+        "ma.L1": 0.506862,
+        "ar.S.L7": 0.019904,
+        "sigma2": 10.655558
+      }
+    },
+    {
+      "product_id": "P00007",
+      "converged": true,
+      "aic": 9730.836238,
+      "bic": 9758.380174,
+      "params": {
+        "intercept": 2.02115,
+        "ar.L1": 0.36205,
+        "ma.L1": -0.389404,
+        "ar.S.L7": -0.005656,
+        "sigma2": 12.079186
+      }
+    },
+    {
+      "product_id": "P00008",
+      "converged": true,
+      "aic": 9647.935018,
+      "bic": 9675.481694,
+      "params": {
+        "intercept": 0.791376,
+        "ar.L1": 0.754041,
+        "ma.L1": -0.727456,
+        "ar.S.L7": -0.033845,
+        "sigma2": 11.511953
+      }
+    },
+    {
+      "product_id": "P00009",
+      "converged": true,
+      "aic": 9605.093818,
+      "bic": 9632.637754,
+      "params": {
+        "intercept": 3.502739,
+        "ar.L1": -0.139431,
+        "ma.L1": 0.168343,
+        "ar.S.L7": 0.00558,
+        "sigma2": 11.276901
+      }
+    },
+    {
+      "product_id": "P00010",
+      "converged": true,
+      "aic": 9521.909096,
+      "bic": 9549.447546,
+      "params": {
+        "intercept": 3.16416,
+        "ar.L1": -0.046032,
+        "ma.L1": 0.023551,
+        "ar.S.L7": 0.016787,
+        "sigma2": 10.834139
+      }
+    },
+    {
+      "product_id": "P00011",
+      "converged": true,
+      "aic": 9529.423756,
+      "bic": 9556.96495,
+      "params": {
+        "intercept": 2.92803,
+        "ar.L1": 0.039187,
+        "ma.L1": -0.060982,
+        "ar.S.L7": -0.03288,
+        "sigma2": 10.847611
+      }
+    },
+    {
+      "product_id": "P00012",
+      "converged": true,
+      "aic": 9591.782569,
+      "bic": 9619.323762,
+      "params": {
+        "intercept": 3.341212,
+        "ar.L1": -0.101924,
+        "ma.L1": 0.077659,
+        "ar.S.L7": 0.022756,
+        "sigma2": 11.225163
+      }
+    },
+    {
+      "product_id": "P00013",
+      "converged": true,
+      "aic": 9572.321369,
+      "bic": 9599.862563,
+      "params": {
+        "intercept": 3.005321,
+        "ar.L1": 0.039154,
+        "ma.L1": -0.020643,
+        "ar.S.L7": 0.007337,
+        "sigma2": 11.105836
+      }
+    },
+    {
+      "product_id": "P00014",
+      "converged": true,
+      "aic": 9603.191462,
+      "bic": 9630.738138,
+      "params": {
+        "intercept": 2.791438,
+        "ar.L1": 0.148024,
+        "ma.L1": -0.099778,
+        "ar.S.L7": -0.060179,
+        "sigma2": 11.231266
+      }
+    },
+    {
+      "product_id": "P00015",
+      "converged": true,
+      "aic": 9557.220588,
+      "bic": 9584.759038,
+      "params": {
+        "intercept": 3.113393,
+        "ar.L1": 0.000923,
+        "ma.L1": 0.022286,
+        "ar.S.L7": 0.002308,
+        "sigma2": 11.046229
+      }
+    },
+    {
+      "product_id": "P00016",
+      "converged": true,
+      "aic": 9625.238793,
+      "bic": 9652.785469,
+      "params": {
+        "intercept": 4.574483,
+        "ar.L1": -0.504375,
+        "ma.L1": 0.527944,
+        "ar.S.L7": 0.010504,
+        "sigma2": 11.367314
+      }
+    },
+    {
+      "product_id": "P00017",
+      "converged": true,
+      "aic": 9718.355647,
+      "bic": 9745.902324,
+      "params": {
+        "intercept": 3.000468,
+        "ar.L1": 0.079049,
+        "ma.L1": -0.082667,
+        "ar.S.L7": -0.025695,
+        "sigma2": 11.962089
+      }
+    },
+    {
+      "product_id": "P00018",
+      "converged": true,
+      "aic": 9690.906123,
+      "bic": 9718.452799,
+      "params": {
+        "intercept": 3.20067,
+        "ar.L1": -0.001132,
+        "ma.L1": 0.013501,
+        "ar.S.L7": -0.010779,
+        "sigma2": 11.783748
+      }
+    },
+    {
+      "product_id": "P00019",
+      "converged": true,
+      "aic": 9739.548965,
+      "bic": 9767.092901,
+      "params": {
+        "intercept": 3.206114,
+        "ar.L1": -0.022329,
+        "ma.L1": 0.034905,
+        "ar.S.L7": 0.037792,
+        "sigma2": 12.137196
+      }
+    },
+    {
+      "product_id": "P00020",
+      "converged": true,
+      "aic": 9631.629225,
+      "bic": 9659.173161,
+      "params": {
+        "intercept": 3.10046,
+        "ar.L1": 0.042475,
+        "ma.L1": -0.049181,
+        "ar.S.L7": -0.034496,
+        "sigma2": 11.440137
+      }
+    },
+    {
+      "product_id": "P00021",
+      "converged": true,
+      "aic": 9588.717343,
+      "bic": 9616.261279,
+      "params": {
+        "intercept": 2.065239,
+        "ar.L1": 0.316392,
+        "ma.L1": -0.326106,
+        "ar.S.L7": -0.011488,
+        "sigma2": 11.168752
+      }
+    },
+    {
+      "product_id": "P00022",
+      "converged": true,
+      "aic": 9685.778519,
+      "bic": 9713.322454,
+      "params": {
+        "intercept": 3.264371,
+        "ar.L1": -0.028206,
+        "ma.L1": 0.025404,
+        "ar.S.L7": 0.013022,
+        "sigma2": 11.784919
+      }
+    },
+    {
+      "product_id": "P00023",
+      "converged": true,
+      "aic": 9604.667539,
+      "bic": 9632.211475,
+      "params": {
+        "intercept": 0.078316,
+        "ar.L1": 0.974717,
+        "ma.L1": -0.991987,
+        "ar.S.L7": 0.008413,
+        "sigma2": 11.270048
+      }
+    },
+    {
+      "product_id": "P00024",
+      "converged": true,
+      "aic": 9740.656573,
+      "bic": 9768.203249,
+      "params": {
+        "intercept": 0.587641,
+        "ar.L1": 0.811529,
+        "ma.L1": -0.786908,
+        "ar.S.L7": -0.008953,
+        "sigma2": 12.106546
+      }
+    },
+    {
+      "product_id": "P00025",
+      "converged": true,
+      "aic": 9503.940954,
+      "bic": 9531.482148,
+      "params": {
+        "intercept": 0.745833,
+        "ar.L1": 0.758715,
+        "ma.L1": -0.739982,
+        "ar.S.L7": -0.011603,
+        "sigma2": 10.694899
+      }
+    },
+    {
+      "product_id": "P00026",
+      "converged": true,
+      "aic": 9561.521503,
+      "bic": 9589.068179,
+      "params": {
+        "intercept": 3.080719,
+        "ar.L1": -0.04618,
+        "ma.L1": 0.014331,
+        "ar.S.L7": 0.013454,
+        "sigma2": 10.977012
+      }
+    },
+    {
+      "product_id": "P00027",
+      "converged": true,
+      "aic": 9489.2278,
+      "bic": 9516.771736,
+      "params": {
+        "intercept": 3.708003,
+        "ar.L1": -0.207544,
+        "ma.L1": 0.173857,
+        "ar.S.L7": -0.008146,
+        "sigma2": 10.581271
+      }
+    },
+    {
+      "product_id": "P00028",
+      "converged": true,
+      "aic": 9641.261128,
+      "bic": 9668.807804,
+      "params": {
+        "intercept": 3.068898,
+        "ar.L1": 0.041422,
+        "ma.L1": -0.012843,
+        "ar.S.L7": -0.03115,
+        "sigma2": 11.467127
+      }
+    },
+    {
+      "product_id": "P00029",
+      "converged": true,
+      "aic": 9548.246332,
+      "bic": 9575.793008,
+      "params": {
+        "intercept": 2.883345,
+        "ar.L1": 0.032493,
+        "ma.L1": -0.021472,
+        "ar.S.L7": 0.023127,
+        "sigma2": 10.89764
+      }
+    },
+    {
+      "product_id": "P00030",
+      "converged": true,
+      "aic": 9604.974485,
+      "bic": 9632.518421,
+      "params": {
+        "intercept": 4.798173,
+        "ar.L1": -0.615679,
+        "ma.L1": 0.586015,
+        "ar.S.L7": 0.015709,
+        "sigma2": 11.274346
+      }
+    },
+    {
+      "product_id": "P00031",
+      "converged": true,
+      "aic": 9733.255089,
+      "bic": 9760.801766,
+      "params": {
+        "intercept": 4.589699,
+        "ar.L1": -0.473962,
+        "ma.L1": 0.498142,
+        "ar.S.L7": 0.017478,
+        "sigma2": 12.060554
+      }
+    },
+    {
+      "product_id": "P00032",
+      "converged": true,
+      "aic": 9738.948274,
+      "bic": 9766.49495,
+      "params": {
+        "intercept": 5.986342,
+        "ar.L1": -0.857993,
+        "ma.L1": 0.836063,
+        "ar.S.L7": -0.012374,
+        "sigma2": 12.098042
+      }
+    },
+    {
+      "product_id": "P00033",
+      "converged": true,
+      "aic": 9619.721668,
+      "bic": 9647.265604,
+      "params": {
+        "intercept": 4.867153,
+        "ar.L1": -0.55031,
+        "ma.L1": 0.495934,
+        "ar.S.L7": -0.03572,
+        "sigma2": 11.365707
+      }
+    },
+    {
+      "product_id": "P00034",
+      "converged": true,
+      "aic": 9554.700769,
+      "bic": 9582.241963,
+      "params": {
+        "intercept": 3.189243,
+        "ar.L1": 0.015407,
+        "ma.L1": -0.012776,
+        "ar.S.L7": -0.030357,
+        "sigma2": 10.999183
+      }
+    },
+    {
+      "product_id": "P00035",
+      "converged": true,
+      "aic": 9457.472508,
+      "bic": 9485.016443,
+      "params": {
+        "intercept": 2.918067,
+        "ar.L1": 0.020664,
+        "ma.L1": -0.020414,
+        "ar.S.L7": 0.013528,
+        "sigma2": 10.398363
+      }
+    },
+    {
+      "product_id": "P00036",
+      "converged": true,
+      "aic": 9593.307762,
+      "bic": 9620.854438,
+      "params": {
+        "intercept": 3.325275,
+        "ar.L1": -0.06751,
+        "ma.L1": 0.050108,
+        "ar.S.L7": 0.010444,
+        "sigma2": 11.170126
+      }
+    },
+    {
+      "product_id": "P00037",
+      "converged": true,
+      "aic": 9812.446025,
+      "bic": 9839.989961,
+      "params": {
+        "intercept": 2.259859,
+        "ar.L1": 0.300534,
+        "ma.L1": -0.270507,
+        "ar.S.L7": -0.006155,
+        "sigma2": 12.631441
+      }
+    },
+    {
+      "product_id": "P00038",
+      "converged": true,
+      "aic": 9545.049283,
+      "bic": 9572.595959,
+      "params": {
+        "intercept": 3.005186,
+        "ar.L1": -0.026183,
+        "ma.L1": 0.022691,
+        "ar.S.L7": 0.030601,
+        "sigma2": 10.878566
+      }
+    },
+    {
+      "product_id": "P00039",
+      "converged": true,
+      "aic": 9472.766341,
+      "bic": 9500.313017,
+      "params": {
+        "intercept": 5.82682,
+        "ar.L1": -0.927859,
+        "ma.L1": 0.939105,
+        "ar.S.L7": -0.016001,
+        "sigma2": 10.456253
+      }
+    },
+    {
+      "product_id": "P00040",
+      "converged": true,
+      "aic": 9676.412114,
+      "bic": 9703.95879,
+      "params": {
+        "intercept": 3.246279,
+        "ar.L1": -0.038249,
+        "ma.L1": 0.044439,
+        "ar.S.L7": 0.021128,
+        "sigma2": 11.690696
+      }
+    },
+    {
+      "product_id": "P00041",
+      "converged": true,
+      "aic": 9632.500189,
+      "bic": 9660.046865,
+      "params": {
+        "intercept": 1.081544,
+        "ar.L1": 0.654772,
+        "ma.L1": -0.636973,
+        "ar.S.L7": -0.008325,
+        "sigma2": 11.412909
+      }
+    },
+    {
+      "product_id": "P00042",
+      "converged": true,
+      "aic": 9701.221497,
+      "bic": 9728.765433,
+      "params": {
+        "intercept": 3.007937,
+        "ar.L1": -0.012657,
+        "ma.L1": 0.010858,
+        "ar.S.L7": 0.022942,
+        "sigma2": 11.88511
+      }
+    },
+    {
+      "product_id": "P00043",
+      "converged": true,
+      "aic": 9614.613928,
+      "bic": 9642.160605,
+      "params": {
+        "intercept": 3.046905,
+        "ar.L1": 0.009246,
+        "ma.L1": -0.001009,
+        "ar.S.L7": -0.004041,
+        "sigma2": 11.3012
+      }
+    },
+    {
+      "product_id": "P00044",
+      "converged": true,
+      "aic": 9492.323761,
+      "bic": 9519.85672,
+      "params": {
+        "intercept": 2.934221,
+        "ar.L1": 0.061074,
+        "ma.L1": -0.013609,
+        "ar.S.L7": -0.018421,
+        "sigma2": 10.720839
+      }
+    },
+    {
+      "product_id": "P00045",
+      "converged": true,
+      "aic": 9560.413213,
+      "bic": 9587.957149,
+      "params": {
+        "intercept": 4.986993,
+        "ar.L1": -0.680117,
+        "ma.L1": 0.715862,
+        "ar.S.L7": 0.035651,
+        "sigma2": 11.00221
+      }
+    },
+    {
+      "product_id": "P00046",
+      "converged": true,
+      "aic": 9531.522987,
+      "bic": 9559.061437,
+      "params": {
+        "intercept": 2.914916,
+        "ar.L1": 0.029188,
+        "ma.L1": -0.045619,
+        "ar.S.L7": -0.012265,
+        "sigma2": 10.891321
+      }
+    },
+    {
+      "product_id": "P00047",
+      "converged": true,
+      "aic": 9578.95139,
+      "bic": 9606.495326,
+      "params": {
+        "intercept": 3.310319,
+        "ar.L1": -0.019897,
+        "ma.L1": 0.01351,
+        "ar.S.L7": -0.014723,
+        "sigma2": 11.114546
+      }
+    },
+    {
+      "product_id": "P00048",
+      "converged": true,
+      "aic": 9648.600409,
+      "bic": 9676.133368,
+      "params": {
+        "intercept": 3.138273,
+        "ar.L1": 0.051902,
+        "ma.L1": -0.022191,
+        "ar.S.L7": -0.050172,
+        "sigma2": 11.68225
+      }
+    },
+    {
+      "product_id": "P00049",
+      "converged": true,
+      "aic": 9365.127341,
+      "bic": 9392.671276,
+      "params": {
+        "intercept": 0.540719,
+        "ar.L1": 0.812792,
+        "ma.L1": -0.778436,
+        "ar.S.L7": -0.007766,
+        "sigma2": 9.88345
+      }
+    },
+    {
+      "product_id": "P00050",
+      "converged": true,
+      "aic": 9540.143937,
+      "bic": 9567.690614,
+      "params": {
+        "intercept": 3.207207,
+        "ar.L1": -0.080642,
+        "ma.L1": 0.062385,
+        "ar.S.L7": 0.02215,
+        "sigma2": 10.849759
+      }
+    }
+  ],
+  "detail_product": {
+    "product_id": "P00001",
+    "product_name": "Wireless Earbuds",
+    "residual_mean": 9.7e-05,
+    "residual_acf": {
+      "1": 0.004543,
+      "2": 0.021733,
+      "7": -1.4e-05,
+      "30": -0.002075
+    },
+    "fit_rows": "train+validation"
+  },
+  "formulas": {
+    "mae": "Mean absolute error, in units.",
+    "rmse": "Square root of the mean squared error, in units. The reported RMSE pools every product-day.",
+    "mape": "Mean of 100 * |actual - forecast| / actual on days whose actual demand is above zero. A zero actual makes the percentage undefined, so those days are left out.",
+    "smape": "Mean of 200 * |actual - forecast| / (|actual| + |forecast|). A day on which both values are zero contributes zero.",
+    "scored_forecast": "Metrics use the forecast after negative values are set to zero. The raw value is retained in forecast_raw."
+  },
+  "elapsed_seconds": 296.563,
+  "artifacts": {
+    "configuration": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\forecast\\model_configuration.json",
+    "evaluation": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\forecast\\evaluation.json",
+    "forecasts": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\forecast\\forecasts.csv",
+    "product_metrics": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\forecast\\product_metrics.csv",
+    "models": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\forecast\\models",
+    "figures": [
+      "D:\\Work\\kashif\\ml\\figures\\demand_forecast_validation.png",
+      "D:\\Work\\kashif\\ml\\figures\\demand_forecast_comparison.png",
+      "D:\\Work\\kashif\\ml\\figures\\demand_forecast_actual_vs_predicted.png",
+      "D:\\Work\\kashif\\ml\\figures\\demand_forecast_forward.png",
+      "D:\\Work\\kashif\\ml\\figures\\demand_forecast_trend.png",
+      "D:\\Work\\kashif\\ml\\figures\\demand_forecast_seasonal.png",
+      "D:\\Work\\kashif\\ml\\figures\\demand_forecast_residuals.png"
+    ]
+  }
+}

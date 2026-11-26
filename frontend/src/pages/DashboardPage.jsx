@@ -6,6 +6,7 @@ import {
 } from "react";
 import { Link } from "react-router-dom";
 
+import AssignedModules from "../components/AssignedModules";
 import NotificationSettings from "../components/NotificationSettings";
 import RouteLoadingState from "../components/RouteLoadingState";
 import { useAuth } from "../context/useAuth";
@@ -251,6 +252,14 @@ const canUseSmeWorkspace = hasRole("sme");
             {canUsePriceAlerts ? (
               <Link
                 className="inline-flex min-h-12 items-center justify-center rounded-xl border border-vextro-border bg-white px-6 text-sm font-black text-vextro-ink transition hover:border-blue-200 hover:bg-blue-50"
+                to="/recommendations"
+              >
+                Recommendations
+              </Link>
+            ) : null}
+            {canUsePriceAlerts ? (
+              <Link
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-vextro-border bg-white px-6 text-sm font-black text-vextro-ink transition hover:border-blue-200 hover:bg-blue-50"
                 to="/alerts"
               >
                 Manage Alerts
@@ -266,6 +275,11 @@ const canUseSmeWorkspace = hasRole("sme");
 ) : null}
           </div>
         </div>
+
+        <AssignedModules
+          isConsumer={canUsePriceAlerts}
+          isSme={canUseSmeWorkspace}
+        />
 
         {errorMessage ? (
           <div
@@ -595,8 +609,8 @@ const canUseSmeWorkspace = hasRole("sme");
                     title:
                       "Demand and Inventory Forecasting",
                     description:
-                      "Forecasting will become available after sales-import integration.",
-                    status: "Planned",
+                      "Reorder advice from this store’s sales is in the SME workspace.",
+                    status: "Available",
                   },
                 ]).map((item) => (
                   <article

@@ -1,0 +1,12 @@
+{
+  "model": "item_based",
+  "users": 6107,
+  "products": 5529,
+  "global_mean": 4.269960011969206,
+  "neighbors": 40,
+  "factors": 0,
+  "epochs": 0,
+  "learning_rate": 0.0,
+  "regularization": 0.0,
+  "seed": 0
+}
