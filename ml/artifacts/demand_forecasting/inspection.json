@@ -1,0 +1,1920 @@
+{
+  "source": "kaggle:rohiteng/amazon-sales-dataset",
+  "source_url": "https://www.kaggle.com/datasets/rohiteng/amazon-sales-dataset",
+  "file_name": "Amazon.csv",
+  "file_bytes": 17377579,
+  "records": 100000,
+  "columns": [
+    "OrderID",
+    "OrderDate",
+    "CustomerID",
+    "CustomerName",
+    "ProductID",
+    "ProductName",
+    "Category",
+    "Brand",
+    "Quantity",
+    "UnitPrice",
+    "Discount",
+    "Tax",
+    "ShippingCost",
+    "TotalAmount",
+    "PaymentMethod",
+    "OrderStatus",
+    "City",
+    "State",
+    "Country",
+    "SellerID"
+  ],
+  "dtypes": {
+    "OrderID": "object",
+    "OrderDate": "object",
+    "CustomerID": "object",
+    "CustomerName": "object",
+    "ProductID": "object",
+    "ProductName": "object",
+    "Category": "object",
+    "Brand": "object",
+    "Quantity": "int64",
+    "UnitPrice": "float64",
+    "Discount": "float64",
+    "Tax": "float64",
+    "ShippingCost": "float64",
+    "TotalAmount": "float64",
+    "PaymentMethod": "object",
+    "OrderStatus": "object",
+    "City": "object",
+    "State": "object",
+    "Country": "object",
+    "SellerID": "object"
+  },
+  "missing_values": {
+    "OrderID": 0,
+    "OrderDate": 0,
+    "CustomerID": 0,
+    "CustomerName": 0,
+    "ProductID": 0,
+    "ProductName": 0,
+    "Category": 0,
+    "Brand": 0,
+    "Quantity": 0,
+    "UnitPrice": 0,
+    "Discount": 0,
+    "Tax": 0,
+    "ShippingCost": 0,
+    "TotalAmount": 0,
+    "PaymentMethod": 0,
+    "OrderStatus": 0,
+    "City": 0,
+    "State": 0,
+    "Country": 0,
+    "SellerID": 0
+  },
+  "duplicate_rows": 0,
+  "dates": {
+    "column_present": true,
+    "invalid_dates": 0,
+    "min": "2020-01-01",
+    "max": "2024-12-29",
+    "unique_dates": 1825,
+    "calendar_days": 1825,
+    "missing_calendar_days": 0,
+    "longest_missing_run": 0,
+    "orders_by_year": {
+      "2020": 20066,
+      "2021": 19890,
+      "2022": 20078,
+      "2023": 20096,
+      "2024": 19870
+    },
+    "quantity_by_month": {
+      "2020-01": 5225.0,
+      "2020-02": 4343.0,
+      "2020-03": 5050.0,
+      "2020-04": 5156.0,
+      "2020-05": 5061.0,
+      "2020-06": 4883.0,
+      "2020-07": 5061.0,
+      "2020-08": 5439.0,
+      "2020-09": 5023.0,
+      "2020-10": 4908.0,
+      "2020-11": 4866.0,
+      "2020-12": 5193.0,
+      "2021-01": 5255.0,
+      "2021-02": 4524.0,
+      "2021-03": 4894.0,
+      "2021-04": 4818.0,
+      "2021-05": 5061.0,
+      "2021-06": 5129.0,
+      "2021-07": 5142.0,
+      "2021-08": 5056.0,
+      "2021-09": 5001.0,
+      "2021-10": 5018.0,
+      "2021-11": 4674.0,
+      "2021-12": 5069.0,
+      "2022-01": 5270.0,
+      "2022-02": 4525.0,
+      "2022-03": 5089.0,
+      "2022-04": 4911.0,
+      "2022-05": 5044.0,
+      "2022-06": 5047.0,
+      "2022-07": 5051.0,
+      "2022-08": 5121.0,
+      "2022-09": 4850.0,
+      "2022-10": 4967.0,
+      "2022-11": 5010.0,
+      "2022-12": 5241.0,
+      "2023-01": 5208.0,
+      "2023-02": 4586.0,
+      "2023-03": 5088.0,
+      "2023-04": 4982.0,
+      "2023-05": 5100.0,
+      "2023-06": 5014.0,
+      "2023-07": 5196.0,
+      "2023-08": 5153.0,
+      "2023-09": 5062.0,
+      "2023-10": 5086.0,
+      "2023-11": 4978.0,
+      "2023-12": 5124.0,
+      "2024-01": 4997.0,
+      "2024-02": 4692.0,
+      "2024-03": 5124.0,
+      "2024-04": 4942.0,
+      "2024-05": 5306.0,
+      "2024-06": 5131.0,
+      "2024-07": 4833.0,
+      "2024-08": 5184.0,
+      "2024-09": 4735.0,
+      "2024-10": 4997.0,
+      "2024-11": 4926.0,
+      "2024-12": 4721.0
+    },
+    "quantity_by_weekday": {
+      "Monday": 42640.0,
+      "Tuesday": 43267.0,
+      "Wednesday": 42423.0,
+      "Thursday": 43600.0,
+      "Friday": 42939.0,
+      "Saturday": 42860.0,
+      "Sunday": 42411.0
+    }
+  },
+  "quantity": {
+    "column_present": true,
+    "invalid_quantities": 0,
+    "negative_quantities": 0,
+    "zero_quantities": 0,
+    "fractional_quantities": 0,
+    "min": 1.0,
+    "max": 5.0,
+    "mean": 3.0014,
+    "std": 1.413548,
+    "percentiles": {
+      "0": 1.0,
+      "25": 2.0,
+      "50": 3.0,
+      "75": 4.0,
+      "90": 5.0,
+      "95": 5.0,
+      "99": 5.0,
+      "100": 5.0
+    },
+    "value_counts": {
+      "1": 19943,
+      "2": 20014,
+      "3": 19995,
+      "4": 20056,
+      "5": 19992
+    }
+  },
+  "sales": {
+    "total_amount_present": true,
+    "invalid_total_amount": 0,
+    "negative_total_amount": 0,
+    "zero_total_amount": 0,
+    "total_amount": {
+      "min": 4.27,
+      "max": 3534.98,
+      "mean": 918.256479,
+      "median": 714.315,
+      "std": 724.508332,
+      "sum": 91825647.92,
+      "percentiles": {
+        "0": 4.27,
+        "25": 340.89,
+        "50": 714.315,
+        "75": 1349.765,
+        "90": 2009.174,
+        "95": 2383.6365,
+        "99": 2947.8102,
+        "100": 3534.98
+      }
+    },
+    "invalid_unit_price": 0,
+    "negative_unit_price": 0,
+    "zero_unit_price": 0,
+    "unit_price": {
+      "count": 100000,
+      "min": 5.0,
+      "p25": 154.19,
+      "median": 303.07,
+      "mean": 302.905748,
+      "p75": 451.5,
+      "max": 599.99
+    },
+    "discount_value_counts": {
+      "0.0": 40246,
+      "0.05": 19889,
+      "0.1": 14910,
+      "0.15": 10041,
+      "0.2": 7939,
+      "0.25": 4986,
+      "0.3": 1989
+    },
+    "quantity_by_order_status": {
+      "Cancelled": 9242.0,
+      "Delivered": 223759.0,
+      "Pending": 12338.0,
+      "Returned": 9141.0,
+      "Shipped": 45660.0
+    },
+    "rows_by_order_status": {
+      "Delivered": 74628,
+      "Shipped": 15192,
+      "Pending": 4103,
+      "Returned": 3049,
+      "Cancelled": 3028
+    }
+  },
+  "identifiers": {
+    "duplicate_order_ids": 0,
+    "unique_order_ids": 100000,
+    "unique_ProductID": 50,
+    "unique_ProductName": 50,
+    "unique_Category": 6,
+    "unique_Brand": 10,
+    "unique_CustomerID": 43233,
+    "unique_SellerID": 1999,
+    "unique_Country": 5,
+    "product_ids_with_multiple_names": 0,
+    "product_ids_with_multiple_categories": 50,
+    "categories_per_product": {
+      "count": 50,
+      "min": 6.0,
+      "p25": 6.0,
+      "median": 6.0,
+      "mean": 6.0,
+      "p75": 6.0,
+      "max": 6.0
+    },
+    "brands_per_product": {
+      "count": 50,
+      "min": 10.0,
+      "p25": 10.0,
+      "median": 10.0,
+      "mean": 10.0,
+      "p75": 10.0,
+      "max": 10.0
+    },
+    "orders_per_seller": {
+      "count": 1999,
+      "min": 29.0,
+      "p25": 45.0,
+      "median": 50.0,
+      "mean": 50.025013,
+      "p75": 55.0,
+      "max": 78.0
+    },
+    "product_name_categories": [
+      {
+        "product_name": "4K Monitor",
+        "category": "Toys & Games",
+        "rows": 361
+      },
+      {
+        "product_name": "4K Monitor",
+        "category": "Sports & Outdoors",
+        "rows": 357
+      },
+      {
+        "product_name": "4K Monitor",
+        "category": "Clothing",
+        "rows": 328
+      },
+      {
+        "product_name": "4K Monitor",
+        "category": "Home & Kitchen",
+        "rows": 328
+      },
+      {
+        "product_name": "4K Monitor",
+        "category": "Electronics",
+        "rows": 322
+      },
+      {
+        "product_name": "4K Monitor",
+        "category": "Books",
+        "rows": 310
+      },
+      {
+        "product_name": "Action Camera",
+        "category": "Home & Kitchen",
+        "rows": 361
+      },
+      {
+        "product_name": "Action Camera",
+        "category": "Books",
+        "rows": 354
+      },
+      {
+        "product_name": "Action Camera",
+        "category": "Toys & Games",
+        "rows": 337
+      },
+      {
+        "product_name": "Action Camera",
+        "category": "Electronics",
+        "rows": 336
+      },
+      {
+        "product_name": "Action Camera",
+        "category": "Sports & Outdoors",
+        "rows": 325
+      },
+      {
+        "product_name": "Action Camera",
+        "category": "Clothing",
+        "rows": 311
+      },
+      {
+        "product_name": "Air Fryer",
+        "category": "Sports & Outdoors",
+        "rows": 347
+      },
+      {
+        "product_name": "Air Fryer",
+        "category": "Home & Kitchen",
+        "rows": 344
+      },
+      {
+        "product_name": "Air Fryer",
+        "category": "Electronics",
+        "rows": 343
+      },
+      {
+        "product_name": "Air Fryer",
+        "category": "Books",
+        "rows": 332
+      },
+      {
+        "product_name": "Air Fryer",
+        "category": "Toys & Games",
+        "rows": 321
+      },
+      {
+        "product_name": "Air Fryer",
+        "category": "Clothing",
+        "rows": 320
+      },
+      {
+        "product_name": "Backpack",
+        "category": "Sports & Outdoors",
+        "rows": 344
+      },
+      {
+        "product_name": "Backpack",
+        "category": "Books",
+        "rows": 326
+      },
+      {
+        "product_name": "Backpack",
+        "category": "Electronics",
+        "rows": 325
+      },
+      {
+        "product_name": "Backpack",
+        "category": "Clothing",
+        "rows": 322
+      },
+      {
+        "product_name": "Backpack",
+        "category": "Toys & Games",
+        "rows": 307
+      },
+      {
+        "product_name": "Backpack",
+        "category": "Home & Kitchen",
+        "rows": 286
+      },
+      {
+        "product_name": "Bluetooth Speaker",
+        "category": "Toys & Games",
+        "rows": 335
+      },
+      {
+        "product_name": "Bluetooth Speaker",
+        "category": "Clothing",
+        "rows": 327
+      },
+      {
+        "product_name": "Bluetooth Speaker",
+        "category": "Home & Kitchen",
+        "rows": 320
+      },
+      {
+        "product_name": "Bluetooth Speaker",
+        "category": "Electronics",
+        "rows": 314
+      },
+      {
+        "product_name": "Bluetooth Speaker",
+        "category": "Sports & Outdoors",
+        "rows": 309
+      },
+      {
+        "product_name": "Bluetooth Speaker",
+        "category": "Books",
+        "rows": 308
+      },
+      {
+        "product_name": "Board Game",
+        "category": "Electronics",
+        "rows": 357
+      },
+      {
+        "product_name": "Board Game",
+        "category": "Home & Kitchen",
+        "rows": 356
+      },
+      {
+        "product_name": "Board Game",
+        "category": "Clothing",
+        "rows": 347
+      },
+      {
+        "product_name": "Board Game",
+        "category": "Sports & Outdoors",
+        "rows": 333
+      },
+      {
+        "product_name": "Board Game",
+        "category": "Toys & Games",
+        "rows": 324
+      },
+      {
+        "product_name": "Board Game",
+        "category": "Books",
+        "rows": 322
+      },
+      {
+        "product_name": "Car Charger",
+        "category": "Toys & Games",
+        "rows": 338
+      },
+      {
+        "product_name": "Car Charger",
+        "category": "Books",
+        "rows": 336
+      },
+      {
+        "product_name": "Car Charger",
+        "category": "Sports & Outdoors",
+        "rows": 323
+      },
+      {
+        "product_name": "Car Charger",
+        "category": "Home & Kitchen",
+        "rows": 312
+      },
+      {
+        "product_name": "Car Charger",
+        "category": "Electronics",
+        "rows": 308
+      },
+      {
+        "product_name": "Car Charger",
+        "category": "Clothing",
+        "rows": 300
+      },
+      {
+        "product_name": "Children's Book",
+        "category": "Books",
+        "rows": 366
+      },
+      {
+        "product_name": "Children's Book",
+        "category": "Electronics",
+        "rows": 319
+      },
+      {
+        "product_name": "Children's Book",
+        "category": "Home & Kitchen",
+        "rows": 319
+      },
+      {
+        "product_name": "Children's Book",
+        "category": "Sports & Outdoors",
+        "rows": 306
+      },
+      {
+        "product_name": "Children's Book",
+        "category": "Clothing",
+        "rows": 303
+      },
+      {
+        "product_name": "Children's Book",
+        "category": "Toys & Games",
+        "rows": 301
+      },
+      {
+        "product_name": "Cookware Set",
+        "category": "Books",
+        "rows": 368
+      },
+      {
+        "product_name": "Cookware Set",
+        "category": "Electronics",
+        "rows": 368
+      },
+      {
+        "product_name": "Cookware Set",
+        "category": "Home & Kitchen",
+        "rows": 335
+      },
+      {
+        "product_name": "Cookware Set",
+        "category": "Sports & Outdoors",
+        "rows": 331
+      },
+      {
+        "product_name": "Cookware Set",
+        "category": "Toys & Games",
+        "rows": 329
+      },
+      {
+        "product_name": "Cookware Set",
+        "category": "Clothing",
+        "rows": 327
+      },
+      {
+        "product_name": "Desk Organizer",
+        "category": "Clothing",
+        "rows": 369
+      },
+      {
+        "product_name": "Desk Organizer",
+        "category": "Home & Kitchen",
+        "rows": 356
+      },
+      {
+        "product_name": "Desk Organizer",
+        "category": "Sports & Outdoors",
+        "rows": 339
+      },
+      {
+        "product_name": "Desk Organizer",
+        "category": "Electronics",
+        "rows": 338
+      },
+      {
+        "product_name": "Desk Organizer",
+        "category": "Toys & Games",
+        "rows": 313
+      },
+      {
+        "product_name": "Desk Organizer",
+        "category": "Books",
+        "rows": 311
+      },
+      {
+        "product_name": "Desk Plant",
+        "category": "Sports & Outdoors",
+        "rows": 338
+      },
+      {
+        "product_name": "Desk Plant",
+        "category": "Toys & Games",
+        "rows": 332
+      },
+      {
+        "product_name": "Desk Plant",
+        "category": "Electronics",
+        "rows": 328
+      },
+      {
+        "product_name": "Desk Plant",
+        "category": "Books",
+        "rows": 325
+      },
+      {
+        "product_name": "Desk Plant",
+        "category": "Home & Kitchen",
+        "rows": 312
+      },
+      {
+        "product_name": "Desk Plant",
+        "category": "Clothing",
+        "rows": 306
+      },
+      {
+        "product_name": "Dress Shirt",
+        "category": "Toys & Games",
+        "rows": 354
+      },
+      {
+        "product_name": "Dress Shirt",
+        "category": "Electronics",
+        "rows": 340
+      },
+      {
+        "product_name": "Dress Shirt",
+        "category": "Home & Kitchen",
+        "rows": 334
+      },
+      {
+        "product_name": "Dress Shirt",
+        "category": "Books",
+        "rows": 328
+      },
+      {
+        "product_name": "Dress Shirt",
+        "category": "Clothing",
+        "rows": 328
+      },
+      {
+        "product_name": "Dress Shirt",
+        "category": "Sports & Outdoors",
+        "rows": 323
+      },
+      {
+        "product_name": "Drone Mini",
+        "category": "Clothing",
+        "rows": 367
+      },
+      {
+        "product_name": "Drone Mini",
+        "category": "Books",
+        "rows": 356
+      },
+      {
+        "product_name": "Drone Mini",
+        "category": "Toys & Games",
+        "rows": 339
+      },
+      {
+        "product_name": "Drone Mini",
+        "category": "Electronics",
+        "rows": 325
+      },
+      {
+        "product_name": "Drone Mini",
+        "category": "Sports & Outdoors",
+        "rows": 320
+      },
+      {
+        "product_name": "Drone Mini",
+        "category": "Home & Kitchen",
+        "rows": 319
+      },
+      {
+        "product_name": "Electric Kettle",
+        "category": "Clothing",
+        "rows": 362
+      },
+      {
+        "product_name": "Electric Kettle",
+        "category": "Electronics",
+        "rows": 359
+      },
+      {
+        "product_name": "Electric Kettle",
+        "category": "Home & Kitchen",
+        "rows": 342
+      },
+      {
+        "product_name": "Electric Kettle",
+        "category": "Toys & Games",
+        "rows": 338
+      },
+      {
+        "product_name": "Electric Kettle",
+        "category": "Sports & Outdoors",
+        "rows": 334
+      },
+      {
+        "product_name": "Electric Kettle",
+        "category": "Books",
+        "rows": 319
+      },
+      {
+        "product_name": "External HDD 2TB",
+        "category": "Sports & Outdoors",
+        "rows": 358
+      },
+      {
+        "product_name": "External HDD 2TB",
+        "category": "Home & Kitchen",
+        "rows": 337
+      },
+      {
+        "product_name": "External HDD 2TB",
+        "category": "Books",
+        "rows": 336
+      },
+      {
+        "product_name": "External HDD 2TB",
+        "category": "Clothing",
+        "rows": 323
+      },
+      {
+        "product_name": "External HDD 2TB",
+        "category": "Electronics",
+        "rows": 316
+      },
+      {
+        "product_name": "External HDD 2TB",
+        "category": "Toys & Games",
+        "rows": 305
+      },
+      {
+        "product_name": "Fitness Band",
+        "category": "Home & Kitchen",
+        "rows": 338
+      },
+      {
+        "product_name": "Fitness Band",
+        "category": "Books",
+        "rows": 333
+      },
+      {
+        "product_name": "Fitness Band",
+        "category": "Electronics",
+        "rows": 330
+      },
+      {
+        "product_name": "Fitness Band",
+        "category": "Toys & Games",
+        "rows": 321
+      },
+      {
+        "product_name": "Fitness Band",
+        "category": "Clothing",
+        "rows": 312
+      },
+      {
+        "product_name": "Fitness Band",
+        "category": "Sports & Outdoors",
+        "rows": 309
+      },
+      {
+        "product_name": "Gaming Mouse",
+        "category": "Sports & Outdoors",
+        "rows": 347
+      },
+      {
+        "product_name": "Gaming Mouse",
+        "category": "Electronics",
+        "rows": 340
+      },
+      {
+        "product_name": "Gaming Mouse",
+        "category": "Home & Kitchen",
+        "rows": 338
+      },
+      {
+        "product_name": "Gaming Mouse",
+        "category": "Toys & Games",
+        "rows": 337
+      },
+      {
+        "product_name": "Gaming Mouse",
+        "category": "Clothing",
+        "rows": 333
+      },
+      {
+        "product_name": "Gaming Mouse",
+        "category": "Books",
+        "rows": 315
+      },
+      {
+        "product_name": "Graphic Tablet",
+        "category": "Home & Kitchen",
+        "rows": 363
+      },
+      {
+        "product_name": "Graphic Tablet",
+        "category": "Sports & Outdoors",
+        "rows": 357
+      },
+      {
+        "product_name": "Graphic Tablet",
+        "category": "Clothing",
+        "rows": 338
+      },
+      {
+        "product_name": "Graphic Tablet",
+        "category": "Electronics",
+        "rows": 322
+      },
+      {
+        "product_name": "Graphic Tablet",
+        "category": "Books",
+        "rows": 310
+      },
+      {
+        "product_name": "Graphic Tablet",
+        "category": "Toys & Games",
+        "rows": 291
+      },
+      {
+        "product_name": "HDMI Cable 2m",
+        "category": "Sports & Outdoors",
+        "rows": 358
+      },
+      {
+        "product_name": "HDMI Cable 2m",
+        "category": "Toys & Games",
+        "rows": 354
+      },
+      {
+        "product_name": "HDMI Cable 2m",
+        "category": "Clothing",
+        "rows": 330
+      },
+      {
+        "product_name": "HDMI Cable 2m",
+        "category": "Electronics",
+        "rows": 328
+      },
+      {
+        "product_name": "HDMI Cable 2m",
+        "category": "Home & Kitchen",
+        "rows": 325
+      },
+      {
+        "product_name": "HDMI Cable 2m",
+        "category": "Books",
+        "rows": 307
+      },
+      {
+        "product_name": "Instant Pot",
+        "category": "Electronics",
+        "rows": 357
+      },
+      {
+        "product_name": "Instant Pot",
+        "category": "Toys & Games",
+        "rows": 343
+      },
+      {
+        "product_name": "Instant Pot",
+        "category": "Home & Kitchen",
+        "rows": 340
+      },
+      {
+        "product_name": "Instant Pot",
+        "category": "Clothing",
+        "rows": 333
+      },
+      {
+        "product_name": "Instant Pot",
+        "category": "Sports & Outdoors",
+        "rows": 333
+      },
+      {
+        "product_name": "Instant Pot",
+        "category": "Books",
+        "rows": 310
+      },
+      {
+        "product_name": "Jeans",
+        "category": "Sports & Outdoors",
+        "rows": 369
+      },
+      {
+        "product_name": "Jeans",
+        "category": "Toys & Games",
+        "rows": 329
+      },
+      {
+        "product_name": "Jeans",
+        "category": "Home & Kitchen",
+        "rows": 328
+      },
+      {
+        "product_name": "Jeans",
+        "category": "Clothing",
+        "rows": 323
+      },
+      {
+        "product_name": "Jeans",
+        "category": "Electronics",
+        "rows": 314
+      },
+      {
+        "product_name": "Jeans",
+        "category": "Books",
+        "rows": 306
+      },
+      {
+        "product_name": "Kids Toy Car",
+        "category": "Clothing",
+        "rows": 366
+      },
+      {
+        "product_name": "Kids Toy Car",
+        "category": "Home & Kitchen",
+        "rows": 348
+      },
+      {
+        "product_name": "Kids Toy Car",
+        "category": "Toys & Games",
+        "rows": 337
+      },
+      {
+        "product_name": "Kids Toy Car",
+        "category": "Electronics",
+        "rows": 325
+      },
+      {
+        "product_name": "Kids Toy Car",
+        "category": "Books",
+        "rows": 323
+      },
+      {
+        "product_name": "Kids Toy Car",
+        "category": "Sports & Outdoors",
+        "rows": 305
+      },
+      {
+        "product_name": "LED Desk Lamp",
+        "category": "Sports & Outdoors",
+        "rows": 380
+      },
+      {
+        "product_name": "LED Desk Lamp",
+        "category": "Toys & Games",
+        "rows": 366
+      },
+      {
+        "product_name": "LED Desk Lamp",
+        "category": "Books",
+        "rows": 363
+      },
+      {
+        "product_name": "LED Desk Lamp",
+        "category": "Electronics",
+        "rows": 333
+      },
+      {
+        "product_name": "LED Desk Lamp",
+        "category": "Home & Kitchen",
+        "rows": 332
+      },
+      {
+        "product_name": "LED Desk Lamp",
+        "category": "Clothing",
+        "rows": 324
+      },
+      {
+        "product_name": "Laptop Sleeve",
+        "category": "Sports & Outdoors",
+        "rows": 360
+      },
+      {
+        "product_name": "Laptop Sleeve",
+        "category": "Toys & Games",
+        "rows": 341
+      },
+      {
+        "product_name": "Laptop Sleeve",
+        "category": "Electronics",
+        "rows": 334
+      },
+      {
+        "product_name": "Laptop Sleeve",
+        "category": "Clothing",
+        "rows": 327
+      },
+      {
+        "product_name": "Laptop Sleeve",
+        "category": "Home & Kitchen",
+        "rows": 318
+      },
+      {
+        "product_name": "Laptop Sleeve",
+        "category": "Books",
+        "rows": 316
+      },
+      {
+        "product_name": "Mechanical Keyboard",
+        "category": "Electronics",
+        "rows": 359
+      },
+      {
+        "product_name": "Mechanical Keyboard",
+        "category": "Home & Kitchen",
+        "rows": 354
+      },
+      {
+        "product_name": "Mechanical Keyboard",
+        "category": "Books",
+        "rows": 343
+      },
+      {
+        "product_name": "Mechanical Keyboard",
+        "category": "Toys & Games",
+        "rows": 341
+      },
+      {
+        "product_name": "Mechanical Keyboard",
+        "category": "Sports & Outdoors",
+        "rows": 332
+      },
+      {
+        "product_name": "Mechanical Keyboard",
+        "category": "Clothing",
+        "rows": 305
+      },
+      {
+        "product_name": "Memory Card 128GB",
+        "category": "Home & Kitchen",
+        "rows": 356
+      },
+      {
+        "product_name": "Memory Card 128GB",
+        "category": "Books",
+        "rows": 346
+      },
+      {
+        "product_name": "Memory Card 128GB",
+        "category": "Electronics",
+        "rows": 342
+      },
+      {
+        "product_name": "Memory Card 128GB",
+        "category": "Clothing",
+        "rows": 338
+      },
+      {
+        "product_name": "Memory Card 128GB",
+        "category": "Toys & Games",
+        "rows": 330
+      },
+      {
+        "product_name": "Memory Card 128GB",
+        "category": "Sports & Outdoors",
+        "rows": 327
+      },
+      {
+        "product_name": "Microphone",
+        "category": "Books",
+        "rows": 364
+      },
+      {
+        "product_name": "Microphone",
+        "category": "Sports & Outdoors",
+        "rows": 359
+      },
+      {
+        "product_name": "Microphone",
+        "category": "Toys & Games",
+        "rows": 339
+      },
+      {
+        "product_name": "Microphone",
+        "category": "Clothing",
+        "rows": 332
+      },
+      {
+        "product_name": "Microphone",
+        "category": "Home & Kitchen",
+        "rows": 330
+      },
+      {
+        "product_name": "Microphone",
+        "category": "Electronics",
+        "rows": 310
+      },
+      {
+        "product_name": "Noise Cancelling Headphones",
+        "category": "Books",
+        "rows": 357
+      },
+      {
+        "product_name": "Noise Cancelling Headphones",
+        "category": "Toys & Games",
+        "rows": 355
+      },
+      {
+        "product_name": "Noise Cancelling Headphones",
+        "category": "Clothing",
+        "rows": 353
+      },
+      {
+        "product_name": "Noise Cancelling Headphones",
+        "category": "Home & Kitchen",
+        "rows": 327
+      },
+      {
+        "product_name": "Noise Cancelling Headphones",
+        "category": "Electronics",
+        "rows": 323
+      },
+      {
+        "product_name": "Noise Cancelling Headphones",
+        "category": "Sports & Outdoors",
+        "rows": 316
+      },
+      {
+        "product_name": "Novel Bestseller",
+        "category": "Clothing",
+        "rows": 353
+      },
+      {
+        "product_name": "Novel Bestseller",
+        "category": "Electronics",
+        "rows": 341
+      },
+      {
+        "product_name": "Novel Bestseller",
+        "category": "Books",
+        "rows": 324
+      },
+      {
+        "product_name": "Novel Bestseller",
+        "category": "Sports & Outdoors",
+        "rows": 320
+      },
+      {
+        "product_name": "Novel Bestseller",
+        "category": "Toys & Games",
+        "rows": 319
+      },
+      {
+        "product_name": "Novel Bestseller",
+        "category": "Home & Kitchen",
+        "rows": 305
+      },
+      {
+        "product_name": "Office Chair",
+        "category": "Clothing",
+        "rows": 358
+      },
+      {
+        "product_name": "Office Chair",
+        "category": "Sports & Outdoors",
+        "rows": 344
+      },
+      {
+        "product_name": "Office Chair",
+        "category": "Electronics",
+        "rows": 342
+      },
+      {
+        "product_name": "Office Chair",
+        "category": "Books",
+        "rows": 339
+      },
+      {
+        "product_name": "Office Chair",
+        "category": "Home & Kitchen",
+        "rows": 324
+      },
+      {
+        "product_name": "Office Chair",
+        "category": "Toys & Games",
+        "rows": 311
+      },
+      {
+        "product_name": "Phone Tripod",
+        "category": "Books",
+        "rows": 350
+      },
+      {
+        "product_name": "Phone Tripod",
+        "category": "Sports & Outdoors",
+        "rows": 341
+      },
+      {
+        "product_name": "Phone Tripod",
+        "category": "Home & Kitchen",
+        "rows": 337
+      },
+      {
+        "product_name": "Phone Tripod",
+        "category": "Electronics",
+        "rows": 332
+      },
+      {
+        "product_name": "Phone Tripod",
+        "category": "Clothing",
+        "rows": 320
+      },
+      {
+        "product_name": "Phone Tripod",
+        "category": "Toys & Games",
+        "rows": 316
+      },
+      {
+        "product_name": "Portable SSD 1TB",
+        "category": "Electronics",
+        "rows": 377
+      },
+      {
+        "product_name": "Portable SSD 1TB",
+        "category": "Home & Kitchen",
+        "rows": 374
+      },
+      {
+        "product_name": "Portable SSD 1TB",
+        "category": "Toys & Games",
+        "rows": 348
+      },
+      {
+        "product_name": "Portable SSD 1TB",
+        "category": "Sports & Outdoors",
+        "rows": 320
+      },
+      {
+        "product_name": "Portable SSD 1TB",
+        "category": "Clothing",
+        "rows": 306
+      },
+      {
+        "product_name": "Portable SSD 1TB",
+        "category": "Books",
+        "rows": 305
+      },
+      {
+        "product_name": "Power Bank 20000mAh",
+        "category": "Toys & Games",
+        "rows": 360
+      },
+      {
+        "product_name": "Power Bank 20000mAh",
+        "category": "Electronics",
+        "rows": 354
+      },
+      {
+        "product_name": "Power Bank 20000mAh",
+        "category": "Books",
+        "rows": 327
+      },
+      {
+        "product_name": "Power Bank 20000mAh",
+        "category": "Sports & Outdoors",
+        "rows": 324
+      },
+      {
+        "product_name": "Power Bank 20000mAh",
+        "category": "Home & Kitchen",
+        "rows": 301
+      },
+      {
+        "product_name": "Power Bank 20000mAh",
+        "category": "Clothing",
+        "rows": 300
+      },
+      {
+        "product_name": "Projector Mini",
+        "category": "Books",
+        "rows": 352
+      },
+      {
+        "product_name": "Projector Mini",
+        "category": "Home & Kitchen",
+        "rows": 331
+      },
+      {
+        "product_name": "Projector Mini",
+        "category": "Toys & Games",
+        "rows": 331
+      },
+      {
+        "product_name": "Projector Mini",
+        "category": "Sports & Outdoors",
+        "rows": 328
+      },
+      {
+        "product_name": "Projector Mini",
+        "category": "Electronics",
+        "rows": 325
+      },
+      {
+        "product_name": "Projector Mini",
+        "category": "Clothing",
+        "rows": 309
+      },
+      {
+        "product_name": "Puzzle 1000pc",
+        "category": "Electronics",
+        "rows": 332
+      },
+      {
+        "product_name": "Puzzle 1000pc",
+        "category": "Home & Kitchen",
+        "rows": 332
+      },
+      {
+        "product_name": "Puzzle 1000pc",
+        "category": "Books",
+        "rows": 331
+      },
+      {
+        "product_name": "Puzzle 1000pc",
+        "category": "Toys & Games",
+        "rows": 330
+      },
+      {
+        "product_name": "Puzzle 1000pc",
+        "category": "Clothing",
+        "rows": 324
+      },
+      {
+        "product_name": "Puzzle 1000pc",
+        "category": "Sports & Outdoors",
+        "rows": 316
+      },
+      {
+        "product_name": "Router",
+        "category": "Home & Kitchen",
+        "rows": 365
+      },
+      {
+        "product_name": "Router",
+        "category": "Toys & Games",
+        "rows": 360
+      },
+      {
+        "product_name": "Router",
+        "category": "Books",
+        "rows": 356
+      },
+      {
+        "product_name": "Router",
+        "category": "Sports & Outdoors",
+        "rows": 331
+      },
+      {
+        "product_name": "Router",
+        "category": "Electronics",
+        "rows": 326
+      },
+      {
+        "product_name": "Router",
+        "category": "Clothing",
+        "rows": 316
+      },
+      {
+        "product_name": "Running Shoes",
+        "category": "Books",
+        "rows": 366
+      },
+      {
+        "product_name": "Running Shoes",
+        "category": "Electronics",
+        "rows": 335
+      },
+      {
+        "product_name": "Running Shoes",
+        "category": "Clothing",
+        "rows": 333
+      },
+      {
+        "product_name": "Running Shoes",
+        "category": "Home & Kitchen",
+        "rows": 330
+      },
+      {
+        "product_name": "Running Shoes",
+        "category": "Sports & Outdoors",
+        "rows": 329
+      },
+      {
+        "product_name": "Running Shoes",
+        "category": "Toys & Games",
+        "rows": 309
+      },
+      {
+        "product_name": "Smart Light Bulb",
+        "category": "Electronics",
+        "rows": 366
+      },
+      {
+        "product_name": "Smart Light Bulb",
+        "category": "Books",
+        "rows": 357
+      },
+      {
+        "product_name": "Smart Light Bulb",
+        "category": "Sports & Outdoors",
+        "rows": 353
+      },
+      {
+        "product_name": "Smart Light Bulb",
+        "category": "Home & Kitchen",
+        "rows": 341
+      },
+      {
+        "product_name": "Smart Light Bulb",
+        "category": "Clothing",
+        "rows": 311
+      },
+      {
+        "product_name": "Smart Light Bulb",
+        "category": "Toys & Games",
+        "rows": 308
+      },
+      {
+        "product_name": "Smartphone Case",
+        "category": "Books",
+        "rows": 358
+      },
+      {
+        "product_name": "Smartphone Case",
+        "category": "Electronics",
+        "rows": 340
+      },
+      {
+        "product_name": "Smartphone Case",
+        "category": "Clothing",
+        "rows": 330
+      },
+      {
+        "product_name": "Smartphone Case",
+        "category": "Sports & Outdoors",
+        "rows": 327
+      },
+      {
+        "product_name": "Smartphone Case",
+        "category": "Toys & Games",
+        "rows": 323
+      },
+      {
+        "product_name": "Smartphone Case",
+        "category": "Home & Kitchen",
+        "rows": 311
+      },
+      {
+        "product_name": "Smartwatch",
+        "category": "Sports & Outdoors",
+        "rows": 349
+      },
+      {
+        "product_name": "Smartwatch",
+        "category": "Electronics",
+        "rows": 347
+      },
+      {
+        "product_name": "Smartwatch",
+        "category": "Books",
+        "rows": 342
+      },
+      {
+        "product_name": "Smartwatch",
+        "category": "Toys & Games",
+        "rows": 329
+      },
+      {
+        "product_name": "Smartwatch",
+        "category": "Clothing",
+        "rows": 325
+      },
+      {
+        "product_name": "Smartwatch",
+        "category": "Home & Kitchen",
+        "rows": 297
+      },
+      {
+        "product_name": "Sunglasses",
+        "category": "Books",
+        "rows": 357
+      },
+      {
+        "product_name": "Sunglasses",
+        "category": "Clothing",
+        "rows": 344
+      },
+      {
+        "product_name": "Sunglasses",
+        "category": "Electronics",
+        "rows": 324
+      },
+      {
+        "product_name": "Sunglasses",
+        "category": "Home & Kitchen",
+        "rows": 319
+      },
+      {
+        "product_name": "Sunglasses",
+        "category": "Sports & Outdoors",
+        "rows": 317
+      },
+      {
+        "product_name": "Sunglasses",
+        "category": "Toys & Games",
+        "rows": 291
+      },
+      {
+        "product_name": "T-Shirt",
+        "category": "Sports & Outdoors",
+        "rows": 345
+      },
+      {
+        "product_name": "T-Shirt",
+        "category": "Books",
+        "rows": 338
+      },
+      {
+        "product_name": "T-Shirt",
+        "category": "Electronics",
+        "rows": 335
+      },
+      {
+        "product_name": "T-Shirt",
+        "category": "Toys & Games",
+        "rows": 330
+      },
+      {
+        "product_name": "T-Shirt",
+        "category": "Home & Kitchen",
+        "rows": 325
+      },
+      {
+        "product_name": "T-Shirt",
+        "category": "Clothing",
+        "rows": 305
+      },
+      {
+        "product_name": "USB-C Charger",
+        "category": "Books",
+        "rows": 343
+      },
+      {
+        "product_name": "USB-C Charger",
+        "category": "Sports & Outdoors",
+        "rows": 337
+      },
+      {
+        "product_name": "USB-C Charger",
+        "category": "Home & Kitchen",
+        "rows": 335
+      },
+      {
+        "product_name": "USB-C Charger",
+        "category": "Toys & Games",
+        "rows": 322
+      },
+      {
+        "product_name": "USB-C Charger",
+        "category": "Electronics",
+        "rows": 317
+      },
+      {
+        "product_name": "USB-C Charger",
+        "category": "Clothing",
+        "rows": 304
+      },
+      {
+        "product_name": "Vacuum Cleaner",
+        "category": "Books",
+        "rows": 345
+      },
+      {
+        "product_name": "Vacuum Cleaner",
+        "category": "Electronics",
+        "rows": 343
+      },
+      {
+        "product_name": "Vacuum Cleaner",
+        "category": "Home & Kitchen",
+        "rows": 343
+      },
+      {
+        "product_name": "Vacuum Cleaner",
+        "category": "Clothing",
+        "rows": 329
+      },
+      {
+        "product_name": "Vacuum Cleaner",
+        "category": "Sports & Outdoors",
+        "rows": 329
+      },
+      {
+        "product_name": "Vacuum Cleaner",
+        "category": "Toys & Games",
+        "rows": 328
+      },
+      {
+        "product_name": "Water Bottle",
+        "category": "Toys & Games",
+        "rows": 358
+      },
+      {
+        "product_name": "Water Bottle",
+        "category": "Sports & Outdoors",
+        "rows": 357
+      },
+      {
+        "product_name": "Water Bottle",
+        "category": "Clothing",
+        "rows": 352
+      },
+      {
+        "product_name": "Water Bottle",
+        "category": "Electronics",
+        "rows": 352
+      },
+      {
+        "product_name": "Water Bottle",
+        "category": "Books",
+        "rows": 342
+      },
+      {
+        "product_name": "Water Bottle",
+        "category": "Home & Kitchen",
+        "rows": 327
+      },
+      {
+        "product_name": "Webcam Full HD",
+        "category": "Electronics",
+        "rows": 358
+      },
+      {
+        "product_name": "Webcam Full HD",
+        "category": "Sports & Outdoors",
+        "rows": 342
+      },
+      {
+        "product_name": "Webcam Full HD",
+        "category": "Toys & Games",
+        "rows": 337
+      },
+      {
+        "product_name": "Webcam Full HD",
+        "category": "Home & Kitchen",
+        "rows": 334
+      },
+      {
+        "product_name": "Webcam Full HD",
+        "category": "Books",
+        "rows": 323
+      },
+      {
+        "product_name": "Webcam Full HD",
+        "category": "Clothing",
+        "rows": 319
+      },
+      {
+        "product_name": "Winter Jacket",
+        "category": "Home & Kitchen",
+        "rows": 340
+      },
+      {
+        "product_name": "Winter Jacket",
+        "category": "Toys & Games",
+        "rows": 332
+      },
+      {
+        "product_name": "Winter Jacket",
+        "category": "Sports & Outdoors",
+        "rows": 325
+      },
+      {
+        "product_name": "Winter Jacket",
+        "category": "Electronics",
+        "rows": 322
+      },
+      {
+        "product_name": "Winter Jacket",
+        "category": "Clothing",
+        "rows": 321
+      },
+      {
+        "product_name": "Winter Jacket",
+        "category": "Books",
+        "rows": 314
+      },
+      {
+        "product_name": "Wireless Charger",
+        "category": "Sports & Outdoors",
+        "rows": 376
+      },
+      {
+        "product_name": "Wireless Charger",
+        "category": "Clothing",
+        "rows": 355
+      },
+      {
+        "product_name": "Wireless Charger",
+        "category": "Home & Kitchen",
+        "rows": 346
+      },
+      {
+        "product_name": "Wireless Charger",
+        "category": "Books",
+        "rows": 333
+      },
+      {
+        "product_name": "Wireless Charger",
+        "category": "Electronics",
+        "rows": 318
+      },
+      {
+        "product_name": "Wireless Charger",
+        "category": "Toys & Games",
+        "rows": 306
+      },
+      {
+        "product_name": "Wireless Earbuds",
+        "category": "Electronics",
+        "rows": 369
+      },
+      {
+        "product_name": "Wireless Earbuds",
+        "category": "Clothing",
+        "rows": 360
+      },
+      {
+        "product_name": "Wireless Earbuds",
+        "category": "Toys & Games",
+        "rows": 328
+      },
+      {
+        "product_name": "Wireless Earbuds",
+        "category": "Sports & Outdoors",
+        "rows": 322
+      },
+      {
+        "product_name": "Wireless Earbuds",
+        "category": "Books",
+        "rows": 315
+      },
+      {
+        "product_name": "Wireless Earbuds",
+        "category": "Home & Kitchen",
+        "rows": 314
+      },
+      {
+        "product_name": "Yoga Mat",
+        "category": "Electronics",
+        "rows": 383
+      },
+      {
+        "product_name": "Yoga Mat",
+        "category": "Toys & Games",
+        "rows": 348
+      },
+      {
+        "product_name": "Yoga Mat",
+        "category": "Books",
+        "rows": 345
+      },
+      {
+        "product_name": "Yoga Mat",
+        "category": "Sports & Outdoors",
+        "rows": 333
+      },
+      {
+        "product_name": "Yoga Mat",
+        "category": "Home & Kitchen",
+        "rows": 321
+      },
+      {
+        "product_name": "Yoga Mat",
+        "category": "Clothing",
+        "rows": 311
+      }
+    ]
+  },
+  "coverage": {
+    "available": true,
+    "daily_product_rows": 60649,
+    "orders_per_product": {
+      "count": 50,
+      "min": 1910.0,
+      "p25": 1970.5,
+      "median": 2006.5,
+      "mean": 2000.0,
+      "p75": 2030.75,
+      "max": 2098.0
+    },
+    "sale_days_per_product": {
+      "count": 50,
+      "min": 1169.0,
+      "p25": 1203.5,
+      "median": 1213.5,
+      "mean": 1212.98,
+      "p75": 1222.75,
+      "max": 1248.0
+    },
+    "span_days_per_product": {
+      "count": 50,
+      "min": 1820.0,
+      "p25": 1824.0,
+      "median": 1824.0,
+      "mean": 1823.98,
+      "p75": 1825.0,
+      "max": 1825.0
+    },
+    "share_of_span_with_a_sale": {
+      "count": 50,
+      "min": 0.641603,
+      "p25": 0.659854,
+      "median": 0.665114,
+      "mean": 0.665019,
+      "p75": 0.670277,
+      "max": 0.684586
+    },
+    "quantity_per_product": {
+      "count": 50,
+      "min": 5619.0,
+      "p25": 5886.5,
+      "median": 5997.0,
+      "mean": 6002.8,
+      "p75": 6125.25,
+      "max": 6344.0
+    },
+    "market_daily_quantity": {
+      "count": 1825,
+      "min": 93.0,
+      "p25": 148.0,
+      "median": 163.0,
+      "mean": 164.460274,
+      "p75": 182.0,
+      "max": 271.0
+    },
+    "market_daily_autocorrelation": {
+      "7": 0.002169,
+      "30": 0.0082,
+      "365": 0.02168
+    },
+    "delivered_daily_autocorrelation": {
+      "7": -0.006698,
+      "30": 0.01825,
+      "365": 0.026066
+    },
+    "products_with_a_sale_on_every_calendar_day": 0
+  },
+  "amount_identity": {
+    "checked": true,
+    "rows_checked": 100000,
+    "rows_within_0_02": {
+      "quantity_times_unit_price": 49,
+      "discounted_plus_tax_plus_shipping": 100000,
+      "discounted_plus_tax": 144,
+      "gross_plus_tax_plus_shipping": 40246
+    }
+  },
+  "geography": {
+    "country_present": true,
+    "rows_by_country": {
+      "United States": 70058,
+      "India": 15051,
+      "Canada": 5818,
+      "United Kingdom": 4943,
+      "Australia": 4130
+    },
+    "cities": 20,
+    "cities_with_multiple_countries": 20,
+    "countries_per_city": {
+      "count": 20,
+      "min": 5.0,
+      "p25": 5.0,
+      "median": 5.0,
+      "mean": 5.0,
+      "p75": 5.0,
+      "max": 5.0
+    },
+    "states": 13,
+    "states_with_multiple_countries": 13,
+    "countries_per_state": {
+      "count": 13,
+      "min": 5.0,
+      "p25": 5.0,
+      "median": 5.0,
+      "mean": 5.0,
+      "p75": 5.0,
+      "max": 5.0
+    }
+  },
+  "fields_present": {
+    "order_date": true,
+    "product_id": true,
+    "product_name": true,
+    "category": true,
+    "quantity": true,
+    "unit_price": true,
+    "customer_id": true,
+    "total_amount": true,
+    "seller_id": true,
+    "business_id": false,
+    "sku": false,
+    "current_stock": false,
+    "reorder_level": false,
+    "supplier": false,
+    "lead_time": false,
+    "currency": false
+  }
+}

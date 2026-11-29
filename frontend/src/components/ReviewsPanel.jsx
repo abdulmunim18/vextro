@@ -382,6 +382,11 @@ function PlatformReviewBox({ label, group }) {
                       Verified
                     </span>
                   ) : null}
+                  {review.suspicion ? (
+                    <span className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wide ${SUSPICION_STYLES[review.suspicion.suspicion_level].bg} ${SUSPICION_STYLES[review.suspicion.suspicion_level].text}`}>
+                      {review.suspicion.suspicion_level} suspicion {review.suspicion.suspicion_score}
+                    </span>
+                  ) : null}
                 </div>
               </div>
               <span className="text-[10px] font-bold text-vextro-muted">
@@ -643,6 +648,9 @@ function ReviewsPanel({ productId, listings = [], platformNames }) {
   const platformGroups = useMemo(() => {
     const reviews = reviewsResponse?.items ?? [];
     const analysisReviews = analysis?.reviews ?? [];
+    const analysisByReviewId = new Map(
+      analysisReviews.map((item) => [item.review_id, item]),
+    );
 
     return SUPPORTED_PLATFORM_CODES.map((code) => {
       const label = PLATFORM_LABELS[code];
@@ -699,7 +707,16 @@ function ReviewsPanel({ productId, listings = [], platformNames }) {
       return {
         code,
         label,
-        reviews: platformReviews,
+        reviews: [...platformReviews]
+          .map((review) => ({
+            ...review,
+            suspicion: analysisByReviewId.get(review.id) ?? null,
+          }))
+          .sort(
+            (left, right) =>
+              (right.suspicion?.suspicion_score ?? -1) -
+              (left.suspicion?.suspicion_score ?? -1),
+          ),
         marketplace: summariseMarketplaceRatings(platformListings),
         isListed: platformListings.length > 0,
         total,

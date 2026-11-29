@@ -1,0 +1,27 @@
+{
+  "status": "experimental",
+  "validated_model": false,
+  "reason": "75 training prices produce fewer sequences than a validated LSTM needs.",
+  "product_id": "tesco-nescafe-original-instant-coffee-300g",
+  "platform": "Tesco",
+  "currency": "GBP",
+  "lookback": 7,
+  "hidden_size": 8,
+  "dropout": 0.2,
+  "loss": "MSE",
+  "optimizer": "Adam",
+  "learning_rate": 0.001,
+  "batch_size": 8,
+  "max_epochs": 150,
+  "patience": 15,
+  "best_validation_epoch": 3,
+  "final_fit_epochs": 3,
+  "device": "cuda",
+  "scaler": {
+    "low": 5.4,
+    "high": 7.0,
+    "fit_on": "training prices only"
+  },
+  "forecast_method": "Recursive one-step predictions. Test actuals are not fed back.",
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU"
+}

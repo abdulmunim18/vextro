@@ -28,11 +28,29 @@ Thumbs.db
 # Local fallback PostgreSQL cluster
 .local-postgres-data/
 
-# Machine-learning model files
+# Local installs and caches. The trained models and datasets stay in the project.
 *.joblib
-*.pkl
-*.pt
 *.h5
+*.pt
+*.pkl
+!ml/artifacts/price_arima/arima_model.pkl
+!ml/artifacts/demand_forecasting/forecast/models/*.pkl
+
+# Local PyTorch install. C: has no room for the CUDA wheel.
+.pydeps/
+.pipcache/
+.npm-cache/
+.tmp/
+
+# Empty local download folder.
+ml/datasets/personalization/
+
+# These three originals are over GitHub's 100 MB file limit.
+# Their bytes are in ml/github_parts/. Join them with:
+# python ml/restore_github_models.py
+ml/artifacts/sentiment_bert/best_checkpoint.pt
+ml/artifacts/sentiment_bert/fine_tuned/model.safetensors
+ml/datasets/*.parquet
 
 # Backups
 backups/*.sql

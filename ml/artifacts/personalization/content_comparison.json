@@ -1,0 +1,14 @@
+{
+  "recommendation_representation": "tfidf",
+  "comparison_representation": "count",
+  "measure": "share of the five nearest products that have the same brand",
+  "measure_is_not": "This is not accuracy. There is no human similarity judgment.",
+  "products_compared": 792,
+  "tfidf_same_brand_rate": 0.931818,
+  "count_same_brand_rate": 0.975758,
+  "same_brand_base_rate": 0.293057,
+  "count_base_rate": 0.293057,
+  "products_in_vectors": 792,
+  "tfidf_terms": 1788,
+  "count_terms": 1788
+}

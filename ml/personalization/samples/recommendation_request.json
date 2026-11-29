@@ -1,0 +1,84 @@
+{
+  "user_id": "fixture-user",
+  "products": [
+    {
+      "product_id": "rose1",
+      "product_name": "Rose lotion",
+      "description": "rose floral lotion",
+      "brand": "Rose",
+      "category": "Skin",
+      "specifications": {"scent": "rose"},
+      "price": 12,
+      "is_active": true,
+      "is_available": true
+    },
+    {
+      "product_id": "rose2",
+      "product_name": "Rose cream",
+      "description": "rose floral cream",
+      "brand": "Rose",
+      "category": "Skin",
+      "specifications": {"scent": "rose"},
+      "price": 14,
+      "is_active": true,
+      "is_available": true
+    },
+    {
+      "product_id": "mint1",
+      "product_name": "Mint soap",
+      "description": "mint herbal soap",
+      "brand": "Mint",
+      "category": "Bath",
+      "price": 8,
+      "is_active": true,
+      "is_available": true
+    },
+    {
+      "product_id": "hidden",
+      "product_name": "Hidden oil",
+      "description": "rose floral oil",
+      "brand": "Rose",
+      "category": "Skin",
+      "price": 30,
+      "is_active": true,
+      "is_available": false
+    },
+    {
+      "product_id": "retired",
+      "product_name": "Retired balm",
+      "description": "rose floral balm",
+      "brand": "Rose",
+      "category": "Skin",
+      "price": 11,
+      "is_active": false,
+      "is_available": true
+    }
+  ],
+  "interactions": [
+    {
+      "user_id": "fixture-user",
+      "product_id": "rose1",
+      "rating": 5,
+      "interaction_type": "review"
+    },
+    {
+      "user_id": "other-rater",
+      "product_id": "rose1",
+      "rating": 5,
+      "interaction_type": "review"
+    },
+    {
+      "user_id": "other-rater",
+      "product_id": "mint1",
+      "rating": 4,
+      "interaction_type": "review"
+    }
+  ],
+  "categories": [],
+  "brands": [],
+  "budget_min": null,
+  "budget_max": null,
+  "search_terms": [],
+  "limit": 5,
+  "collaborative_model": "fit_interactions"
+}

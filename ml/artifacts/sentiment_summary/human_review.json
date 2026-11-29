@@ -1,0 +1,48 @@
+{
+  "reviewer_note": "One reading of the four saved summaries against the evidence packet and the cited review rows. This is not a multi-annotator study and it is not an accuracy percentage.",
+  "gold_summaries": null,
+  "products": [
+    {
+      "product_id": "B071ZN4K8V",
+      "factual_consistency": "The generated sentences are copied from this product's evidence, but they come from different reviews and the paragraph reads as one phone.",
+      "coverage": "Four extractive sentences and a short generation cannot cover 979 reviews. The star counts are the general opinion: 539 reviews are 4 or 5 stars, 72 are 3 stars, and 368 are 1 or 2 stars. Mean rating 3.3361.",
+      "findings": [
+        "The sentence about arriving like new with no scratches is review source_row 50054. The term new occurs in 151 positive reviews; that count is not a count of the full sentence.",
+        "Bad quality is the repeated quality complaint, support 2, source_rows 50285 and 50288. One of those reviews also mentions a display problem and the other mentions scratched ports. Those details are not a second repeated clause.",
+        "Phone stopped working is a repeated durability complaint, support 2, source_rows 50264 and 50674. speaker stopped working is a separate repeated durability complaint, support 2, source_rows 50429 and 50796.",
+        "Shipping complaints such as arrived with audio output broken and microphone dead on arrival occur once each, so the common shipping list is empty.",
+        "The abstractive paragraph places the like-new sentence next to the broken-audio and stopped-working sentences. Each sentence is attested. They are not one customer's account."
+      ]
+    },
+    {
+      "product_id": "B01NH5HCGZ",
+      "factual_consistency": "The battery sentences match cited reviews. The opening sentence does not.",
+      "coverage": "Of 87 English reviews, 51 are 1 or 2 stars. Battery is the repeated negative term, in 25 negative reviews. No quality, shipping, or durability clause is repeated often enough to be marked common.",
+      "findings": [
+        "The phone would shut down like the battery was dead even though it had 30% life on it is source_row 44027.",
+        "5 months after purchase now and the battery is not holding a charge for long and shuts off and says it's dead around 35% is source_row 44078.",
+        "The generated opening says the Moto Z Droid Force Edition 1650-02 was in great condition for being refurbished. That sentence is not in the reviews. Source_row 44087 says the reviewer wanted the Force Edition 1650-02. A different sentence says the received phone was in great condition for being refurbished. Every word of the generated opening occurs somewhere in the input, which is why ROUGE-1 precision against the input is 1, but the combined claim is not supported.",
+        "The extractive summary does include the verbatim sentence Received moto z play droid instead of moto z droid. The generated summary dropped that sentence."
+      ]
+    },
+    {
+      "product_id": "B07R4PP7FF",
+      "factual_consistency": "Both generated sentences are copied from this product's evidence.",
+      "coverage": "Of 26 English reviews, 25 are 4 or 5 stars and one is 1 or 2 stars. The generation keeps the price and camera-app sentence and the two-day battery sentence. It does not mention the one broken-microphone review.",
+      "findings": [
+        "Great phone for a good price - But need to download google camera app instead of default is a verbatim positive example. camera occurs in 3 positive reviews.",
+        "The battery is lasting 2 days, with fairly constant use is source_row 81531. battery occurs in 5 positive reviews. The sentence is one example, not an average battery life.",
+        "pitifully it came with the broken microphone is one durability mention. It is not marked common."
+      ]
+    },
+    {
+      "product_id": "B001GQ3DJM",
+      "factual_consistency": "The generated sentence is copied from one of the three reviews.",
+      "coverage": "Three English reviews split 1, 1, and 1 across the rating labels, so the majority is a tie. No term occurs in two reviews, and no target-aspect complaint cue is present, so the point lists and complaint lists are empty.",
+      "findings": [
+        "No way to get data to phone via USB cable, at least if you live in the US is verbatim.",
+        "The extractive summary also copies My old phone's LCD croaked. That clause refers to the reviewer's previous phone, not a measured failure of the Nokia 1680. It was not filed as a durability complaint because croaked is not one of the complaint cues."
+      ]
+    }
+  ]
+}

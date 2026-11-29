@@ -1,0 +1,13 @@
+{
+  "user_id": "fixture-user",
+  "product_ids": [
+    "rose2",
+    "mint1"
+  ],
+  "scores": [
+    0.516739,
+    0.0
+  ],
+  "reason": "Recommended because it is similar to Rose lotion, which you rated 5 stars.",
+  "model_version": "hybrid_v1"
+}

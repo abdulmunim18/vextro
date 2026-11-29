@@ -92,6 +92,18 @@ git clone https://github.com/abdulmunim18/vextro.git
 cd vextro
 ```
 
+## Trained models and datasets
+
+The saved ARIMA price model, the fifty SARIMA demand models, the recommendation model, the Amazon review CSVs, and the sentiment metrics are ordinary project files.
+
+Three originals are larger than GitHub allows in one file: the fine-tuned sentiment weights, the sentiment training checkpoint, and the retail parquet. Their bytes are the pieces in `ml/github_parts/`. From the repository root, join them once:
+
+```powershell
+python ml/restore_github_models.py
+```
+
+That command only puts the saved files back. It does not train a model.
+
 ## 3. Create the PostgreSQL Database
 
 Open pgAdmin Query Tool and run:

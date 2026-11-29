@@ -1,0 +1,152 @@
+{
+  "majority_class_baseline": {
+    "loss": null,
+    "accuracy": 0.6723117395593555,
+    "precision_macro": 0.22410391318645184,
+    "recall_macro": 0.3333333333333333,
+    "f1_macro": 0.2680169108248943,
+    "support": {
+      "negative": 3123,
+      "neutral": 863,
+      "positive": 8178
+    },
+    "precision_per_class": {
+      "negative": 0.0,
+      "neutral": 0.0,
+      "positive": 0.6723117395593555
+    },
+    "recall_per_class": {
+      "negative": 0.0,
+      "neutral": 0.0,
+      "positive": 1.0
+    },
+    "f1_per_class": {
+      "negative": 0.0,
+      "neutral": 0.0,
+      "positive": 0.804050732474683
+    },
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        3123
+      ],
+      [
+        0,
+        0,
+        863
+      ],
+      [
+        0,
+        0,
+        8178
+      ]
+    ],
+    "confusion_matrix_labels": [
+      "negative",
+      "neutral",
+      "positive"
+    ],
+    "majority_label": "positive"
+  },
+  "pretrained_encoder_untrained_head": {
+    "loss": 1.1656756722974089,
+    "accuracy": 0.0864847089773101,
+    "precision_macro": 0.4685977363634808,
+    "recall_macro": 0.34337774533616816,
+    "f1_macro": 0.08406621180790314,
+    "support": {
+      "negative": 3123,
+      "neutral": 863,
+      "positive": 8178
+    },
+    "precision_per_class": {
+      "negative": 0.33383010432190763,
+      "neutral": 0.07196310476853464,
+      "positive": 1.0
+    },
+    "recall_per_class": {
+      "negative": 0.07172590457893052,
+      "neutral": 0.9582850521436849,
+      "positive": 0.00012227928588897041
+    },
+    "f1_per_class": {
+      "negative": 0.11808118081180811,
+      "neutral": 0.1338729259409146,
+      "positive": 0.00024452867098667317
+    },
+    "confusion_matrix": [
+      [
+        224,
+        2899,
+        0
+      ],
+      [
+        36,
+        827,
+        0
+      ],
+      [
+        411,
+        7766,
+        1
+      ]
+    ],
+    "confusion_matrix_labels": [
+      "negative",
+      "neutral",
+      "positive"
+    ]
+  },
+  "fine_tuned_best_checkpoint": {
+    "loss": 0.7323667770754926,
+    "accuracy": 0.9056231502795133,
+    "precision_macro": 0.7652762319366243,
+    "recall_macro": 0.7715855001764158,
+    "f1_macro": 0.7681125077916088,
+    "support": {
+      "negative": 3123,
+      "neutral": 863,
+      "positive": 8178
+    },
+    "precision_per_class": {
+      "negative": 0.8664652567975831,
+      "neutral": 0.46117084826762245,
+      "positive": 0.9681925907446676
+    },
+    "recall_per_class": {
+      "negative": 0.9183477425552353,
+      "neutral": 0.44727694090382386,
+      "positive": 0.9491318170701883
+    },
+    "f1_per_class": {
+      "negative": 0.8916524172236904,
+      "neutral": 0.4541176470588235,
+      "positive": 0.9585674590923124
+    },
+    "confusion_matrix": [
+      [
+        2868,
+        189,
+        66
+      ],
+      [
+        288,
+        386,
+        189
+      ],
+      [
+        154,
+        262,
+        7762
+      ]
+    ],
+    "confusion_matrix_labels": [
+      "negative",
+      "neutral",
+      "positive"
+    ]
+  },
+  "best_epoch": 3,
+  "note": "The untrained head uses the pretrained bert-base-uncased encoder and a randomly initialized 3-class layer. It was evaluated before any optimizer step. The fine-tuned numbers are the checkpoint with the best validation macro F1, scored once on the test split. Both scores measure agreement with rating-derived labels."
+}

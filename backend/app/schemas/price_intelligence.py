@@ -235,6 +235,72 @@ class ProductPriceForecastResponse(BaseModel):
     generated_at: datetime | None = None
 
 
+class PriceObservation(BaseModel):
+    """One captured shelf price. A missing day is omitted, not filled."""
+
+    observed_date: date
+    price: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
+
+
+class PriceForecastInferenceRequest(BaseModel):
+    """History sent to the saved ARIMA model. This request does not publish."""
+
+    product_id: int = Field(ge=1)
+    currency: str = Field(min_length=3, max_length=3)
+    horizon_days: int = Field(default=14, ge=1, le=90)
+    observations: list[PriceObservation] = Field(min_length=40, max_length=5000)
+
+    @field_validator("currency")
+    @classmethod
+    def normalize_inference_currency(cls, value: str) -> str:
+        normalized = value.strip().upper()
+        if len(normalized) != 3 or not normalized.isalpha():
+            raise ValueError("currency must contain exactly three letters")
+        return normalized
+
+
+class PriceAnomalyBrief(BaseModel):
+    """An unusual move found in the history supplied for inference."""
+
+    observed_date: date
+    price: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
+    percent_change: Decimal
+    labels: list[str] = Field(default_factory=list)
+    treated_as_data_error: bool = False
+
+
+class PriceForecastDecisionResponse(BaseModel):
+    """Decision contract produced from the saved model and the supplied history.
+
+    ``confidence`` is ``1 - holdout_sMAPE / 100`` from the chronological test
+    of this model version, clipped to 0–1 and rounded to 4 decimal places.
+    ``confidence_label`` is the low/medium/high value accepted by the existing
+    forecast table. A hold-out shorter than 40 observations remains low.
+    """
+
+    product_id: int
+    current_price: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
+    forecast_price: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
+    trend: Literal["increasing", "decreasing", "stable"]
+    confidence: float = Field(ge=0, le=1)
+    model_version: str
+    model_name: str
+    currency: str
+    as_of_date: date
+    horizon_days: int = Field(ge=1, le=90)
+    percent_change: Decimal
+    stability_threshold_percent: Decimal
+    confidence_label: Literal["low", "medium", "high"]
+    confidence_calculation: str
+    holdout_smape: float = Field(ge=0)
+    holdout_points: int = Field(ge=1)
+    model_order: list[int] = Field(min_length=3, max_length=3)
+    model_source: str
+    anomalies: list[PriceAnomalyBrief] = Field(default_factory=list)
+    limitations: list[str] = Field(min_length=1)
+    forecast: list[PriceForecastPoint] = Field(min_length=1, max_length=90)
+
+
 class PriceAlertCreate(BaseModel):
     """Request for creating a product or listing price alert."""
 

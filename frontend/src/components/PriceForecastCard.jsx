@@ -77,9 +77,17 @@ function buildForecastChart(history, forecast) {
     });
   });
 
-  return Array.from(rows.values()).sort(
+  const sorted = Array.from(rows.values()).sort(
     (first, second) => first.timestamp - second.timestamp,
   );
+  const historyRows = sorted.filter((row) => row.predicted === undefined);
+  const forecastRows = sorted.filter((row) => row.predicted !== undefined);
+  const step = Math.max(1, Math.ceil(historyRows.length / 30));
+  const sampledHistory = historyRows.filter(
+    (row, index) => index % step === 0 || index === historyRows.length - 1,
+  );
+
+  return [...sampledHistory, ...forecastRows];
 }
 
 function Metric({ label, value, suffix = "" }) {
@@ -106,7 +114,10 @@ function PriceForecastCard({ history, forecast }) {
   const finalPrediction = forecast?.forecast?.at(-1);
 
   return (
-    <section className="mt-10 rounded-3xl border border-vextro-border bg-white p-6 shadow-sm sm:p-9">
+    <section
+      id="price-forecast"
+      className="mt-10 scroll-mt-32 rounded-3xl border border-vextro-border bg-white p-6 shadow-sm sm:p-9"
+    >
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
         <div>
           <span className="text-xs font-black uppercase tracking-[0.18em] text-vextro-primary">
@@ -116,8 +127,8 @@ function PriceForecastCard({ history, forecast }) {
             Historical vs predicted price
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-vextro-muted">
-            Forecasts are published by the versioned ML pipeline and
-            remain separate from observed marketplace prices.
+            The green line is the stored daily price. The blue dashed
+            line is the 14-day forecast from the saved price model.
           </p>
         </div>
 
