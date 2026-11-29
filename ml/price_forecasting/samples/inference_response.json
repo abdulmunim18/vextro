@@ -1,0 +1,123 @@
+{
+  "product_id": 101,
+  "current_price": "5.40",
+  "forecast_price": "5.40",
+  "trend": "stable",
+  "confidence": 0.8571,
+  "model_version": "price-arima-v1",
+  "model_name": "ARIMA",
+  "currency": "GBP",
+  "as_of_date": "2024-03-30",
+  "horizon_days": 14,
+  "percent_change": "0.0000",
+  "stability_threshold_percent": "2.00",
+  "confidence_label": "low",
+  "confidence_calculation": "confidence = round(clip(1 - holdout_sMAPE / 100, 0, 1), 4). holdout_sMAPE is the symmetric mean absolute percentage error of model_version price-arima-v1 on its chronological test, stored in evaluation.json. The value is a property of that saved evaluation. It is not sampled, not a probability, and not recalculated from the request.",
+  "holdout_smape": 14.285714285714294,
+  "holdout_points": 14,
+  "model_order": [
+    0,
+    1,
+    0
+  ],
+  "model_source": "arima_model.pkl",
+  "anomalies": [
+    {
+      "observed_date": "2024-01-23",
+      "price": "5.50",
+      "percent_change": "-21.4286",
+      "labels": [
+        "unusual_decrease",
+        "sudden_discount_candidate"
+      ],
+      "treated_as_data_error": false
+    },
+    {
+      "observed_date": "2024-02-20",
+      "price": "7.00",
+      "percent_change": "27.2727",
+      "labels": [
+        "unusual_increase",
+        "unexpected_fluctuation"
+      ],
+      "treated_as_data_error": false
+    },
+    {
+      "observed_date": "2024-02-24",
+      "price": "5.99",
+      "percent_change": "-14.4286",
+      "labels": [
+        "unusual_decrease",
+        "sudden_discount_candidate",
+        "unexpected_fluctuation"
+      ],
+      "treated_as_data_error": false
+    }
+  ],
+  "limitations": [
+    "product_id is copied from the request. This call does not check that the id exists in the VEXTRO database.",
+    "ARIMA(0, 1, 0) with no constant forecasts the last observed price at every horizon step. The expected move is stable when that price is compared with itself.",
+    "Confidence 0.8571 comes from hold-out sMAPE 14.285714285714294 on 14 chronological test days for price-arima-v1. The database label is low because that test is shorter than 40 observations.",
+    "The hold-out was Tesco Nescafe Original Instant Coffee 300g in GBP. It is not a Daraz or PriceOye result, and on that test ARIMA matched the naive last-price forecast.",
+    "3 unusual moves were found in the supplied history. A large decrease is a sudden-discount candidate, not a data error.",
+    "Forecast dates are the next calendar days after the last observation. The model forecasts future observed steps."
+  ],
+  "forecast": [
+    {
+      "forecast_date": "2024-03-31",
+      "predicted_price": "5.40"
+    },
+    {
+      "forecast_date": "2024-04-01",
+      "predicted_price": "5.40"
+    },
+    {
+      "forecast_date": "2024-04-02",
+      "predicted_price": "5.40"
+    },
+    {
+      "forecast_date": "2024-04-03",
+      "predicted_price": "5.40"
+    },
+    {
+      "forecast_date": "2024-04-04",
+      "predicted_price": "5.40"
+    },
+    {
+      "forecast_date": "2024-04-05",
+      "predicted_price": "5.40"
+    },
+    {
+      "forecast_date": "2024-04-06",
+      "predicted_price": "5.40"
+    },
+    {
+      "forecast_date": "2024-04-07",
+      "predicted_price": "5.40"
+    },
+    {
+      "forecast_date": "2024-04-08",
+      "predicted_price": "5.40"
+    },
+    {
+      "forecast_date": "2024-04-09",
+      "predicted_price": "5.40"
+    },
+    {
+      "forecast_date": "2024-04-10",
+      "predicted_price": "5.40"
+    },
+    {
+      "forecast_date": "2024-04-11",
+      "predicted_price": "5.40"
+    },
+    {
+      "forecast_date": "2024-04-12",
+      "predicted_price": "5.40"
+    },
+    {
+      "forecast_date": "2024-04-13",
+      "predicted_price": "5.40"
+    }
+  ]
+}

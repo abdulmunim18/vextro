@@ -1,0 +1,174 @@
+{
+  "users_are_synthetic": true,
+  "products_are": "amazon_cell_phones_public_catalog",
+  "note": "The users below are method examples. They are not VEXTRO customers and they are not people in the Amazon review file. The review file has display names, not user ids.",
+  "examples": [
+    {
+      "user_id": "synthetic-many",
+      "profile_status": "ready",
+      "recommendations": [
+        {
+          "product_id": "B003MW0OIQ",
+          "product_name": "Samsung a107 Prepaid GoPhone (AT&T)",
+          "brand": "Samsung",
+          "score": 0.649661,
+          "reason": "Recommended because you purchased several Samsung products."
+        },
+        {
+          "product_id": "B008PAW5EQ",
+          "product_name": "Samsung U365 Gusto 2 Prepaid Phone (Verizon Wireless, Prepaid)",
+          "brand": "Samsung",
+          "score": 0.526384,
+          "reason": "Recommended because you purchased several Samsung products."
+        },
+        {
+          "product_id": "B000SKTZ0S",
+          "product_name": "MOTOROLA C168i AT&T CINGULAR PREPAID GOPHONE CELL PHONE",
+          "brand": "Motorola",
+          "score": 0.493199,
+          "reason": "Recommended because it is similar to Motorola I265 phone, which you viewed."
+        },
+        {
+          "product_id": "B004UVR9A4",
+          "product_name": "Samsung Factor Prepaid Phone (Boost Mobile)",
+          "brand": "Samsung",
+          "score": 0.397523,
+          "reason": "Recommended because you purchased several Samsung products."
+        },
+        {
+          "product_id": "B01CW3CI7A",
+          "product_name": "AT&T GoPhone Samsung Flight II A927 3G Touchscreen / QWERTY Slider Phone - Gray Prepaid Go Phone",
+          "brand": "Samsung",
+          "score": 0.367872,
+          "reason": "Recommended because you purchased several Samsung products."
+        }
+      ],
+      "excluded_product_ids": [
+        "B00280QJFU",
+        "B002AS9WEA",
+        "B003FCO9XE"
+      ],
+      "ignored_interaction_types": [],
+      "history_source": "synthetic_method_demonstration",
+      "history": [
+        {
+          "user_id": "synthetic-many",
+          "product_id": "B00280QJFU",
+          "interaction_type": "verified_purchase",
+          "timestamp": "2024-01-01T00:00:00Z",
+          "source": "synthetic_method_demonstration",
+          "rating": null
+        },
+        {
+          "user_id": "synthetic-many",
+          "product_id": "B002AS9WEA",
+          "interaction_type": "verified_purchase",
+          "timestamp": "2024-01-01T00:00:00Z",
+          "source": "synthetic_method_demonstration",
+          "rating": null
+        },
+        {
+          "user_id": "synthetic-many",
+          "product_id": "B003FCO9XE",
+          "interaction_type": "verified_purchase",
+          "timestamp": "2024-01-01T00:00:00Z",
+          "source": "synthetic_method_demonstration",
+          "rating": null
+        },
+        {
+          "user_id": "synthetic-many",
+          "product_id": "B0009N5L7K",
+          "interaction_type": "view",
+          "timestamp": "2024-01-01T00:00:00Z",
+          "source": "synthetic_method_demonstration",
+          "rating": null
+        }
+      ]
+    },
+    {
+      "user_id": "synthetic-one",
+      "profile_status": "ready",
+      "recommendations": [
+        {
+          "product_id": "B0757B64H2",
+          "product_name": "Nokia 105 [2017] TA-1037 Dual-Band (850/1900) Factory Unlocked Mobile Phone Black no warranty (Black)",
+          "brand": "Nokia",
+          "score": 0.332996,
+          "reason": "Recommended because it is similar to Dual-Band / Tri-Mode Sprint PCS Phone w/ Voice Activated Dialing & Bright White Backlit Screen, which you purchased."
+        },
+        {
+          "product_id": "B019S654DO",
+          "product_name": "Samsung Galaxy S4 16GB Black SPH-L720T Tri-Band (Boost Mobile)",
+          "brand": "Samsung",
+          "score": 0.260614,
+          "reason": "Recommended because it is similar to Dual-Band / Tri-Mode Sprint PCS Phone w/ Voice Activated Dialing & Bright White Backlit Screen, which you purchased."
+        },
+        {
+          "product_id": "B00E8TGT1S",
+          "product_name": "Nokia Lumia 520 Quad-Band GSM Unlocked Smartphone - Blue",
+          "brand": "Nokia",
+          "score": 0.206822,
+          "reason": "Recommended because it is similar to Dual-Band / Tri-Mode Sprint PCS Phone w/ Voice Activated Dialing & Bright White Backlit Screen, which you purchased."
+        },
+        {
+          "product_id": "B00L4DXRS4",
+          "product_name": "Nokia 220 RM-971 Unlocked GSM 850 / 1900 Cell Phone w/ 2MP Camera - Black",
+          "brand": "Nokia",
+          "score": 0.17836,
+          "reason": "Recommended because it is similar to Dual-Band / Tri-Mode Sprint PCS Phone w/ Voice Activated Dialing & Bright White Backlit Screen, which you purchased."
+        },
+        {
+          "product_id": "B001GQ3DJM",
+          "product_name": "Nokia 1680 Black Phone (T-Mobile)",
+          "brand": "Nokia",
+          "score": 0.152989,
+          "reason": "Recommended because it is similar to Dual-Band / Tri-Mode Sprint PCS Phone w/ Voice Activated Dialing & Bright White Backlit Screen, which you purchased."
+        }
+      ],
+      "excluded_product_ids": [
+        "B0000SX2UC"
+      ],
+      "ignored_interaction_types": [],
+      "history_source": "synthetic_method_demonstration",
+      "history": [
+        {
+          "user_id": "synthetic-one",
+          "product_id": "B0000SX2UC",
+          "interaction_type": "verified_purchase",
+          "timestamp": "2024-01-01T00:00:00Z",
+          "source": "synthetic_method_demonstration",
+          "rating": null
+        }
+      ]
+    },
+    {
+      "user_id": "synthetic-none",
+      "profile_status": "no_interactions",
+      "recommendations": [],
+      "excluded_product_ids": [],
+      "ignored_interaction_types": [],
+      "history_source": "synthetic_method_demonstration",
+      "history": []
+    },
+    {
+      "user_id": "synthetic-missing-product",
+      "profile_status": "no_known_products",
+      "recommendations": [],
+      "excluded_product_ids": [
+        "NOT-A-PRODUCT"
+      ],
+      "ignored_interaction_types": [],
+      "history_source": "synthetic_method_demonstration",
+      "history": [
+        {
+          "user_id": "synthetic-missing-product",
+          "product_id": "NOT-A-PRODUCT",
+          "interaction_type": "verified_purchase",
+          "timestamp": "2024-01-01T00:00:00Z",
+          "source": "synthetic_method_demonstration",
+          "rating": null
+        }
+      ]
+    }
+  ]
+}

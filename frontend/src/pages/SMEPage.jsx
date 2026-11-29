@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import SMEBusinessProducts from "../components/SMEBusinessProducts";
+import SMEInventoryAdvice from "../components/SMEInventoryAdvice";
 import SMECompetitorWatchlist from "../components/SMECompetitorWatchlist";
 import SMESalesImport from "../components/SMESalesImport";
 import SMESalesAnalytics from "../components/SMESalesAnalytics";
@@ -644,6 +645,10 @@ function SMEPage() {
       organizationId={selectedOrganization.id}
       organizationName={selectedOrganization.name}
       onProductsChanged={handleProductsChanged}
+    />
+    <SMEInventoryAdvice
+      organizationId={selectedOrganization.id}
+      productsRevision={productsRevision}
     />
     <SMECompetitorWatchlist
   organizationId={selectedOrganization.id}

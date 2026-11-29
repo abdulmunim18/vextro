@@ -24,8 +24,13 @@ from app.schemas.product_catalog import (
 from app.schemas.community_opinions import ProductCommunityOpinionsResponse
 from app.schemas.listing_refresh import ProductRefreshResponse
 from app.schemas.reviews import ProductReviewsResponse
+from app.schemas.review_nlp import ProductReviewInsightResponse
 from app.schemas.review_analysis import ProductReviewAnalysisResponse, ReviewAnalysisResponse
 from app.schemas.seller_trust import SellerTrustResponse
+from app.services.review_nlp_service import (
+    ReviewNlpError,
+    analyze_stored_product_reviews,
+)
 from app.services.product_catalog_service import (
     get_product_detail,
     get_product_listings_response,
@@ -314,6 +319,34 @@ def read_product_reviews(
         page=page,
         page_size=page_size,
     )
+
+
+@router.get(
+    "/{product_id}/review-insights",
+    response_model=ProductReviewInsightResponse,
+    status_code=status.HTTP_200_OK,
+)
+def read_product_review_insights(
+    product_id: int = Path(..., ge=1),
+    database_session: Session = Depends(get_db),
+) -> ProductReviewInsightResponse:
+    """Analyze stored review text for one product.
+
+    Public, like the review list. A product with no review text, or a
+    machine without the sentiment packages, returns a status the page can
+    show. The result is not stored.
+    """
+
+    try:
+        result = analyze_stored_product_reviews(database_session, product_id)
+    except ReviewNlpError as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(error),
+        ) from error
+    if result["status"] == "not_found":
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found.")
+    return ProductReviewInsightResponse.model_validate(result)
 
 
 @router.get("/{product_id}/review-analysis", response_model=ProductReviewAnalysisResponse)

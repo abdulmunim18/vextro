@@ -1,0 +1,351 @@
+{
+  "source": "amazon_luxury_beauty_2018_5core",
+  "dataset": "smartcat/Amazon_Luxury_Beauty_2018",
+  "model_version": "hybrid_v1",
+  "what_this_measures": "Leave-one-out ranking of the latest rating. Precision@K is 1/K on a hit. Recall@K is 1 when the held-out product is in the top K. NDCG@K is 1/log2(rank+1) for a hit at that 1-based rank. MAP@K is 1/rank for a hit inside K. Catalog coverage is the share of eligible catalog products that appear in any top-K list.",
+  "leakage": "The test rating is excluded from the user profile, the item neighborhood, and the popularity counts. The held-out product's title and description may be used. That text is an item feature.",
+  "not_measured_on_this_file": "Selected category, budget, brand preference, and search interest were not collected in this file. Those paths are covered by unit tests on a fixture catalog. No age, gender, or location is used. The VEXTRO user table does not store them.",
+  "split": {
+    "rule": "Latest rating is test when the user has at least two ratings. The rating before that is validation when the user has at least three. Evaluation history is train plus validation.",
+    "train_ratings": 30818,
+    "validation_ratings": 5943,
+    "test_ratings": 6102,
+    "eligible_test_rows": 6092,
+    "catalog_products": 12111
+  },
+  "models": {
+    "content": "TF-IDF cosine on title, brand, and description, refit for this run and not saved as a new joblib.",
+    "content_terms": 126045,
+    "collaborative": "Reused the saved item-based model (36761 stored ratings). The file was not overwritten.",
+    "hybrid_alpha": 1.0,
+    "normalization": "rating_scale",
+    "stored_ratings": 36761
+  },
+  "popularity_ranking": "Eligible products with at least one training rating, highest rating count first, then higher average rating, then product id ascending. If fewer than K products have been rated, the list is not padded with never-rated products. A product the user has already rated is skipped. Counts come from the model fit without the test rating.",
+  "policy": "The service uses the hybrid score when the user has a 3, 4, or 5 star rating of an indexed product. At alpha 1 a 1 or 2 star history is not a useful profile, so the service uses popularity when no category, brand, budget, or search text was supplied. This file has no such preferences, so those users are counted under popularity.",
+  "content_ready_users": 5977,
+  "rows_without_a_finite_score": {
+    "collaborative": 13,
+    "content": 13
+  },
+  "metrics": {
+    "collaborative_alpha_0": {
+      "k_5": {
+        "k": 5,
+        "users": 6092,
+        "precision": 0.019961,
+        "recall": 0.099803,
+        "ndcg": 0.086258,
+        "map": 0.081831,
+        "catalog_coverage": 0.193956,
+        "catalog_size": 12111,
+        "products_recommended": 2349,
+        "hits": 608
+      },
+      "k_10": {
+        "k": 10,
+        "users": 6092,
+        "precision": 0.011507,
+        "recall": 0.115069,
+        "ndcg": 0.091157,
+        "map": 0.083832,
+        "catalog_coverage": 0.246966,
+        "catalog_size": 12111,
+        "products_recommended": 2991,
+        "hits": 701
+      }
+    },
+    "content_alpha_1": {
+      "k_5": {
+        "k": 5,
+        "users": 6092,
+        "precision": 0.033651,
+        "recall": 0.168253,
+        "ndcg": 0.143042,
+        "map": 0.134759,
+        "catalog_coverage": 0.39815,
+        "catalog_size": 12111,
+        "products_recommended": 4822,
+        "hits": 1025
+      },
+      "k_10": {
+        "k": 10,
+        "users": 6092,
+        "precision": 0.021963,
+        "recall": 0.219632,
+        "ndcg": 0.159377,
+        "map": 0.141334,
+        "catalog_coverage": 0.556023,
+        "catalog_size": 12111,
+        "products_recommended": 6734,
+        "hits": 1338
+      }
+    },
+    "hybrid_alpha_1": {
+      "k_5": {
+        "k": 5,
+        "users": 6092,
+        "precision": 0.033651,
+        "recall": 0.168253,
+        "ndcg": 0.143042,
+        "map": 0.134759,
+        "catalog_coverage": 0.39815,
+        "catalog_size": 12111,
+        "products_recommended": 4822,
+        "hits": 1025
+      },
+      "k_10": {
+        "k": 10,
+        "users": 6092,
+        "precision": 0.021963,
+        "recall": 0.219632,
+        "ndcg": 0.159377,
+        "map": 0.141334,
+        "catalog_coverage": 0.556023,
+        "catalog_size": 12111,
+        "products_recommended": 6734,
+        "hits": 1338
+      }
+    },
+    "popularity": {
+      "k_5": {
+        "k": 5,
+        "users": 6092,
+        "precision": 0.000657,
+        "recall": 0.003283,
+        "ndcg": 0.003283,
+        "map": 0.003283,
+        "catalog_coverage": 0.000991,
+        "catalog_size": 12111,
+        "products_recommended": 12,
+        "hits": 20
+      },
+      "k_10": {
+        "k": 10,
+        "users": 6092,
+        "precision": 0.00238,
+        "recall": 0.023802,
+        "ndcg": 0.009216,
+        "map": 0.005337,
+        "catalog_coverage": 0.001486,
+        "catalog_size": 12111,
+        "products_recommended": 18,
+        "hits": 145
+      }
+    },
+    "cold_start_policy": {
+      "k_5": {
+        "k": 5,
+        "users": 6092,
+        "precision": 0.031812,
+        "recall": 0.159061,
+        "ndcg": 0.134394,
+        "map": 0.126291,
+        "catalog_coverage": 0.392949,
+        "catalog_size": 12111,
+        "products_recommended": 4759,
+        "hits": 969
+      },
+      "k_10": {
+        "k": 10,
+        "users": 6092,
+        "precision": 0.02106,
+        "recall": 0.210604,
+        "ndcg": 0.15076,
+        "map": 0.132868,
+        "catalog_coverage": 0.551152,
+        "catalog_size": 12111,
+        "products_recommended": 6675,
+        "hits": 1283
+      }
+    }
+  },
+  "held_out_products_absent_from_the_collaborative_index": {
+    "rows": 637,
+    "rows_whose_product_is_in_the_content_index": 637,
+    "content_alpha_1": {
+      "k_5": {
+        "k": 5,
+        "users": 637,
+        "precision": 0.017582,
+        "recall": 0.087912,
+        "ndcg": 0.058808,
+        "map": 0.049241,
+        "catalog_coverage": 0.155066,
+        "catalog_size": 12111,
+        "products_recommended": 1878,
+        "hits": 56
+      },
+      "k_10": {
+        "k": 10,
+        "users": 637,
+        "precision": 0.013187,
+        "recall": 0.131868,
+        "ndcg": 0.072735,
+        "map": 0.054817,
+        "catalog_coverage": 0.262406,
+        "catalog_size": 12111,
+        "products_recommended": 3178,
+        "hits": 84
+      }
+    },
+    "popularity": {
+      "k_5": {
+        "k": 5,
+        "users": 637,
+        "precision": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "map": 0.0,
+        "catalog_coverage": 0.000826,
+        "catalog_size": 12111,
+        "products_recommended": 10,
+        "hits": 0
+      },
+      "k_10": {
+        "k": 10,
+        "users": 637,
+        "precision": 0.0,
+        "recall": 0.0,
+        "ndcg": 0.0,
+        "map": 0.0,
+        "catalog_coverage": 0.001404,
+        "catalog_size": 12111,
+        "products_recommended": 17,
+        "hits": 0
+      }
+    },
+    "note": "These products have no training rating, so popularity and the item neighborhood cannot rank them from interactions. The content arm can still rank them from title and description."
+  },
+  "popular_products": [
+    {
+      "product_id": "B0006PLMFQ",
+      "product_name": "essie Nail Color Polish",
+      "rating_count": 440,
+      "average_rating": 4.259091
+    },
+    {
+      "product_id": "B000J4FGAG",
+      "product_name": "essie Nail Color Polish",
+      "rating_count": 440,
+      "average_rating": 4.256818
+    },
+    {
+      "product_id": "B0058TE4WI",
+      "product_name": "essie Nail Color Polish",
+      "rating_count": 439,
+      "average_rating": 4.255125
+    },
+    {
+      "product_id": "B007PORYUI",
+      "product_name": "essie Nail Color Polish",
+      "rating_count": 439,
+      "average_rating": 4.255125
+    },
+    {
+      "product_id": "B00699JDKY",
+      "product_name": "essie Nail Color Polish",
+      "rating_count": 438,
+      "average_rating": 4.253425
+    },
+    {
+      "product_id": "B00B59AULY",
+      "product_name": "essie Nail Color Polish",
+      "rating_count": 422,
+      "average_rating": 4.253555
+    },
+    {
+      "product_id": "B00BXS9PFE",
+      "product_name": "essie Nail Color Polish",
+      "rating_count": 419,
+      "average_rating": 4.24821
+    },
+    {
+      "product_id": "B003OGV7UO",
+      "product_name": "Creative Nail Design Shellac UV Color Coat, 25 Ounce",
+      "rating_count": 324,
+      "average_rating": 4.574074
+    },
+    {
+      "product_id": "B0002ZW5UQ",
+      "product_name": "TOPPIK Hair Building Fibers",
+      "rating_count": 228,
+      "average_rating": 4.324561
+    },
+    {
+      "product_id": "B00014GT8W",
+      "product_name": "Dermablend Cover Creme Full Coverage Foundation with SPF 30, 1 Oz",
+      "rating_count": 216,
+      "average_rating": 4.152778
+    },
+    {
+      "product_id": "B004N2S2JM",
+      "product_name": "Creative Nail Design Shellac UV Color Coat, 25 Ounce",
+      "rating_count": 210,
+      "average_rating": 4.652381
+    },
+    {
+      "product_id": "B00M0V39VE",
+      "product_name": "Dermablend Smooth Liquid Foundation with SPF 25, 1 Fl. Oz.",
+      "rating_count": 190,
+      "average_rating": 4.157895
+    },
+    {
+      "product_id": "B00H2VO6P0",
+      "product_name": "Dermablend Intense Powder High Coverage Foundation",
+      "rating_count": 187,
+      "average_rating": 4.235294
+    },
+    {
+      "product_id": "B000142FVW",
+      "product_name": "OPI Nail Lacquer, Not So Bora-Bora-ing Pink, 0.5 Fl Oz",
+      "rating_count": 166,
+      "average_rating": 4.487952
+    },
+    {
+      "product_id": "B002HG7NX2",
+      "product_name": "Dermablend Quick-Fix Full Coverage Concealer, 0.16 Oz.",
+      "rating_count": 158,
+      "average_rating": 4.278481
+    },
+    {
+      "product_id": "B000IIA5UO",
+      "product_name": "HOT TOOLS Professional 24k Gold Extra-Long Barrel Curling Iron/Wand for Long Lasting Results",
+      "rating_count": 147,
+      "average_rating": 4.176871
+    },
+    {
+      "product_id": "B0006PJRRG",
+      "product_name": "ZOYA Nail Polish, 0.5 fl. oz.",
+      "rating_count": 137,
+      "average_rating": 4.29927
+    },
+    {
+      "product_id": "B0013U0EYI",
+      "product_name": "TOPPIK Hair Building Fibers",
+      "rating_count": 135,
+      "average_rating": 4.459259
+    },
+    {
+      "product_id": "B00J66M2SM",
+      "product_name": "Dermablend Quick-Fix Body Makeup Full Coverage Foundation Stick, 0.42 Oz.",
+      "rating_count": 135,
+      "average_rating": 4.222222
+    },
+    {
+      "product_id": "B0017SWIU4",
+      "product_name": "Mario Badescu Drying Lotion, 1 fl. oz.",
+      "rating_count": 122,
+      "average_rating": 4.393443
+    }
+  ],
+  "examples": {
+    "measured_user_id": "A0067293ETUPO6WG7DKU",
+    "history_count": 4,
+    "strategy": "hybrid",
+    "held_out_product_id": "B01740RSL2",
+    "held_out_in_recommendation": false,
+    "new_user_strategy": "popularity",
+    "new_product_id": "B0000531EN"
+  }
+}

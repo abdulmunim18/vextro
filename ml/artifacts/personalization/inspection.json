@@ -1,0 +1,128 @@
+{
+  "schema": {
+    "model_tables": [
+      "assistant_conversations",
+      "assistant_messages",
+      "auth_tokens",
+      "brands",
+      "business_products",
+      "canonical_products",
+      "categories",
+      "community_opinions",
+      "competitor_watchlists",
+      "digest_runs",
+      "notification_deliveries",
+      "notification_events",
+      "notification_preferences",
+      "notifications",
+      "oauth_accounts",
+      "organization_users",
+      "organizations",
+      "pending_product_matches",
+      "platforms",
+      "price_alerts",
+      "price_forecasts",
+      "price_history",
+      "product_community_ratings",
+      "product_images",
+      "product_listings",
+      "product_variants",
+      "push_subscriptions",
+      "raw_reviews",
+      "refresh_tokens",
+      "review_analyses",
+      "roles",
+      "sales_imports",
+      "sales_records",
+      "scrape_errors",
+      "scrape_runs",
+      "seller_trust_analyses",
+      "sellers",
+      "user_roles",
+      "users"
+    ],
+    "catalog": {
+      "users": {
+        "table": "users",
+        "defined": true
+      },
+      "products": {
+        "table": "canonical_products",
+        "defined": true
+      },
+      "categories": {
+        "table": "categories",
+        "defined": true
+      },
+      "brands": {
+        "table": "brands",
+        "defined": true
+      },
+      "descriptions": {
+        "table": "canonical_products",
+        "defined": true
+      },
+      "specifications": {
+        "table": "canonical_products",
+        "defined": true
+      },
+      "variants": {
+        "table": "product_variants",
+        "defined": true
+      },
+      "prices": {
+        "table": "product_listings",
+        "defined": true
+      }
+    },
+    "absent_event_tables": [
+      "user_events",
+      "user_preferences",
+      "watchlists",
+      "saved_comparisons",
+      "saved_comparison_items",
+      "recommendation_results",
+      "product_views",
+      "product_clicks",
+      "search_history",
+      "wishlist_items",
+      "cart_items",
+      "purchases",
+      "orders"
+    ],
+    "event_tables_found": [],
+    "related_tables": {
+      "price_alerts": {
+        "defined": true,
+        "meaning": "A user saved a target price. This is not a product view or a wishlist."
+      },
+      "sales_records": {
+        "defined": true,
+        "meaning": "An SME sales-import row. It has no consumer user id."
+      },
+      "raw_reviews": {
+        "defined": true,
+        "meaning": "A marketplace review. The reviewer is not a VEXTRO user account."
+      },
+      "community_opinions": {
+        "defined": true,
+        "meaning": "A guide-site opinion with a display name, not a user id."
+      },
+      "assistant_messages": {
+        "defined": true,
+        "meaning": "Assistant conversation text. It is not a search-history table."
+      },
+      "competitor_watchlists": {
+        "defined": true,
+        "meaning": "An SME competitor monitor. It is not a consumer wishlist."
+      }
+    },
+    "consumer_events_available": false
+  },
+  "database": {
+    "connected": false,
+    "reason": "DB_PASSWORD is not set. backend/.env is not in this workspace.",
+    "row_counts": null
+  },
+  "interaction_counts": null
+}

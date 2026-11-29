@@ -1,0 +1,205 @@
+{
+  "gold_reference": null,
+  "note": "The cell-phone reviews have no human reference summaries. ROUGE-1, ROUGE-2, and ROUGE-L compare the abstractive output with two texts from the same product: the extractive sentences, and the evidence packet actually given to the generator. Neither score is accuracy against a gold summary. Words listed as absent are exact tokens in the generated summary that do not occur in this product's reviews. A paraphrase can appear there without being a new fact, and a matching word can still be used in a new claim.",
+  "product_count": 4,
+  "mean_rouge_against_extractive": {
+    "rouge1": {
+      "precision": 0.557092,
+      "recall": 0.310676,
+      "f1": 0.355812
+    },
+    "rouge2": {
+      "precision": 0.473187,
+      "recall": 0.223062,
+      "f1": 0.270026
+    },
+    "rougeL": {
+      "precision": 0.539549,
+      "recall": 0.285676,
+      "f1": 0.335193
+    }
+  },
+  "mean_rouge_against_abstractive_input": {
+    "rouge1": {
+      "precision": 1.0,
+      "recall": 0.338892,
+      "f1": 0.495416
+    },
+    "rouge2": {
+      "precision": 0.98592,
+      "recall": 0.326907,
+      "f1": 0.479964
+    },
+    "rougeL": {
+      "precision": 0.982456,
+      "recall": 0.330271,
+      "f1": 0.483855
+    }
+  },
+  "products": [
+    {
+      "product_id": "B071ZN4K8V",
+      "sample_role": "most_reviews",
+      "rouge_against_extractive": {
+        "rouge1": {
+          "precision": 0.185185,
+          "recall": 0.142857,
+          "f1": 0.16129
+        },
+        "rouge2": {
+          "precision": 0.038462,
+          "recall": 0.029412,
+          "f1": 0.033333
+        },
+        "rougeL": {
+          "precision": 0.185185,
+          "recall": 0.142857,
+          "f1": 0.16129
+        }
+      },
+      "rouge_against_abstractive_input": {
+        "rouge1": {
+          "precision": 1.0,
+          "recall": 0.241071,
+          "f1": 0.388489
+        },
+        "rouge2": {
+          "precision": 0.961538,
+          "recall": 0.225225,
+          "f1": 0.364964
+        },
+        "rougeL": {
+          "precision": 1.0,
+          "recall": 0.241071,
+          "f1": 0.388489
+        }
+      },
+      "extractive_rouge1_precision_against_source": 1.0,
+      "summary_words_absent_from_reviews": [],
+      "extractive_sentences_are_verbatim": true
+    },
+    {
+      "product_id": "B01NH5HCGZ",
+      "sample_role": "highest_negative_share",
+      "rouge_against_extractive": {
+        "rouge1": {
+          "precision": 0.350877,
+          "recall": 0.5,
+          "f1": 0.412371
+        },
+        "rouge2": {
+          "precision": 0.214286,
+          "recall": 0.307692,
+          "f1": 0.252632
+        },
+        "rougeL": {
+          "precision": 0.280702,
+          "recall": 0.4,
+          "f1": 0.329897
+        }
+      },
+      "rouge_against_abstractive_input": {
+        "rouge1": {
+          "precision": 1.0,
+          "recall": 0.491379,
+          "f1": 0.65896
+        },
+        "rouge2": {
+          "precision": 0.982143,
+          "recall": 0.478261,
+          "f1": 0.643275
+        },
+        "rougeL": {
+          "precision": 0.929825,
+          "recall": 0.456897,
+          "f1": 0.612717
+        }
+      },
+      "extractive_rouge1_precision_against_source": 1.0,
+      "summary_words_absent_from_reviews": [],
+      "extractive_sentences_are_verbatim": true
+    },
+    {
+      "product_id": "B07R4PP7FF",
+      "sample_role": "highest_positive_share",
+      "rouge_against_extractive": {
+        "rouge1": {
+          "precision": 0.692308,
+          "recall": 0.382979,
+          "f1": 0.493151
+        },
+        "rouge2": {
+          "precision": 0.64,
+          "recall": 0.347826,
+          "f1": 0.450704
+        },
+        "rougeL": {
+          "precision": 0.692308,
+          "recall": 0.382979,
+          "f1": 0.493151
+        }
+      },
+      "rouge_against_abstractive_input": {
+        "rouge1": {
+          "precision": 1.0,
+          "recall": 0.40625,
+          "f1": 0.577778
+        },
+        "rouge2": {
+          "precision": 1.0,
+          "recall": 0.396825,
+          "f1": 0.568182
+        },
+        "rougeL": {
+          "precision": 1.0,
+          "recall": 0.40625,
+          "f1": 0.577778
+        }
+      },
+      "extractive_rouge1_precision_against_source": 1.0,
+      "summary_words_absent_from_reviews": [],
+      "extractive_sentences_are_verbatim": true
+    },
+    {
+      "product_id": "B001GQ3DJM",
+      "sample_role": "fewest_reviews",
+      "rouge_against_extractive": {
+        "rouge1": {
+          "precision": 1.0,
+          "recall": 0.216867,
+          "f1": 0.356436
+        },
+        "rouge2": {
+          "precision": 1.0,
+          "recall": 0.207317,
+          "f1": 0.343434
+        },
+        "rougeL": {
+          "precision": 1.0,
+          "recall": 0.216867,
+          "f1": 0.356436
+        }
+      },
+      "rouge_against_abstractive_input": {
+        "rouge1": {
+          "precision": 1.0,
+          "recall": 0.216867,
+          "f1": 0.356436
+        },
+        "rouge2": {
+          "precision": 1.0,
+          "recall": 0.207317,
+          "f1": 0.343434
+        },
+        "rougeL": {
+          "precision": 1.0,
+          "recall": 0.216867,
+          "f1": 0.356436
+        }
+      },
+      "extractive_rouge1_precision_against_source": 1.0,
+      "summary_words_absent_from_reviews": [],
+      "extractive_sentences_are_verbatim": true
+    }
+  ]
+}

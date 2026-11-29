@@ -1,0 +1,74 @@
+[
+  {
+    "epoch": 1,
+    "train_loss": 0.5413183576816479,
+    "validation_loss": 0.5092184607342757,
+    "validation_accuracy": 0.9000830564784054,
+    "validation_precision_macro": 0.7507140328922223,
+    "validation_recall_macro": 0.7660713599158918,
+    "validation_f1_macro": 0.7577473133495016,
+    "validation_precision_per_class": {
+      "negative": 0.8732488325550367,
+      "neutral": 0.41420765027322404,
+      "positive": 0.9646856158484065
+    },
+    "validation_recall_per_class": {
+      "negative": 0.8755852842809364,
+      "neutral": 0.47198007471980075,
+      "positive": 0.9506487207469383
+    },
+    "validation_f1_per_class": {
+      "negative": 0.8744154976619907,
+      "neutral": 0.4412107101280559,
+      "positive": 0.9576157322584585
+    }
+  },
+  {
+    "epoch": 2,
+    "train_loss": 0.3953186780811454,
+    "validation_loss": 0.5199271563127028,
+    "validation_accuracy": 0.9104651162790698,
+    "validation_precision_macro": 0.7722833883038032,
+    "validation_recall_macro": 0.7850197073278897,
+    "validation_f1_macro": 0.7784252948086973,
+    "validation_precision_per_class": {
+      "negative": 0.8741054001301236,
+      "neutral": 0.47245017584994137,
+      "positive": 0.9702945889313448
+    },
+    "validation_recall_per_class": {
+      "negative": 0.8986622073578595,
+      "neutral": 0.50186799501868,
+      "positive": 0.9545289196071298
+    },
+    "validation_f1_per_class": {
+      "negative": 0.8862137203166227,
+      "neutral": 0.4867149758454106,
+      "positive": 0.9623471882640586
+    }
+  },
+  {
+    "epoch": 3,
+    "train_loss": 0.2919995562677445,
+    "validation_loss": 0.6638000262459025,
+    "validation_accuracy": 0.9080564784053156,
+    "validation_precision_macro": 0.7661947648950488,
+    "validation_recall_macro": 0.7921554143157712,
+    "validation_f1_macro": 0.7780657440340245,
+    "validation_precision_per_class": {
+      "negative": 0.8733075435203095,
+      "neutral": 0.4502673796791444,
+      "positive": 0.9750093714856929
+    },
+    "validation_recall_per_class": {
+      "negative": 0.9060200668896321,
+      "neutral": 0.5242839352428393,
+      "positive": 0.9461622408148418
+    },
+    "validation_f1_per_class": {
+      "negative": 0.8893630991464215,
+      "neutral": 0.4844649021864212,
+      "positive": 0.9603692307692308
+    }
+  }
+]

@@ -86,6 +86,39 @@ class ReviewRepository:
         )
 
     @staticmethod
+    def list_review_texts(
+        database_session: Session,
+        *,
+        product_id: int,
+        limit: int,
+    ) -> list[str]:
+        """Return stored review text for one product, newest ids first."""
+
+        statement = (
+            select(RawReview.review_text)
+            .join(
+                ProductListing,
+                ProductListing.id == RawReview.product_listing_id,
+            )
+            .join(
+                ProductVariant,
+                ProductVariant.id == ProductListing.product_variant_id,
+            )
+            .where(
+                ProductVariant.canonical_product_id == product_id,
+                RawReview.review_text.is_not(None),
+                func.length(func.trim(RawReview.review_text)) > 0,
+            )
+            .order_by(RawReview.id.desc())
+            .limit(limit)
+        )
+        return [
+            text.strip()
+            for text in database_session.scalars(statement)
+            if isinstance(text, str) and text.strip()
+        ]
+
+    @staticmethod
     def listing_belongs_to_product(
         database_session: Session,
         *,

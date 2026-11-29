@@ -1,0 +1,102 @@
+{
+  "product_id": 101,
+  "overall_sentiment": "negative",
+  "overall_sentiment_rule": "majority_count",
+  "percentages": {
+    "positive": 33,
+    "negative": 67,
+    "neutral": 0
+  },
+  "prediction_counts": {
+    "positive": 1,
+    "negative": 2,
+    "neutral": 0
+  },
+  "aspects": {
+    "quality": "mixed",
+    "shipping": "mixed",
+    "durability": "negative"
+  },
+  "aspects_detail": {
+    "quality": {
+      "sentiment": "mixed",
+      "support": 2,
+      "confidence": null,
+      "counts": {
+        "positive": 1,
+        "negative": 0,
+        "neutral": 1
+      },
+      "evidence": [
+        "The phone looks amazing and has a beautiful display",
+        "The screen is sharp"
+      ]
+    },
+    "shipping": {
+      "sentiment": "mixed",
+      "support": 3,
+      "confidence": null,
+      "counts": {
+        "positive": 1,
+        "negative": 1,
+        "neutral": 1
+      },
+      "evidence": [
+        "the delivery was late",
+        "delivery was fast.",
+        "The package arrived late."
+      ]
+    },
+    "durability": {
+      "sentiment": "negative",
+      "support": 1,
+      "confidence": 0.9897,
+      "counts": {
+        "positive": 0,
+        "negative": 1,
+        "neutral": 0
+      },
+      "evidence": [
+        "the battery stopped working after two months."
+      ]
+    }
+  },
+  "summary": "The phone looks amazing and has a beautiful display, but the battery stopped working after two months .",
+  "summary_source": "abstractive",
+  "extractive_summary": "The phone looks amazing and has a beautiful display, but the delivery was late and the battery stopped working after two months. The screen is sharp and delivery was fast.",
+  "abstractive_summary": "The phone looks amazing and has a beautiful display, but the battery stopped working after two months .",
+  "summary_points": {
+    "key_positive_points": [],
+    "key_negative_points": [
+      "late (2 reviews): The phone looks amazing and has a beautiful display, but the delivery was late and the battery stopped working after two months."
+    ],
+    "quality_complaints": [],
+    "shipping_complaints": [],
+    "durability_complaints": []
+  },
+  "review_count": 3,
+  "limitations": [
+    "overall_sentiment and percentages count predictions for the supplied reviews.",
+    "Aspect sentiment classifies only clauses that mention quality, shipping, or durability. An aspect that is absent is not_mentioned.",
+    "There is no labelled aspect test set, so this response has no aspect accuracy.",
+    "The summary is built only from the reviews in this request.",
+    "The sentiment model reads the first 128 tokens of each review. The summarizer reads at most 512 tokens of the evidence packet.",
+    "product_id is the id supplied by the caller. This call does not query the product database."
+  ],
+  "models": {
+    "sentiment": {
+      "name": "bert-base-uncased",
+      "checkpoint": "D:\\Work\\kashif\\ml\\artifacts\\sentiment_bert\\fine_tuned",
+      "fine_tuned": true,
+      "device": "cuda",
+      "parameters": 109484547,
+      "max_length": 128
+    },
+    "summarizer": {
+      "name": "sshleifer/distilbart-cnn-12-6",
+      "fine_tuned": false,
+      "device": "cuda",
+      "parameters": 305510400
+    }
+  }
+}

@@ -38,6 +38,18 @@ export async function updateOrganization(
   return response.data;
 }
 
+export async function getInventoryAdvice(
+  organizationId,
+  productId,
+  params,
+) {
+  const response = await apiClient.get(
+    `/sme/organizations/${organizationId}/products/${productId}/inventory-advice`,
+    { params, timeout: 60000 },
+  );
+  return response.data;
+}
+
 export async function getBusinessProducts(
   organizationId,
   params = {},

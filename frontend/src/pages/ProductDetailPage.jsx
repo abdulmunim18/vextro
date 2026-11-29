@@ -12,7 +12,9 @@ import {
 import CreatePriceAlertCard from "../components/CreatePriceAlertCard";
 import MarketplaceListingCard from "../components/MarketplaceListingCard";
 import PriceHistoryChart from "../components/PriceHistoryChart";
+import FakeReviewDetectionCard from "../components/FakeReviewDetectionCard";
 import PriceForecastCard from "../components/PriceForecastCard";
+import ReviewInsightsCard from "../components/ReviewInsightsCard";
 import BuyTimeGuidanceCard from "../components/BuyTimeGuidanceCard";
 import RelatedProductCard from "../components/RelatedProductCard";
 import ReviewsPanel from "../components/ReviewsPanel";
@@ -1010,6 +1012,32 @@ function ProductDetailPage() {
                     `Platform ${lowestListing.platform_id}`}
                 </p>
               ) : null}
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                <a
+                  className="rounded-full bg-white px-3 py-1.5 text-[11px] font-black text-vextro-primary"
+                  href="#price-forecast"
+                >
+                  {priceForecast?.status === "available"
+                    ? `Price forecast ${formatPrice(
+                        priceForecast.forecast?.[0]?.predicted_price,
+                        priceForecast.currency || "PKR",
+                      )}`
+                    : "Price forecast"}
+                </a>
+                <a
+                  className="rounded-full bg-white px-3 py-1.5 text-[11px] font-black text-vextro-ink"
+                  href="#review-insights"
+                >
+                  Sentiment
+                </a>
+                <a
+                  className="rounded-full bg-white px-3 py-1.5 text-[11px] font-black text-red-700"
+                  href="#fake-review-detection"
+                >
+                  Fake review detection
+                </a>
+              </div>
             </div>
             <CreatePriceAlertCard
               product={product}
@@ -1020,6 +1048,13 @@ function ProductDetailPage() {
             />
           </div>
         </div>
+
+        <PriceForecastCard
+          history={priceHistory}
+          forecast={priceForecast}
+        />
+
+        <FakeReviewDetectionCard productId={product.id} />
 
         {variants.length > 0 ? (
           <section className="mt-10 rounded-3xl border border-vextro-border bg-white p-7 shadow-sm sm:p-9">
@@ -1320,10 +1355,7 @@ function ProductDetailPage() {
           </div>
         </section>
 
-        <PriceForecastCard
-          history={priceHistory}
-          forecast={priceForecast}
-        />
+        <ReviewInsightsCard productId={product.id} />
 
         <BuyTimeGuidanceCard guidance={buyGuidance} />
 

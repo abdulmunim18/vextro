@@ -1,0 +1,151 @@
+{
+  "method": "clause_lexicon_plus_fine_tuned_overall_bert",
+  "supervised_aspect_accuracy": null,
+  "reason": "The cell-phone review file has overall star labels only. No aspect accuracy is computed.",
+  "confidence": "confidence is the fine-tuned review model's softmax probability of the predicted class, computed only on the clauses that mention the aspect. It is not a probability that the aspect was detected. A missing aspect has sentiment not_mentioned and confidence null.",
+  "cases": {
+    "all_positive": {
+      "quality": {
+        "sentiment": "neutral",
+        "confidence": 0.9106452465057373,
+        "evidence": [
+          "The display is sharp"
+        ]
+      },
+      "shipping": {
+        "sentiment": "positive",
+        "confidence": 0.983660876750946,
+        "evidence": [
+          "delivery was fast"
+        ]
+      },
+      "durability": {
+        "sentiment": "neutral",
+        "confidence": 0.8373156785964966,
+        "evidence": [
+          "it still works after a year."
+        ]
+      }
+    },
+    "all_negative": {
+      "quality": {
+        "sentiment": "negative",
+        "confidence": 0.9862522482872009,
+        "evidence": [
+          "The screen is terrible"
+        ]
+      },
+      "shipping": {
+        "sentiment": "neutral",
+        "confidence": 0.8621488809585571,
+        "evidence": [
+          "shipping was slow"
+        ]
+      },
+      "durability": {
+        "sentiment": "negative",
+        "confidence": 0.9654292464256287,
+        "evidence": [
+          "it broke after a week."
+        ]
+      }
+    },
+    "mixed": {
+      "quality": {
+        "sentiment": "positive",
+        "confidence": 0.9977185726165771,
+        "evidence": [
+          "The phone looks amazing and has a beautiful display"
+        ]
+      },
+      "shipping": {
+        "sentiment": "neutral",
+        "confidence": 0.7473436594009399,
+        "evidence": [
+          "the delivery was late"
+        ]
+      },
+      "durability": {
+        "sentiment": "negative",
+        "confidence": 0.9897149205207825,
+        "evidence": [
+          "the battery stopped working after two months."
+        ]
+      }
+    },
+    "shipping_only": {
+      "quality": {
+        "sentiment": "not_mentioned",
+        "confidence": null,
+        "evidence": []
+      },
+      "shipping": {
+        "sentiment": "negative",
+        "confidence": 0.7641451954841614,
+        "evidence": [
+          "The package arrived late."
+        ]
+      },
+      "durability": {
+        "sentiment": "not_mentioned",
+        "confidence": null,
+        "evidence": []
+      }
+    },
+    "no_aspect": {
+      "quality": {
+        "sentiment": "not_mentioned",
+        "confidence": null,
+        "evidence": []
+      },
+      "shipping": {
+        "sentiment": "not_mentioned",
+        "confidence": null,
+        "evidence": []
+      },
+      "durability": {
+        "sentiment": "not_mentioned",
+        "confidence": null,
+        "evidence": []
+      }
+    },
+    "very_short": {
+      "quality": {
+        "sentiment": "not_mentioned",
+        "confidence": null,
+        "evidence": []
+      },
+      "shipping": {
+        "sentiment": "negative",
+        "confidence": 0.42901182174682617,
+        "evidence": [
+          "Late delivery."
+        ]
+      },
+      "durability": {
+        "sentiment": "not_mentioned",
+        "confidence": null,
+        "evidence": []
+      }
+    },
+    "long": {
+      "quality": {
+        "sentiment": "not_mentioned",
+        "confidence": null,
+        "evidence": []
+      },
+      "shipping": {
+        "sentiment": "neutral",
+        "confidence": 0.8536904454231262,
+        "evidence": [
+          "The delivery was late."
+        ]
+      },
+      "durability": {
+        "sentiment": "not_mentioned",
+        "confidence": null,
+        "evidence": []
+      }
+    }
+  }
+}

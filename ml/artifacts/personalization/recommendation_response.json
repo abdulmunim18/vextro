@@ -1,0 +1,71 @@
+{
+  "note": "The values user_id 25, product_ids 101, 105, and 109, and scores 0.94, 0.87, and 0.82 are illustrative only. They are not a VEXTRO customer and they are not a measured ranking. The objects below are computed from Amazon luxury-beauty ratings. evaluation-no-history is a caller-supplied id with no ratings, not a VEXTRO account.",
+  "model_version": "hybrid_v1",
+  "recommendation": {
+    "user_id": "A0067293ETUPO6WG7DKU",
+    "product_ids": [
+      "B00LA5NKTM",
+      "B00LA5NHXQ",
+      "B007IFT0EW",
+      "B000Q38512",
+      "B00NOZI1TU"
+    ],
+    "scores": [
+      0.424239,
+      0.410827,
+      0.39548,
+      0.38863,
+      0.344607
+    ],
+    "reason": "Recommended because it is similar to Clarisonic Acne Facial Cleansing Brush Head Replacement, which you rated 5 stars.",
+    "model_version": "hybrid_v1",
+    "strategy": "hybrid"
+  },
+  "held_out_product_id": "B01740RSL2",
+  "held_out_product_name": "amika The Shield Style Extending Spray",
+  "held_out_in_recommendation": false,
+  "new_user_without_context": {
+    "user_id": "evaluation-no-history",
+    "product_ids": [
+      "B0006PLMFQ",
+      "B000J4FGAG",
+      "B0058TE4WI",
+      "B007PORYUI",
+      "B00699JDKY"
+    ],
+    "scores": [
+      440.0,
+      440.0,
+      439.0,
+      439.0,
+      438.0
+    ],
+    "reason": "Recommended because these are the eligible products the most people rated, with the higher average rating first when the counts tie.",
+    "model_version": "hybrid_v1",
+    "strategy": "popularity"
+  },
+  "new_product": {
+    "product_id": "B0000531EN",
+    "product_name": "AHAVA Bath Salts",
+    "response": {
+      "user_id": null,
+      "product_ids": [
+        "B000LZ8UCE",
+        "B003SR4KIU",
+        "B004UQH5TO",
+        "B000LZAXAG",
+        "B004UQH5V2"
+      ],
+      "scores": [
+        0.983236,
+        0.652979,
+        0.339609,
+        0.239071,
+        0.227578
+      ],
+      "reason": "AHAVA Bath Salts has no ratings. Similar to AHAVA Bath Salts based on its name and description.",
+      "model_version": "hybrid_v1",
+      "strategy": "new_product"
+    }
+  }
+}

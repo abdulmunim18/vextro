@@ -1,12 +1,15 @@
 import { useState } from "react";
 import {
+  Link,
   NavLink,
   Outlet,
+  useLocation,
   useNavigate,
 } from "react-router-dom";
 
 import NotificationBell from "../components/NotificationBell";
 import { useAuth } from "../context/useAuth";
+import { headerCategoryLinks } from "../utils/categories";
 
 const footerGroups = [
   {
@@ -15,6 +18,7 @@ const footerGroups = [
       { label: "All products", to: "/products" },
       { label: "Compare prices", to: "/compare" },
       { label: "Price alerts", to: "/alerts" },
+      { label: "Recommendations", to: "/recommendations" },
       { label: "AI assistant", to: "/assistant" },
     ],
   },
@@ -38,16 +42,6 @@ const footerGroups = [
   },
 ];
 
-// The slugs are the catalogue's own category slugs.
-const headerCategories = [
-  { label: "Smartphones", to: "/products?category=mobile-phones" },
-  { label: "Tablets", to: "/products?category=tablets" },
-  { label: "Laptops", to: "/products?category=laptops" },
-  { label: "Wearables", to: "/products?category=smart-watches" },
-  { label: "Audio", to: "/products?category=audio-and-earbuds" },
-  { label: "Appliances", to: "/products?category=home-appliances" },
-];
-
 function getDesktopNavClass({ isActive }) {
   const baseClasses =
     "rounded-xl px-3 py-2 text-sm font-semibold transition duration-200";
@@ -68,6 +62,8 @@ function getMobileNavClass({ isActive }) {
 
 function MainLayout() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const activeCategory = new URLSearchParams(location.search).get("category");
 
   const {
     user,
@@ -97,6 +93,10 @@ function MainLayout() {
       label: "Dashboard",
       path: "/dashboard",
     });
+    navigationItems.push({
+      label: "Modules",
+      path: "/dashboard#assigned-modules",
+    });
   }
 
   if (
@@ -106,6 +106,10 @@ function MainLayout() {
     navigationItems.push({
       label: "Price Alerts",
       path: "/alerts",
+    });
+    navigationItems.push({
+      label: "For you",
+      path: "/recommendations",
     });
     navigationItems.push({
       label: "Assistant",
@@ -133,6 +137,7 @@ if (
 
   const adminHiddenFooterPaths = new Set([
     "/alerts",
+    "/recommendations",
     "/assistant",
     "/price-alerts",
     "/for-businesses",
@@ -318,15 +323,26 @@ if (
               ☰ &nbsp; All categories
             </NavLink>
 
-            {headerCategories.map((category) => (
-              <NavLink
-                key={category.label}
-                className="shrink-0 rounded-lg px-3 py-2 text-xs font-bold text-vextro-ink hover:bg-vextro-canvas hover:text-vextro-primary"
-                to={category.to}
-              >
-                {category.label}
-              </NavLink>
-            ))}
+            {headerCategoryLinks.map((category) => {
+              const isCurrent =
+                location.pathname === "/products" &&
+                activeCategory === category.slug;
+
+              return (
+                <Link
+                  key={category.slug}
+                  className={
+                    isCurrent
+                      ? "shrink-0 rounded-lg bg-vextro-primary px-3 py-2 text-xs font-bold text-white"
+                      : "shrink-0 rounded-lg px-3 py-2 text-xs font-bold text-vextro-ink hover:bg-vextro-canvas hover:text-vextro-primary"
+                  }
+                  to={`/products?category=${category.slug}`}
+                  aria-current={isCurrent ? "page" : undefined}
+                >
+                  {category.label}
+                </Link>
+              );
+            })}
 
             <span className="mx-2 h-5 w-px shrink-0 bg-vextro-border" />
 
@@ -364,6 +380,29 @@ if (
                   {item.label}
                 </NavLink>
               ))}
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {headerCategoryLinks.map((category) => {
+                  const isCurrent =
+                    location.pathname === "/products" &&
+                    activeCategory === category.slug;
+
+                  return (
+                    <Link
+                      key={category.slug}
+                      className={
+                        isCurrent
+                          ? "rounded-xl bg-vextro-primary px-3 py-2 text-xs font-bold text-white"
+                          : "rounded-xl bg-vextro-canvas px-3 py-2 text-xs font-bold text-vextro-ink"
+                      }
+                      to={`/products?category=${category.slug}`}
+                      aria-current={isCurrent ? "page" : undefined}
+                      onClick={closeMobileMenu}
+                    >
+                      {category.label}
+                    </Link>
+                  );
+                })}
+              </div>
             </nav>
 
             {!isInitializing ? (
