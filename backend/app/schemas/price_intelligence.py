@@ -55,6 +55,7 @@ class ListingPriceHistoryResponse(BaseModel):
     listing_title: str
     product_url: str
     currency: str
+    is_available: bool = True
 
     platform_name: str | None = None
     seller_name: str | None = None

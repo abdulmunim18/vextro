@@ -34,7 +34,7 @@ logic.
 
 Both requests use the authentication header below. The older
 `/api/v1/ingest/{platform}` API remains deprecated for compatibility and is
-not the active Daraz/PriceOye delivery path.
+not the active Daraz/PriceOye delivery path. It requires the same header.
 
 ## Authentication
 

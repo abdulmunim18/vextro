@@ -94,6 +94,10 @@ FEED_EXPORT_ENCODING = "utf-8"
 
 # Secure FastAPI acquisition integration. The ingestion key intentionally has
 # no default so a crawl cannot deliver data without explicit authentication.
+# Scheduled crawls use INFO. DEBUG also writes every scraped item, which is
+# about 30 MB for each full crawl.
+LOG_LEVEL = os.getenv("VEXTRO_SCRAPE_LOG_LEVEL", "DEBUG")
+
 VEXTRO_API_URL = os.getenv(
     "VEXTRO_API_URL",
     "http://127.0.0.1:8000",

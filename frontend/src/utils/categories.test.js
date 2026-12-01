@@ -32,6 +32,13 @@ describe("nestCategories", () => {
     expect(slugs).not.toContain("electronics");
     expect(slugs).not.toContain("smartphones");
   });
+
+  it("hides unrelated categories even when the API still returns them", () => {
+    const extra = ["fashion", "cosmetics", "shoes", "watches", "power-banks"]
+      .map((slug, i) => ({ id: 20 + i, parent_id: null, slug }));
+    expect(listed(nestCategories([...categories, ...extra])))
+      .toEqual(listed(nestCategories(categories)));
+  });
 });
 
 describe("statesMemory", () => {
@@ -48,21 +55,31 @@ describe("statesMemory", () => {
 });
 
 describe("shopCategoryGroups", () => {
-  it("offers 40 shopper categories, including fashion, cosmetics and shoes", () => {
+  it("offers only devices and appliances", () => {
     const slugs = shopCategoryGroups.flatMap((group) =>
       group.items.map((item) => item.slug),
     );
 
-    expect(slugs).toHaveLength(40);
-    expect(new Set(slugs).size).toBe(40);
+    expect(slugs).toHaveLength(11);
+    expect(new Set(slugs).size).toBe(11);
     expect(slugs).toEqual(expect.arrayContaining([
       "mobile-phones",
-      "watches",
-      "fashion",
-      "cosmetics",
-      "shoes",
+      "tablets",
+      "laptops",
+      "smart-watches",
+      "audio-and-earbuds",
+      "home-appliances",
     ]));
     expect(slugs).not.toContain("electronics");
+    expect(slugs).not.toContain("fashion");
+    expect(slugs).not.toContain("cosmetics");
+    expect(slugs).not.toContain("shoes");
+  });
+
+  it("matches the six screenshot navigation categories in order", () => {
+    expect(headerCategoryLinks.map((link) => link.label)).toEqual([
+      "Smartphones", "Tablets", "Laptops", "Wearables", "Audio", "Appliances",
+    ]);
   });
 
   it("points the header at categories in that list", () => {

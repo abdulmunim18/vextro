@@ -214,6 +214,59 @@ function ImportSummary({ salesImport }) {
 }
 
 
+function formatRowNumbers(rowNumbers) {
+  const ranges = [];
+
+  for (const rowNumber of rowNumbers) {
+    const lastRange = ranges.at(-1);
+
+    if (lastRange && rowNumber === lastRange[1] + 1) {
+      lastRange[1] = rowNumber;
+    } else {
+      ranges.push([rowNumber, rowNumber]);
+    }
+  }
+
+  const visibleRanges = ranges
+    .slice(0, 20)
+    .map(([first, last]) =>
+      first === last ? first : `${first}-${last}`,
+    )
+    .join(", ");
+
+  return ranges.length > 20
+    ? `${visibleRanges} and more`
+    : visibleRanges;
+}
+
+
+function DuplicateRowsNotice({ rowNumbers, importIds }) {
+  if (!rowNumbers?.length) {
+    return null;
+  }
+
+  return (
+    <section className="mt-6 rounded-3xl border border-blue-200 bg-blue-50 p-7 sm:p-9">
+      <h3 className="text-xl font-black text-slate-950">
+        {rowNumbers.length} row(s) were already saved
+      </h3>
+
+      <p className="mt-3 text-sm leading-7 text-slate-700">
+        They match sales from import{" "}
+        {importIds.map((id) => `#${id}`).join(", ")}, so they
+        were not added again. CSV rows:{" "}
+        {formatRowNumbers(rowNumbers)}.
+      </p>
+
+      <p className="mt-2 text-sm leading-7 text-slate-700">
+        If one of these is a separate sale that looks the same,
+        upload one file that lists both sales.
+      </p>
+    </section>
+  );
+}
+
+
 function RowErrorsTable({ rowErrors }) {
   if (!Array.isArray(rowErrors) || rowErrors.length === 0) {
     return null;
@@ -497,9 +550,23 @@ function SMESalesImport({
         result?.sales_import?.rejected_rows || 0,
       );
 
+      const duplicateRows =
+        result?.duplicate_row_numbers?.length || 0;
+      const invalidRows = rejectedRows - duplicateRows;
+
       setSuccessMessage(
         rejectedRows > 0
-          ? `${acceptedRows} row(s) imported and ${rejectedRows} row(s) rejected.`
+          ? [
+              `${acceptedRows} row(s) imported`,
+              duplicateRows > 0
+                ? `${duplicateRows} already saved`
+                : null,
+              invalidRows > 0
+                ? `${invalidRows} with errors`
+                : null,
+            ]
+              .filter(Boolean)
+              .join(", ") + "."
           : `${acceptedRows} sales row(s) imported successfully.`,
       );
 
@@ -668,7 +735,9 @@ function SMESalesImport({
 
           <p className="mt-5 text-xs font-semibold leading-6 text-slate-500">
             Maximum file size: 2 MB. Maximum sales rows:
-            5,000. Dates must use YYYY-MM-DD format.
+            5,000. Dates must use YYYY-MM-DD format and
+            cannot be in the future. Sales that are already
+            saved are not added again.
           </p>
         </div>
 
@@ -743,6 +812,11 @@ function SMESalesImport({
 
       <ImportSummary
         salesImport={uploadResult?.sales_import}
+      />
+
+      <DuplicateRowsNotice
+        rowNumbers={uploadResult?.duplicate_row_numbers}
+        importIds={uploadResult?.duplicate_import_ids}
       />
 
       <RowErrorsTable

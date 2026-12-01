@@ -3,14 +3,17 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-WORKDIR /app
+# Built from the project root (see docker-compose.yml). The API looks for the
+# models in ml/ next to backend/, so the image keeps the same layout.
+WORKDIR /app/backend
 
-COPY requirements.txt .
+COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY alembic.ini .
-COPY migrations ./migrations
-COPY app ./app
+COPY ml /app/ml
+COPY backend/alembic.ini .
+COPY backend/migrations ./migrations
+COPY backend/app ./app
 
 EXPOSE 8000
 

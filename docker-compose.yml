@@ -15,7 +15,10 @@ services:
       retries: 10
 
   backend:
-    build: ./backend
+    # The image needs backend/ and ml/, so it is built from this folder.
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     restart: unless-stopped
     environment:
       APP_DEBUG: "false"

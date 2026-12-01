@@ -92,6 +92,9 @@ class PricingScenarioResult(BaseModel):
     expected_units: Decimal
     expected_revenue: Decimal
     gross_profit: Decimal
+    gross_profit_change: Decimal = Field(
+        description="Estimated gross profit minus that of the current price.",
+    )
     gross_margin_percentage: Decimal
     competitor_gap: Decimal
     competitor_gap_percentage: Decimal

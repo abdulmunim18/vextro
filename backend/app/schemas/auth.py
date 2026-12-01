@@ -1,9 +1,20 @@
+import re
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from app.core.security import validate_password_strength
+
+
+USERNAME_PATTERN = re.compile(r"^[a-z][a-z0-9._]{2,29}$")
 
 
 class UserRegister(BaseModel):
@@ -29,10 +40,13 @@ class UserResponse(BaseModel):
 
     id: int
     full_name: str
+    username: str | None = None
     email: EmailStr
     roles: list[str]
     is_active: bool
     is_verified: bool
+    # False for accounts that have only ever signed in with a provider.
+    has_password: bool
     created_at: datetime
 
 
@@ -94,6 +108,70 @@ class ForgotPasswordRequest(BaseModel):
 
 class ResetPasswordRequest(BaseModel):
     token: str = Field(min_length=20, max_length=500)
+    new_password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password(cls, value: str) -> str:
+        return validate_password_strength(value)
+
+
+class ProfileUpdateRequest(BaseModel):
+    """Profile fields a signed-in user may change about themselves."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True,
+    )
+
+    full_name: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=120,
+    )
+    username: str | None = None
+
+    @field_validator("username")
+    @classmethod
+    def normalize_username(cls, value: str | None) -> str | None:
+        """Store usernames in lower case; an empty value clears it."""
+
+        if not value:
+            return None
+
+        normalized_value = value.lower()
+
+        if not USERNAME_PATTERN.fullmatch(normalized_value):
+            raise ValueError(
+                "Username must be 3 to 30 characters, start with a "
+                "letter, and use only letters, numbers, dots or "
+                "underscores."
+            )
+
+        return normalized_value
+
+    @model_validator(mode="after")
+    def require_update_field(self) -> "ProfileUpdateRequest":
+        if not self.model_fields_set:
+            raise ValueError(
+                "At least one profile field must be provided."
+            )
+
+        if (
+            "full_name" in self.model_fields_set
+            and self.full_name is None
+        ):
+            raise ValueError("Name cannot be empty.")
+
+        return self
+
+
+class ChangePasswordRequest(BaseModel):
+    """Replace the password of a signed-in user."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    current_password: str = Field(min_length=1, max_length=128)
     new_password: str = Field(min_length=8, max_length=128)
 
     @field_validator("new_password")

@@ -1,158 +1,243 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 
-function ProductCard({
+import { useAuth } from "../context/useAuth";
+import {
+  formatCapacityLabel,
+  formatCount,
+  formatRating,
+  formatRupees,
+} from "../utils/consumerDisplay";
+import { formatTimeAgo } from "../utils/smeDashboard";
+import MarketplaceMark from "./MarketplaceMark";
+import { SMEProductImage } from "./SMEDashboardParts";
+import SMEIcon from "./SMEIcon";
+import WatchlistButton from "./WatchlistButton";
+
+const SHOWN_OFFERS = 3;
+
+function SaveButton({ productId }) {
+  const { isAuthenticated, hasRole } = useAuth();
+
+  if (isAuthenticated && hasRole("consumer")) {
+    return (
+      <WatchlistButton
+        className="!size-9 !min-h-0 !rounded-full !px-0"
+        productId={productId}
+      />
+    );
+  }
+
+  // Other roles cannot have a watchlist, so only visitors get the link.
+  if (isAuthenticated) return null;
+
+  return (
+    <Link
+      aria-label="Log in to save to watchlist"
+      className="grid size-9 place-items-center rounded-full border border-(--sme-line) bg-(--sme-card) text-(--sme-muted) hover:text-(--sme-accent-text)"
+      title="Log in to save to watchlist"
+      to="/login"
+    >
+      <SMEIcon className="size-4.5" name="heart" />
+    </Link>
+  );
+}
+
+function Rating({ product }) {
+  const rating = formatRating(product.review_rating ?? product.highest_rating);
+
+  if (!rating) {
+    return <span className="text-(--sme-muted)">No ratings yet</span>;
+  }
+
+  return (
+    <span className="flex items-center gap-1.5">
+      <SMEIcon
+        className="size-4 text-amber-500"
+        isFilled
+        name="star"
+      />
+      <strong className="font-semibold">{rating}</strong>
+      {product.review_count > 0 ? (
+        <span className="text-(--sme-muted)">
+          ({formatCount(product.review_count)}
+          <span className="sr-only"> reviews</span>)
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+function Offers({ offers, names }) {
+  if (offers.length === 0) {
+    return (
+      <p className="py-1 text-xs text-(--sme-muted)">
+        No store has this in stock right now.
+      </p>
+    );
+  }
+
+  return (
+    <ul className="grid gap-2">
+      {offers.slice(0, SHOWN_OFFERS).map((offer, index) => {
+        const name = names.get(offer.platform_code) || offer.platform_code;
+
+        return (
+          <li
+            className="flex items-center justify-between gap-3 text-xs"
+            key={offer.platform_code}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <MarketplaceMark
+                className="size-4"
+                code={offer.platform_code}
+                name={name}
+              />
+              <span className="truncate">{name}</span>
+            </span>
+            <strong
+              className={`text-[13px] font-semibold ${
+                index === 0 ? "text-(--sme-green)" : ""
+              }`}
+            >
+              {formatRupees(offer.lowest_price)}
+            </strong>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export default function ProductCard({
   product,
+  platformNames,
+  layout = "grid",
+  index = 0,
   isSelected = false,
   compareDisabled = false,
   onToggleCompare,
-})  {
-  const [imageFailed, setImageFailed] = useState(false);
-  const productName =
-    product.name || "Unnamed product";
-  const lowestPrice = Number(product.lowest_price);
-  const highestRating = Number(product.highest_rating);
+}) {
+  const isList = layout === "list";
+  const to = `/products/${product.id}`;
+  const isAvailable = product.available_listing_count > 0;
+  const offers = (product.marketplace_offers || [])
+    .filter((offer) => offer.is_available && offer.lowest_price !== null)
+    .sort(
+      (first, second) =>
+        Number(first.lowest_price) - Number(second.lowest_price),
+    );
+  const details =
+    formatCapacityLabel(product.offer_ram_gb, product.offer_storage_gb) ||
+    product.brand_name;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-vextro-border bg-white shadow-sm transition duration-300 hover:-translate-y-1.5 hover:border-blue-200 hover:shadow-vextro">
+    <article
+      className={`sme-card sme-lift sme-rise group relative ${
+        isList
+          ? "grid items-center gap-5 p-4 pr-16 sm:grid-cols-[8rem_minmax(0,1fr)_15rem]"
+          : "flex h-full flex-col p-4"
+      } ${isSelected ? "!border-(--sme-accent-text)" : ""}`}
+      style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
+    >
       <Link
-        className="relative grid h-64 place-items-center overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50/60 to-violet-50/60"
-        to={`/products/${product.id}`}
-        aria-label={`View ${productName}`}
+        aria-hidden="true"
+        className={`grid place-items-center overflow-hidden ${
+          isList ? "h-32" : "mb-4 h-40"
+        }`}
+        tabIndex={-1}
+        to={to}
       >
-        {product.primary_image_url && !imageFailed ? (
-          <img
-            className="h-full w-full object-contain p-6 transition duration-300 group-hover:scale-105"
-            src={product.primary_image_url}
-            alt={productName}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            onError={() => setImageFailed(true)}
-          />
-        ) : (
-          <div className="flex flex-col items-center gap-4">
-            <span className="grid size-24 place-items-center rounded-[30px] bg-gradient-to-br from-vextro-primary to-emerald-600 text-4xl font-black text-white shadow-lg shadow-emerald-500/20 transition duration-300 group-hover:scale-105">
-              {productName.charAt(0).toUpperCase()}
-            </span>
-
-            <small className="text-xs font-bold text-vextro-muted">
-              Product image unavailable
-            </small>
-          </div>
-        )}
-
-        <span
-          className={`absolute right-4 top-4 rounded-full px-3 py-1.5 text-[10px] font-black ${
-            product.is_active
-              ? "bg-emerald-50 text-emerald-700"
-              : "bg-red-50 text-red-700"
+        <SMEProductImage
+          className={`transition duration-300 group-hover:scale-105 ${
+            isList ? "size-28" : "size-36"
           }`}
-        >
-          {product.is_active ? "Active" : "Inactive"}
-        </span>
+          product={{ image_url: product.primary_image_url }}
+        />
       </Link>
 
-      <div className="flex flex-1 flex-col p-6">
-        <div className="flex items-center justify-between gap-4 text-[10px] font-black uppercase tracking-[0.12em] text-vextro-muted">
-          <span className="truncate">
-            {product.brand_name || "Unbranded"}
-          </span>
-
-          <span className="truncate text-right">
-            {product.category_name || "General"}
-          </span>
-        </div>
-
+      <div className={isList ? "min-w-0" : ""}>
         <Link
-          className="mt-4 line-clamp-2 min-h-14 text-xl font-black leading-7 tracking-tight text-vextro-ink transition hover:text-vextro-primary"
-          to={`/products/${product.id}`}
+          className="line-clamp-2 text-sm font-semibold leading-5 hover:text-(--sme-accent-text)"
+          to={to}
         >
-          {productName}
+          {product.name}
         </Link>
-
-        <p className="mt-2 text-xs font-medium text-vextro-muted">
-          {product.model
-            ? `Model: ${product.model}`
-            : "Standardized canonical product"}
-        </p>
-
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <div className="rounded-xl bg-blue-50 p-3">
-            <span className="block text-[10px] font-black uppercase tracking-wide text-blue-600">
-              From
-            </span>
-            <strong className="mt-1 block text-sm font-black text-slate-950">
-              {Number.isFinite(lowestPrice)
-                ? new Intl.NumberFormat("en-PK", {
-                    style: "currency",
-                    currency: "PKR",
-                    maximumFractionDigits: 0,
-                  }).format(lowestPrice)
-                : "No offer"}
-            </strong>
-          </div>
-          <div className="rounded-xl bg-amber-50 p-3">
-            <span className="block text-[10px] font-black uppercase tracking-wide text-amber-700">
-              Best rating
-            </span>
-            <strong className="mt-1 block text-sm font-black text-slate-950">
-              {Number.isFinite(highestRating)
-                ? `${highestRating.toFixed(1)} / 5`
-                : "Not rated"}
-            </strong>
-          </div>
-        </div>
-        <button
-  className={`mt-5 min-h-11 w-full rounded-xl border px-4 text-sm font-black transition ${
-    isSelected
-      ? "border-vextro-primary bg-vextro-primary text-white"
-      : "border-vextro-border bg-white text-vextro-ink hover:border-blue-300 hover:bg-blue-50 hover:text-vextro-primary"
-  } disabled:cursor-not-allowed disabled:opacity-40`}
-  type="button"
-  aria-pressed={isSelected}
-  disabled={compareDisabled && !isSelected}
-  onClick={() => onToggleCompare?.(product)}
->
-  {isSelected
-    ? "✓ Added to comparison"
-    : "Add to comparison"}
-</button>
-
-        <div className="mt-auto pt-7">
-          <div className="rounded-2xl bg-vextro-canvas p-4">
-            <span className="block text-[10px] font-black uppercase tracking-wide text-vextro-muted">
-              Available intelligence
-            </span>
-
-            <div className="mt-3 flex flex-wrap gap-2">
-              <span className="rounded-lg bg-white px-3 py-2 text-[10px] font-bold text-vextro-ink">
-                Offers
-              </span>
-
-              <span className="rounded-lg bg-white px-3 py-2 text-[10px] font-bold text-vextro-ink">
-                Price history
-              </span>
-
-              <span className="rounded-lg bg-white px-3 py-2 text-[10px] font-bold text-vextro-ink">
-                Variants
-              </span>
-            </div>
-          </div>
-
-          <Link
-            className="mt-5 flex min-h-11 items-center justify-between rounded-xl bg-blue-50 px-4 text-sm font-black text-vextro-primary transition hover:bg-vextro-primary hover:text-white"
-            to={`/products/${product.id}`}
+        {details ? (
+          <span
+            className="mt-2 inline-block max-w-full truncate rounded px-2 py-0.5 text-[11px]"
+            data-tone="neutral"
           >
-            View marketplace offers
+            {details}
+          </span>
+        ) : null}
+        {isList ? (
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+            <Rating product={product} />
+            <span className="text-(--sme-muted)">{product.category_name}</span>
+            {product.last_checked_at ? (
+              <span className="text-(--sme-muted)">
+                Checked {formatTimeAgo(product.last_checked_at)}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
 
-            <span className="text-lg transition group-hover:translate-x-1">
-              →
-            </span>
-          </Link>
+      <div className={isList ? "" : "mt-3 flex flex-1 flex-col"}>
+        <Offers names={platformNames} offers={offers} />
+        <div
+          className={`flex items-center justify-between gap-2 text-xs ${
+            isList ? "mt-3" : "mt-auto pt-4"
+          }`}
+        >
+          {isList ? null : <Rating product={product} />}
+          <span
+            className="rounded px-2 py-1 text-[11px] font-medium"
+            data-tone={isAvailable ? "green" : "neutral"}
+          >
+            {isAvailable ? "In Stock" : "Out of Stock"}
+          </span>
         </div>
+        {isList ? null : (
+          <div className="mt-3 flex items-center justify-between gap-2 border-t border-(--sme-line) pt-3 text-[11px] text-(--sme-muted)">
+            <span title="When VEXTRO last saw this product on a store">
+              {product.last_checked_at
+                ? formatTimeAgo(product.last_checked_at)
+                : ""}
+            </span>
+            <span
+              className="truncate rounded px-2 py-1"
+              data-tone="purple"
+            >
+              {product.category_name}
+            </span>
+          </div>
+        )}
+        <label
+          className={`mt-3 flex min-h-9 items-center justify-center gap-2 rounded-md border text-xs font-medium transition ${
+            isSelected
+              ? "border-(--sme-accent-text) bg-(--sme-accent-soft) text-(--sme-accent-text)"
+              : "border-(--sme-line) hover:border-(--sme-accent-text)"
+          } ${compareDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
+          title={
+            compareDisabled ? "You can compare up to 3 products" : undefined
+          }
+        >
+          <input
+            aria-label={`Compare ${product.name}`}
+            checked={isSelected}
+            className="size-4"
+            disabled={compareDisabled}
+            onChange={() => onToggleCompare(product)}
+            type="checkbox"
+          />
+          Compare
+        </label>
+      </div>
+
+      <div className="absolute right-3 top-3">
+        <SaveButton productId={product.id} />
       </div>
     </article>
   );
 }
-
-export default ProductCard;

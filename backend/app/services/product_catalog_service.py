@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from math import ceil
 
 from sqlalchemy.orm import Session
@@ -28,6 +29,7 @@ def get_products(
     min_price=None,
     max_price=None,
     platform_code: str | None = None,
+    platform_codes: Sequence[str] = (),
     min_rating=None,
     is_available: bool | None = None,
     sort_by: str = "name_asc",
@@ -44,6 +46,7 @@ def get_products(
         min_price=min_price,
         max_price=max_price,
         platform_code=platform_code,
+        platform_codes=platform_codes,
         min_rating=min_rating,
         is_available=is_available,
         sort_by=sort_by,
@@ -80,9 +83,13 @@ def get_products(
             if primary_image is not None
             else None
         )
+        base_product = ProductListItemResponse.model_validate(product)
         items.append(
-            ProductListItemResponse.model_validate(product).model_copy(
-                update=summary,
+            ProductListItemResponse.model_validate(
+                {
+                    **base_product.model_dump(),
+                    **summary,
+                }
             )
         )
 

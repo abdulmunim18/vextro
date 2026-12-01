@@ -36,8 +36,14 @@ class Settings(BaseSettings):
     # assistant. Catalog facts and prices always continue to come from VEXTRO's
     # database; the model only classifies the request and extracts filters.
     assistant_ai_enabled: bool = False
+    assistant_ai_timeout_seconds: int = 8
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
+    qwen_api_key: str | None = None
+    qwen_api_base_url: str = (
+        "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
+    )
+    qwen_model: str = "qwen3.5-flash"
 
     # Scraper scheduler. The scheduler is a dedicated process so a crawl can
     # never block request handling; set ``scraper_autostart_with_api`` to

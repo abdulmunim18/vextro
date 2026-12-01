@@ -4,10 +4,10 @@ import {
   useMemo,
   useState,
 } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 
-import AssignedModules from "../components/AssignedModules";
 import NotificationSettings from "../components/NotificationSettings";
+import ConsumerDashboard from "../components/ConsumerDashboard";
 import RouteLoadingState from "../components/RouteLoadingState";
 import { useAuth } from "../context/useAuth";
 import { getProductById } from "../services/catalogService";
@@ -45,7 +45,8 @@ function getAlertTitle(alert, productNames) {
   return "Unknown alert target";
 }
 
-function DashboardPage() {
+// The dashboard of accounts that are not consumers.
+function AccountDashboard() {
   const {
     user,
     hasRole,
@@ -207,6 +208,11 @@ const canUseSmeWorkspace = hasRole("sme");
       ? "Verified"
       : "Standard account";
 
+  // The SME workspace is the dashboard of an account that is only an SME.
+  if (canUseSmeWorkspace && !canUsePriceAlerts && !isAdmin) {
+    return <Navigate to="/sme" replace />;
+  }
+
   if (isLoading) {
     return (
       <RouteLoadingState message="Preparing your VEXTRO dashboard..." />
@@ -275,11 +281,6 @@ const canUseSmeWorkspace = hasRole("sme");
 ) : null}
           </div>
         </div>
-
-        <AssignedModules
-          isConsumer={canUsePriceAlerts}
-          isSme={canUseSmeWorkspace}
-        />
 
         {errorMessage ? (
           <div
@@ -770,6 +771,12 @@ const canUseSmeWorkspace = hasRole("sme");
       </div>
     </section>
   );
+}
+
+function DashboardPage() {
+  const { hasRole } = useAuth();
+
+  return hasRole("consumer") ? <ConsumerDashboard /> : <AccountDashboard />;
 }
 
 export default DashboardPage;

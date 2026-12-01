@@ -35,7 +35,15 @@ from app.services.product_catalog_service import (
 from app.services.product_comparison_service import (
     get_product_comparison_response,
 )
-from app.services.assistant_nlu_service import GeminiAssistantNLUService
+from app.services.assistant_catalog_service import (
+    allowed_attributes_for,
+    build_category_options,
+    extract_local_attribute_filters,
+    normalize_attribute_name,
+    resolve_category_option,
+    validate_attribute_filters,
+)
+from app.services.assistant_nlu_service import AssistantNLUService
 
 
 INTENT_PATTERNS = (
@@ -104,10 +112,34 @@ KNOWN_BRANDS = (
 )
 
 
+OUT_OF_SCOPE_ACTION_PATTERNS = (
+    r"\bignore\s+(?:all\s+)?(?:previous|above|system)\s+instructions?\b",
+    r"\b(?:write|generate|create|compose|likho|banao)\b.{0,40}"
+    r"\b(?:code|essay|poem|story|letter|email|application|script)\b",
+    r"\b(?:code|essay|poem|story|letter|email|application|script)\b.{0,40}"
+    r"\b(?:write|generate|create|compose|likho|banao)\b",
+    r"\b(?:weather|mausam|breaking news|politics|president|prime minister|"
+    r"cricket score|football score|recipe|joke|math equation|homework)\b",
+)
+
+
+def is_obviously_out_of_scope_action(message: str) -> bool:
+    """Reject explicit non-shopping tasks even when they mention a product."""
+
+    normalized = " ".join(message.lower().split())
+    return any(
+        re.search(pattern, normalized)
+        for pattern in OUT_OF_SCOPE_ACTION_PATTERNS
+    )
+
+
 def detect_assistant_intent(message: str) -> str:
     """Classify one supported assistant intent without inventing data."""
 
     normalized = message.strip().lower()
+
+    if is_obviously_out_of_scope_action(message):
+        return "out_of_scope"
 
     # A budget plus a product category is a recommendation request even when
     # users say "dikhao" instead of the literal "recommend". This covers
@@ -415,6 +447,17 @@ def inherit_recommendation_context(
     if context.get("last_intent") != "recommendation":
         return entities
 
+    current_category = entities.get("category_slug")
+    previous_category = context.get("active_category_slug") or context.get(
+        "category_slug"
+    )
+    if (
+        current_category
+        and previous_category
+        and current_category != previous_category
+    ):
+        return entities
+
     merged = dict(entities)
     has_new_budget = "budget_min" in entities or "budget_max" in entities
     budget_only_reference = bool(
@@ -425,18 +468,22 @@ def inherit_recommendation_context(
         )
         and not any(
             key in entities
-            for key in ("brand", "ram_gb", "storage_gb", "preference")
+            for key in (
+                "brand", "ram_gb", "storage_gb", "preference",
+                "attribute_filters", "use_case",
+            )
         )
         and not entities.get("requested_fields")
     )
     keys = (
-        ("budget_min", "budget_max", "category")
+        ("budget_min", "budget_max", "category", "category_slug")
         if budget_only_reference
-        else ("category",)
+        else ("category", "category_slug")
         if has_new_budget
         else (
             "budget_min", "budget_max", "category", "brand",
-            "ram_gb", "storage_gb", "preference",
+            "category_slug", "ram_gb", "storage_gb", "preference",
+            "attribute_filters", "use_case",
         )
     )
     for key in keys:
@@ -521,6 +568,8 @@ def is_grounded_catalog_request(
 
     if intent in {"greeting", "acknowledgement", "out_of_scope"}:
         return True
+    if local_entities.get("needs_clarification"):
+        return True
     if explicit_product_count > 0:
         return True
     if local_entities.get("selection_indices") and context.get(
@@ -604,10 +653,10 @@ class AssistantService:
     def __init__(
         self,
         repository: AssistantRepository | None = None,
-        nlu_service: GeminiAssistantNLUService | None = None,
+        nlu_service: AssistantNLUService | None = None,
     ) -> None:
         self.repository = repository or AssistantRepository()
-        self.nlu_service = nlu_service or GeminiAssistantNLUService()
+        self.nlu_service = nlu_service or AssistantNLUService()
 
     def create_conversation(
         self,
@@ -750,7 +799,18 @@ class AssistantService:
                     explicitly_modeled.append(product)
             explicit_products = explicitly_modeled
         selection_indices = entities.get("selection_indices", [])
-        if (
+        current_category_slug = entities.get("category_slug")
+        previous_category_slug = context.get("active_category_slug") or context.get(
+            "category_slug"
+        )
+        category_changed = bool(
+            current_category_slug
+            and previous_category_slug
+            and current_category_slug != previous_category_slug
+        )
+        if category_changed:
+            context_product_ids = []
+        elif (
             isinstance(selection_indices, list)
             and selection_indices
             and context.get("pending_product_ids")
@@ -931,6 +991,19 @@ class AssistantService:
                 },
             )
 
+        if entities.get("needs_clarification") and not products:
+            return (
+                "Aap ki request catalog se related lagti hai, lekin mujhe "
+                "sahi jawab ke liye product category, brand/model, ya budget "
+                "clear chahiye. Misal: '150k ke andar gaming laptop' ya "
+                "'Samsung Galaxy A55 ki price'.",
+                {
+                    "matched_products": [],
+                    "needs_clarification": True,
+                    "scope": "ambiguous",
+                },
+            )
+
         if intent == "recommendation":
             seed = products[0] if products else None
             category = entities.get("category")
@@ -973,6 +1046,10 @@ class AssistantService:
                 recommendations = self.repository.recommend_products(
                     database_session,
                     category=str(category) if category else None,
+                    category_slug=(
+                        str(entities["category_slug"])
+                        if entities.get("category_slug") else None
+                    ),
                     brand=(
                         str(entities["brand"])
                         if entities.get("brand") else None
@@ -1001,6 +1078,15 @@ class AssistantService:
                         str(field)
                         for field in entities.get("requested_fields", [])
                     ],
+                    attribute_filters=[
+                        item
+                        for item in entities.get("attribute_filters", [])
+                        if isinstance(item, dict)
+                    ],
+                    use_case=(
+                        str(entities["use_case"])
+                        if entities.get("use_case") else None
+                    ),
                     exclude_ids=[product.id for product in products],
                 )
 
@@ -1076,7 +1162,19 @@ class AssistantService:
                 )
 
             names = [
-                f"{item['name']} (PKR {item['lowest_price']})"
+                f"{item['name']} (PKR {item['lowest_price']}"
+                + (
+                    "; "
+                    + ", ".join(
+                        f"{key}: {'/'.join(values)}"
+                        for key, values in item.get(
+                            "matched_attributes", {}
+                        ).items()
+                    )
+                    if item.get("matched_attributes")
+                    else ""
+                )
+                + ")"
                 for item in recommendations[:4]
             ]
             reason = (
@@ -1084,8 +1182,17 @@ class AssistantService:
                 if entities.get("budget_max")
                 else "live offers ranked by rating and catalog price"
             )
+            evidence_note = (
+                " I only kept products whose stored attributes match your "
+                "requirements."
+                if entities.get("attribute_filters") or entities.get("use_case")
+                else ""
+            )
             return (
-                "My catalog picks are: " + "; ".join(names) + f". I used {reason}.",
+                "Meri VEXTRO catalog-backed picks hain: "
+                + "; ".join(names)
+                + f". Ranking mein {reason} use hua."
+                + evidence_note,
                 {
                     "matched_products": [
                         {"id": product.id, "name": product.name}
@@ -1093,7 +1200,9 @@ class AssistantService:
                     ],
                     "recommendations": recommendations,
                     "filters": entities,
-                    "method": "catalog price-and-rating ranking",
+                    "method": (
+                        "validated catalog attributes, availability, price, and rating"
+                    ),
                 },
             )
 
@@ -1350,6 +1459,7 @@ class AssistantService:
                         target_price=target_price,
                         currency="PKR",
                     ),
+                    commit_transaction=False,
                 )
             except PriceAlertAlreadyExistsError:
                 return (
@@ -1447,6 +1557,20 @@ class AssistantService:
                 )
 
             requested_fields = set(entities.get("requested_fields", []))
+
+            def requested_matches_key(field: str, key: object) -> bool:
+                normalized_key = normalize_attribute_name(key)
+                normalized_field = normalize_attribute_name(field)
+                return (
+                    normalized_field == normalized_key
+                    or normalized_field in normalized_key
+                    or normalized_key in normalized_field
+                    or (
+                        normalized_field == "camera"
+                        and "camera" in normalized_key
+                    )
+                )
+
             specification_priority = {
                 "ram": 0,
                 "memory": 1,
@@ -1478,7 +1602,7 @@ class AssistantService:
                 and (
                     not requested_fields
                     or any(
-                        field in str(key).lower()
+                        requested_matches_key(field, key)
                         for field in requested_fields
                     )
                 )
@@ -1488,7 +1612,7 @@ class AssistantService:
                 field
                 for field in requested_fields
                 if any(
-                    field in str(key).lower()
+                    requested_matches_key(field, key)
                     and value not in (None, "", [], {})
                     for key, value in (product.specifications or {}).items()
                 )
@@ -1509,6 +1633,26 @@ class AssistantService:
                     available_requested_fields.add("storage")
                 if variant["color"] and not requested_fields:
                     values.append(str(variant["color"]))
+                identity = (variant.get("attributes") or {}).get(
+                    "identity", {}
+                )
+                if isinstance(identity, dict):
+                    for key, value in identity.items():
+                        normalized_key = normalize_attribute_name(key)
+                        if normalized_key in {"ram_gb", "storage_gb"}:
+                            continue
+                        matching_fields = {
+                            field
+                            for field in requested_fields
+                            if requested_matches_key(field, key)
+                        }
+                        if requested_fields and not matching_fields:
+                            continue
+                        label = str(key).replace("_", " ").title()
+                        rendered = f"{label}: {value}"
+                        if rendered not in values:
+                            values.append(rendered)
+                        available_requested_fields.update(matching_fields)
                 if values:
                     variant_parts.append(" / ".join(values))
             detail_text = "; ".join(specification_parts + variant_parts)
@@ -1568,7 +1712,6 @@ class AssistantService:
             database_session,
             conversation_id=conversation_id,
             user_id=user_id,
-            for_update=True,
         )
 
         if conversation is None:
@@ -1577,9 +1720,74 @@ class AssistantService:
                 detail="The requested conversation was not found.",
             )
 
+        category_rows = self.repository.list_assistant_categories(
+            database_session
+        )
+        category_attribute_keys = (
+            self.repository.list_category_attribute_keys(database_session)
+        )
+        category_options = build_category_options(
+            category_rows,
+            stored_attribute_keys=category_attribute_keys,
+        )
         local_intent = detect_assistant_intent(payload.content)
-        intent = local_intent
         local_entities = extract_assistant_entities(payload.content)
+        resolved_category = resolve_category_option(
+            payload.content,
+            category_options,
+        )
+        if resolved_category is not None:
+            local_entities["category"] = resolved_category.name
+            local_entities["category_slug"] = resolved_category.slug
+
+        local_filters, local_requested_fields, local_use_case = (
+            extract_local_attribute_filters(
+                payload.content,
+                category_slug=(
+                    resolved_category.slug if resolved_category else None
+                ),
+            )
+        )
+        requested_fields = list(dict.fromkeys([
+            *local_entities.get("requested_fields", []),
+            *local_requested_fields,
+        ]))
+        if requested_fields:
+            local_entities["requested_fields"] = requested_fields
+        if local_use_case:
+            local_entities["use_case"] = local_use_case
+        allowed_local_attributes = allowed_attributes_for(
+            local_entities.get("category_slug"),
+            category_options,
+        )
+        local_filters = validate_attribute_filters(
+            local_filters,
+            allowed_attributes=allowed_local_attributes,
+        )
+        if local_filters:
+            local_entities["attribute_filters"] = local_filters
+
+        if resolved_category is not None and local_intent in {
+            "out_of_scope",
+            "product_search",
+        }:
+            if (
+                local_entities.get("budget_min") is not None
+                or local_entities.get("budget_max") is not None
+                or local_entities.get("attribute_filters")
+                or local_entities.get("use_case")
+                or re.search(
+                    r"\b(best|recommend|suggest|chahiye|chaiye|dikhao|option)\b|kons[ai]",
+                    payload.content.lower(),
+                )
+            ):
+                local_intent = "recommendation"
+            elif local_entities.get("requested_fields"):
+                local_intent = "product_details"
+            else:
+                local_intent = "product_search"
+
+        intent = local_intent
         entities = dict(local_entities)
         if local_intent == "set_price_alert":
             target_price = _extract_target_price(payload.content)
@@ -1590,6 +1798,15 @@ class AssistantService:
             database_session,
             payload.content,
         )
+        if (
+            not explicit_products
+            and local_entities.get("category_slug")
+            and local_intent == "lowest_price"
+        ):
+            # "TV price" names a category, not one product. Return ranked live
+            # offers instead of asking for an arbitrary model.
+            local_intent = "recommendation"
+            intent = "recommendation"
 
         remembered_products = self.repository.get_products_by_ids(
             database_session,
@@ -1620,7 +1837,27 @@ class AssistantService:
         ai_analysis = self.nlu_service.analyze(
             payload.content,
             context=ai_context,
+            categories=[
+                option.prompt_value() for option in category_options
+            ],
         )
+
+        # Provider calls are bounded but still external I/O. Lock only after
+        # NLU finishes so a slow/quota-limited provider does not hold a row
+        # lock for the entire network timeout. Re-read the conversation to use
+        # the latest committed context before resolving references and writing.
+        conversation = self.repository.get_conversation(
+            database_session,
+            conversation_id=conversation_id,
+            user_id=user_id,
+            for_update=True,
+        )
+        if conversation is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="The requested conversation was not found.",
+            )
+
         if ai_analysis is not None:
             # Explicit local phrases are deterministic and should not be
             # overridden by a model that inherited stale recommendation
@@ -1631,6 +1868,26 @@ class AssistantService:
                 conversation.context,
             )
             ai_entities = ai_analysis.extracted_entities()
+            if ai_analysis.scope == "ambiguous":
+                ai_entities["needs_clarification"] = True
+
+            ai_category_hint = ai_entities.get("category_slug") or ai_entities.get(
+                "category"
+            )
+            ai_category = (
+                resolve_category_option(
+                    str(ai_category_hint),
+                    category_options,
+                    scan_message=False,
+                )
+                if ai_category_hint
+                else None
+            )
+            ai_entities.pop("category", None)
+            ai_entities.pop("category_slug", None)
+            if ai_category is not None:
+                ai_entities["category"] = ai_category.name
+                ai_entities["category_slug"] = ai_category.slug
             # Exact locally parsed values (especially numeric budgets) win;
             # Gemini fills language/context gaps without becoming a fact source.
             requested_fields = list(dict.fromkeys([
@@ -1640,6 +1897,19 @@ class AssistantService:
             entities = {**ai_entities, **entities}
             if requested_fields:
                 entities["requested_fields"] = requested_fields
+            combined_filters = [
+                *ai_entities.get("attribute_filters", []),
+                *entities.get("attribute_filters", []),
+            ]
+            entities["attribute_filters"] = validate_attribute_filters(
+                combined_filters,
+                allowed_attributes=allowed_attributes_for(
+                    entities.get("category_slug"),
+                    category_options,
+                ),
+            )
+            if not entities["attribute_filters"]:
+                entities.pop("attribute_filters", None)
         elif local_intent == "out_of_scope":
             # With Gemini unavailable, an exact database product match is
             # sufficient evidence that this is a catalog search. Everything
@@ -1685,17 +1955,11 @@ class AssistantService:
             or continues_existing_comparison
         ):
             intent = "comparison"
-        if (
-            intent == "out_of_scope"
-            and local_intent != "out_of_scope"
-            and explicit_products
-        ):
-            # An exact active-catalog match plus a deterministic shopping
-            # intent is stronger evidence than a remote classifier refusal.
-            intent = local_intent
+        if is_obviously_out_of_scope_action(payload.content):
+            intent = "out_of_scope"
         if not is_grounded_catalog_request(
             intent,
-            local_entities=local_entities,
+            local_entities=entities,
             context=conversation.context,
             explicit_product_count=len(explicit_products),
         ):
@@ -1772,11 +2036,24 @@ class AssistantService:
                 for item in grounded_data.get("recommendations", [])
                 if isinstance(item, dict) and item.get("id") is not None
             ]
+            current_category_slug = entities.get("category_slug")
+            previous_category_slug = conversation.context.get(
+                "active_category_slug"
+            ) or conversation.context.get("category_slug")
+            category_changed = bool(
+                current_category_slug
+                and previous_category_slug
+                and current_category_slug != previous_category_slug
+            )
             remembered_ids = []
             for product_id in [
                 *recommendation_ids,
                 *entities["product_ids"],
-                *conversation.context.get("product_ids", []),
+                *(
+                    []
+                    if category_changed
+                    else conversation.context.get("product_ids", [])
+                ),
             ]:
                 if product_id not in remembered_ids:
                     remembered_ids.append(product_id)
@@ -1798,6 +2075,18 @@ class AssistantService:
                     else intent
                 ),
             }
+            if category_changed:
+                for stale_key in (
+                    "budget_min", "budget_max", "category", "category_slug",
+                    "brand", "ram_gb", "storage_gb", "preference", "use_case",
+                    "attribute_filters", "selected_product_id",
+                    "comparison_product_ids", "comparison_product_names",
+                    "pending_intent", "pending_entities", "pending_product_ids",
+                    "pending_product_names",
+                ):
+                    context.pop(stale_key, None)
+            if current_category_slug:
+                context["active_category_slug"] = current_category_slug
             if (
                 intent == "recommendation"
                 and re.search(
@@ -1809,7 +2098,8 @@ class AssistantService:
                 and not entities.get("requested_fields")
             ):
                 for stale_filter in (
-                    "preference", "brand", "ram_gb", "storage_gb"
+                    "preference", "brand", "ram_gb", "storage_gb",
+                    "attribute_filters", "use_case",
                 ):
                     context.pop(stale_filter, None)
             if len(products) == 1 and intent in {
@@ -1852,8 +2142,9 @@ class AssistantService:
                 context.pop("pending_product_ids", None)
                 context.pop("pending_product_names", None)
             for key in (
-                "budget_min", "budget_max", "category", "brand",
-                "ram_gb", "storage_gb", "preference",
+                "budget_min", "budget_max", "category", "category_slug",
+                "brand", "ram_gb", "storage_gb", "preference", "use_case",
+                "attribute_filters",
             ):
                 if key in entities:
                     context[key] = entities[key]

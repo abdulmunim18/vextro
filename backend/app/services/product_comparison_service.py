@@ -48,11 +48,18 @@ def _build_comparison_summary(
     ] = []
 
     for item in comparison_items:
-        if not item.listings.items:
+        # A sold-out offer is not a price a shopper can pay.
+        available_listings = [
+            listing
+            for listing in item.listings.items
+            if listing.is_available
+        ]
+
+        if not available_listings:
             continue
 
         lowest_listing = min(
-            item.listings.items,
+            available_listings,
             key=lambda listing: listing.current_price,
         )
 

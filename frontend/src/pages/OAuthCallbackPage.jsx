@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { useAuth } from "../context/useAuth";
 import { getApiErrorMessage } from "../utils/apiError";
+import { takeOAuthShoppingReturn } from "../services/authService";
 
 function OAuthCallbackPage() {
   const [searchParams] = useSearchParams();
@@ -21,7 +22,10 @@ function OAuthCallbackPage() {
       return;
     }
     completeOAuthLogin(code)
-      .then((user) => navigate(user.roles?.includes("admin") ? "/admin" : "/dashboard", { replace: true }))
+      .then((user) => {
+        const destination = takeOAuthShoppingReturn() ?? (user.roles?.includes("admin") ? "/admin" : "/dashboard");
+        navigate(destination, { replace: true });
+      })
       .catch((requestError) => setError(getApiErrorMessage(requestError, "Social login could not be completed.")));
   }, [code, completeOAuthLogin, navigate]);
 

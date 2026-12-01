@@ -1,9 +1,15 @@
 ﻿"""Integration tests for SME sales CSV import APIs."""
 
 from collections.abc import Generator
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
+from threading import Barrier
+from time import sleep
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
@@ -11,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.models.organization import Organization
 from app.models.sales_import import SalesImport
 from app.models.sales_record import SalesRecord
+from app.services.sales_service import SalesService
 
 
 TEST_PASSWORD = "StrongPassword123!"
@@ -989,3 +996,358 @@ def test_another_sme_cannot_access_sales_analytics(
     )
 
     assert response.status_code == 404
+
+
+def upload_sales(
+    client: TestClient,
+    context: dict[str, object],
+    rows: list[str],
+    filename: str = "sales.csv",
+    line_ending: str = "\n",
+):
+    """Upload sales rows, filling in this test's SKU."""
+
+    content = line_ending.join(
+        ["sku,sale_date,quantity,unit_price,currency"]
+        + [row.replace("SKU", str(context["sku"])) for row in rows],
+    )
+
+    return client.post(
+        str(context["imports_endpoint"]),
+        headers=context["headers"],
+        files={"file": (filename, content.encode("utf-8"), "text/csv")},
+    )
+
+
+def saved_sales(
+    database_session: Session,
+    context: dict[str, object],
+) -> tuple[int, int]:
+    """Return how many sales and units this organization has saved."""
+
+    database_session.rollback()
+
+    return tuple(
+        database_session.execute(
+            select(
+                func.count(SalesRecord.id),
+                func.coalesce(func.sum(SalesRecord.quantity), 0),
+            )
+            .join(SalesImport, SalesImport.id == SalesRecord.sales_import_id)
+            .where(SalesImport.organization_id == context["organization_id"]),
+        ).one(),
+    )
+
+
+def test_the_same_sales_cannot_be_imported_twice(
+    client: TestClient,
+    database_session: Session,
+    sales_context: dict[str, object],
+) -> None:
+    """Catch the same file, also when renamed, re-saved or reordered."""
+
+    rows = ["SKU,2026-08-01,2,1000,PKR", "SKU,2026-08-02,3,1000,PKR"]
+    first = upload_sales(client, sales_context, rows)
+    assert first.status_code == 201
+    import_id = first.json()["sales_import"]["id"]
+
+    copies = [
+        upload_sales(client, sales_context, rows),
+        upload_sales(client, sales_context, rows, "another-name.csv"),
+        upload_sales(client, sales_context, rows, line_ending="\r\n"),
+        upload_sales(
+            client,
+            sales_context,
+            ["SKU,2026-08-02,3,1000.00,", "SKU,2026-08-01,2,1000,pkr"],
+        ),
+    ]
+
+    for copy in copies:
+        assert copy.status_code == 409
+        assert f"#{import_id}" in copy.json()["detail"]
+        assert "Nothing was added" in copy.json()["detail"]
+
+    assert saved_sales(database_session, sales_context) == (2, 5)
+
+    history = client.get(
+        str(sales_context["imports_endpoint"]),
+        headers=sales_context["headers"],
+    ).json()
+    assert [item["id"] for item in history["items"]] == [import_id]
+
+
+def test_a_file_with_old_and_new_sales_adds_only_the_new_ones(
+    client: TestClient,
+    database_session: Session,
+    sales_context: dict[str, object],
+) -> None:
+    """A corrected or longer file must not count its earlier rows again."""
+
+    first = upload_sales(
+        client,
+        sales_context,
+        ["SKU,2026-08-01,2,1000,PKR", "SKU,2026-08-02,wrong,1000,PKR"],
+    ).json()
+    assert first["sales_import"]["accepted_rows"] == 1
+
+    response = upload_sales(
+        client,
+        sales_context,
+        [
+            "SKU,2026-08-01,2,1000,PKR",
+            "SKU,2026-08-02,3,1000,PKR",
+            "SKU,2026-08-03,1,-5,PKR",
+        ],
+    )
+    result = response.json()
+
+    assert response.status_code == 201
+    assert result["duplicate_row_numbers"] == [2]
+    assert result["duplicate_import_ids"] == [first["sales_import"]["id"]]
+    assert [error["row_number"] for error in result["row_errors"]] == [4]
+
+    sales_import = result["sales_import"]
+    assert sales_import["status"] == "completed_with_errors"
+    assert sales_import["total_rows"] == 3
+    assert sales_import["accepted_rows"] == 1
+    assert sales_import["rejected_rows"] == 2
+    assert "1 sales row(s) were rejected" in sales_import["error_message"]
+    assert "1 sales row(s) were already saved" in sales_import["error_message"]
+    assert saved_sales(database_session, sales_context) == (2, 5)
+
+
+def test_an_import_that_saved_nothing_can_be_retried(
+    client: TestClient,
+    database_session: Session,
+    sales_context: dict[str, object],
+) -> None:
+    """Adding the missing product and sending the same file must work."""
+
+    rows = ["SKU-NEW,2026-08-01,2,1000,PKR"]
+    assert (
+        upload_sales(client, sales_context, rows)
+        .json()["sales_import"]["accepted_rows"]
+        == 0
+    )
+
+    created = client.post(
+        f"{ORGANIZATIONS_ENDPOINT}/{sales_context['organization_id']}/products",
+        headers=sales_context["headers"],
+        json={
+            "name": "Product added later",
+            "sku": f"{sales_context['sku']}-NEW",
+            "cost_price": 500,
+            "selling_price": 1000,
+            "currency": "PKR",
+        },
+    )
+    assert created.status_code == 201
+
+    retry = upload_sales(client, sales_context, rows)
+    assert retry.status_code == 201
+    assert retry.json()["sales_import"]["accepted_rows"] == 1
+    assert saved_sales(database_session, sales_context) == (1, 2)
+
+
+def test_identical_real_sales_are_kept(
+    client: TestClient,
+    database_session: Session,
+    sales_context: dict[str, object],
+) -> None:
+    """Two equal sales on one day are two sales, not a duplicate."""
+
+    sale = "SKU,2026-08-01,1,1000,PKR"
+    first = upload_sales(client, sales_context, [sale, sale])
+    assert first.json()["sales_import"]["accepted_rows"] == 2
+
+    # The same day with a different quantity or price is another sale.
+    other = upload_sales(
+        client,
+        sales_context,
+        ["SKU,2026-08-01,2,1000,PKR", "SKU,2026-08-01,1,900,PKR"],
+    )
+    assert other.json()["sales_import"]["accepted_rows"] == 2
+
+    # A third identical sale is added by listing all three.
+    assert upload_sales(client, sales_context, [sale]).status_code == 409
+    third = upload_sales(client, sales_context, [sale] * 3).json()
+    assert third["sales_import"]["accepted_rows"] == 1
+    assert third["duplicate_row_numbers"] == [2, 3]
+    assert saved_sales(database_session, sales_context) == (5, 6)
+
+
+def test_another_organization_can_import_the_same_sales(
+    client: TestClient,
+    sales_context: dict[str, object],
+) -> None:
+    """Duplicates are checked inside one organization only."""
+
+    rows = ["SKU,2026-08-01,2,1000,PKR"]
+    assert upload_sales(client, sales_context, rows).status_code == 201
+
+    headers = register_and_login(
+        client,
+        account_type="sme",
+        prefix="sales-same-file",
+    )
+    organization_id = client.post(
+        ORGANIZATIONS_ENDPOINT,
+        headers=headers,
+        json={"name": f"Same file shop {uuid4().hex[:8]}"},
+    ).json()["id"]
+    client.post(
+        f"{ORGANIZATIONS_ENDPOINT}/{organization_id}/products",
+        headers=headers,
+        json={
+            "name": "Same SKU",
+            "sku": sales_context["sku"],
+            "cost_price": 500,
+            "selling_price": 1000,
+            "currency": "PKR",
+        },
+    )
+
+    response = upload_sales(
+        client,
+        {
+            **sales_context,
+            "headers": headers,
+            "imports_endpoint": (
+                f"{ORGANIZATIONS_ENDPOINT}/{organization_id}/sales/imports"
+            ),
+        },
+        rows,
+    )
+    assert response.status_code == 201
+    assert response.json()["sales_import"]["accepted_rows"] == 1
+
+
+def test_simultaneous_imports_save_the_sales_once(
+    client: TestClient,
+    database_session: Session,
+    sales_context: dict[str, object],
+) -> None:
+    """A second upload waits for the first one before it checks."""
+
+    owner_id = client.get(
+        "/api/v1/auth/me",
+        headers=sales_context["headers"],
+    ).json()["id"]
+    start = Barrier(4)
+    service = SalesService()
+    check_saved_sales = service._split_saved_sales
+
+    def check_together(*args, **kwargs):
+        # Every upload reaches the check before any of them saves.
+        start.wait(timeout=10)
+        return check_saved_sales(*args, **kwargs)
+
+    service._split_saved_sales = check_together
+
+    create_record = service.repository.create_sales_record
+
+    def create_slowly(*args, **kwargs):
+        sleep(0.2)
+        return create_record(*args, **kwargs)
+
+    service.repository.create_sales_record = create_slowly
+
+    def run_import(_number: int) -> int:
+        # The test database, never the one from the settings.
+        with Session(database_session.get_bind()) as session:
+            try:
+                service.process_csv_import(
+                    session,
+                    organization_id=int(sales_context["organization_id"]),
+                    user_id=owner_id,
+                    filename="sales.csv",
+                    file_content=(
+                        "sku,sale_date,quantity,unit_price\n"
+                        f"{sales_context['sku']},2026-08-01,2,1000\n"
+                        f"{sales_context['sku']},2026-08-02,3,1000\n"
+                    ).encode(),
+                )
+            except HTTPException as error:
+                return error.status_code
+        return 201
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = sorted(pool.map(run_import, range(4)))
+
+    assert results == [201, 409, 409, 409]
+    assert saved_sales(database_session, sales_context) == (2, 5)
+
+
+def test_future_sale_dates_are_rejected(
+    client: TestClient,
+    database_session: Session,
+    sales_context: dict[str, object],
+) -> None:
+    """Today in Pakistan is accepted and tomorrow is not."""
+
+    today = datetime.now(ZoneInfo("Asia/Karachi")).date()
+    tomorrow = today + timedelta(days=1)
+
+    result = upload_sales(
+        client,
+        sales_context,
+        [f"SKU,{today},2,1000,PKR", f"SKU,{tomorrow},2,1000,PKR"],
+    ).json()
+
+    assert result["sales_import"]["accepted_rows"] == 1
+    assert len(result["row_errors"]) == 1
+    error = result["row_errors"][0]
+    assert error["row_number"] == 3
+    assert error["field"] == "sale_date"
+    assert "cannot be in the future" in error["message"]
+    assert error["value"] == tomorrow.isoformat()
+    assert saved_sales(database_session, sales_context) == (1, 2)
+
+
+def test_inventory_advice_ignores_a_saved_future_sale(
+    client: TestClient,
+    database_session: Session,
+    sales_context: dict[str, object],
+) -> None:
+    """A future sale saved before the check must not change the advice."""
+
+    today = datetime.now(ZoneInfo("Asia/Karachi")).date()
+    uploaded = upload_sales(
+        client,
+        sales_context,
+        [
+            f"SKU,{today - timedelta(days=day)},{2 + day % 3},1000,PKR"
+            for day in range(30)
+        ],
+    ).json()
+    assert uploaded["sales_import"]["accepted_rows"] == 30
+
+    def advice() -> dict:
+        response = client.get(
+            f"{ORGANIZATIONS_ENDPOINT}/{sales_context['organization_id']}"
+            f"/products/{sales_context['business_product_id']}"
+            "/inventory-advice",
+            headers=sales_context["headers"],
+            params={"lead_time_days": 7},
+        )
+        assert response.status_code == 200
+        return response.json()
+
+    before = advice()
+    assert before["reorder_point"] > 0
+
+    database_session.add(
+        SalesRecord(
+            sales_import_id=uploaded["sales_import"]["id"],
+            business_product_id=sales_context["business_product_id"],
+            source_row_number=999,
+            sale_date=today + timedelta(days=1500),
+            quantity=1,
+            unit_price=1000,
+            total_revenue=1000,
+            currency="PKR",
+        ),
+    )
+    database_session.commit()
+
+    assert advice()["reorder_point"] == before["reorder_point"]

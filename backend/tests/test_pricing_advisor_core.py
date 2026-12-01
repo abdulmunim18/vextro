@@ -106,3 +106,62 @@ def test_pricing_advisor_returns_whole_expected_units() -> None:
     increased_price = result.scenarios[2]
     assert increased_price.expected_revenue == Decimal("10500.00")
     assert increased_price.gross_profit == Decimal("4500.00")
+
+
+def test_pricing_advisor_does_not_recommend_earning_less() -> None:
+    """The audit case: -15% was recommended, although it earns 54% less."""
+
+    result = calculate_pricing_scenarios(
+        current_price=Decimal("76999"),
+        cost_price=Decimal("58000"),
+        competitor_price=Decimal("63495"),
+        baseline_units=Decimal("30"),
+        demand_sensitivity=Decimal("1.2"),
+        scenario_range_percentage=Decimal("15"),
+    )
+
+    assert [scenario.risk_level for scenario in result.scenarios] == [
+        "medium",
+        "high",
+        "high",
+    ]
+    assert [
+        scenario.gross_profit_change for scenario in result.scenarios
+    ] == [Decimal("-309249.75"), Decimal("0"), Decimal("193751.25")]
+
+    assert result.recommended_change_percentage is None
+    assert "No price change is recommended" in result.recommendation
+    assert "PKR 309,249.75 (54.26%) less" in result.recommendation
+    assert "more than 10% above" in result.recommendation
+
+
+def test_pricing_advisor_says_how_much_more_a_change_earns() -> None:
+    result = calculate_pricing_scenarios(
+        current_price=Decimal("1000"),
+        cost_price=Decimal("600"),
+        competitor_price=Decimal("1100"),
+        baseline_units=Decimal("100"),
+        demand_sensitivity=Decimal("0.5"),
+        scenario_range_percentage=Decimal("10"),
+    )
+
+    best = result.scenarios[2]
+    assert result.recommended_change_percentage == Decimal("10")
+    assert best.gross_profit_change == Decimal("7500.00")
+    assert "PKR 7,500.00 more than the current price" in result.recommendation
+
+
+def test_pricing_advisor_keeps_the_price_when_a_change_earns_the_same() -> None:
+    result = calculate_pricing_scenarios(
+        current_price=Decimal("1000"),
+        cost_price=Decimal("500"),
+        competitor_price=Decimal("1000"),
+        baseline_units=Decimal("100"),
+        # 10% less price and 25% more units: 400 x 125 = 500 x 100.
+        demand_sensitivity=Decimal("2.5"),
+        scenario_range_percentage=Decimal("10"),
+    )
+
+    assert result.scenarios[0].gross_profit_change == 0
+    assert result.recommended_change_percentage == 0
+    assert "keep the current price" in result.recommendation

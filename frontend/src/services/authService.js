@@ -23,6 +23,21 @@ export async function getCurrentUser() {
   return response.data;
 }
 
+export async function updateProfile(changes) {
+  const response = await apiClient.patch("/auth/me", changes);
+  return response.data;
+}
+
+// Signs out other devices and returns a new session for this one.
+export async function changePassword(currentPassword, newPassword) {
+  const response = await apiClient.post("/auth/me/password", {
+    current_password: currentPassword,
+    new_password: newPassword,
+  });
+
+  return response.data;
+}
+
 export async function refreshSession(refreshToken) {
   const response = await apiClient.post(
     "/auth/refresh",
@@ -77,7 +92,21 @@ export async function exchangeOAuthCode(code) {
   return response.data;
 }
 
-export function startOAuthLogin(provider, accountType = "consumer") {
+const oauthShoppingReturn = "vextro.oauth.shoppingReturn";
+
+function isShoppingPath(path) {
+  return typeof path === "string" && /^\/(products|compare)(\?|$)/.test(path);
+}
+
+export function takeOAuthShoppingReturn() {
+  const path = sessionStorage.getItem(oauthShoppingReturn);
+  sessionStorage.removeItem(oauthShoppingReturn);
+  return isShoppingPath(path) ? path : null;
+}
+
+export function startOAuthLogin(provider, accountType = "consumer", from) {
+  if (isShoppingPath(from)) sessionStorage.setItem(oauthShoppingReturn, from);
+  else sessionStorage.removeItem(oauthShoppingReturn);
   const apiBase = import.meta.env.VITE_API_BASE_URL || "/api/v1";
   const path = `${apiBase}/auth/oauth/${encodeURIComponent(provider)}/authorize?account_type=${encodeURIComponent(accountType)}`;
   window.location.assign(path);

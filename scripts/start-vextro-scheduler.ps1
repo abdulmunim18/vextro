@@ -15,6 +15,7 @@ $scraperDirectory = Join-Path $repositoryRoot "vextro_scraper"
 $scraperScheduler = Join-Path $scraperDirectory "vextro_scraper\scheduler.py"
 $runtimeDirectory = Join-Path $repositoryRoot ".runtime"
 $schedulerLockPath = Join-Path $runtimeDirectory "scheduler.pid"
+$schedulerLogPath = Join-Path $runtimeDirectory "scraper-scheduler.log"
 
 New-Item -ItemType Directory -Path $runtimeDirectory -Force | Out-Null
 
@@ -28,10 +29,17 @@ if (-not (Test-Path -LiteralPath $scraperScheduler)) {
 
 if (Test-Path -LiteralPath $schedulerLockPath) {
     $existingProcessId = Get-Content -LiteralPath $schedulerLockPath -ErrorAction SilentlyContinue
+    $existingProcess = if ($existingProcessId) {
+        Get-Process -Id $existingProcessId -ErrorAction SilentlyContinue
+    }
 
+    # Windows reuses process IDs. A process that started after this file was
+    # written is not the one that wrote it, so it must not block the start.
+    # The scheduler's own file lock still prevents a second scheduler.
     if (
-        $existingProcessId -and
-        (Get-Process -Id $existingProcessId -ErrorAction SilentlyContinue)
+        $existingProcess -and
+        $existingProcess.ProcessName -in @("powershell", "pwsh") -and
+        $existingProcess.StartTime -le (Get-Item -LiteralPath $schedulerLockPath).LastWriteTime
     ) {
         exit 0
     }
@@ -120,17 +128,29 @@ try {
     # Run the scheduler as a package module from the Scrapy project root.
     # Running scheduler.py directly makes Python search from the inner package
     # directory and can fail to resolve imports such as vextro_scraper.*.
-    Push-Location $scraperDirectory
-    try {
-        & $pythonPath -u -m vextro_scraper.scheduler `
-            *>> (Join-Path $runtimeDirectory "scheduler.log")
-
-        if ($LASTEXITCODE -ne 0) {
-            throw "VEXTRO scraper scheduler exited with code $LASTEXITCODE. See .runtime\scheduler.log."
-        }
+    #
+    # cmd.exe writes the log, not PowerShell. Windows PowerShell turns the
+    # first line Scrapy logs to stderr into an error, and "Stop" then ended
+    # this script and the scheduler during the first spider.
+    if (
+        (Test-Path -LiteralPath $schedulerLogPath) -and
+        (Get-Item -LiteralPath $schedulerLogPath).Length -gt 50MB
+    ) {
+        Move-Item -LiteralPath $schedulerLogPath -Force `
+            -Destination "$schedulerLogPath.previous"
     }
-    finally {
-        Pop-Location
+
+    $schedulerCommand = "`"$pythonPath`" -u -m vextro_scraper.scheduler >> `"$schedulerLogPath`" 2>&1"
+    $schedulerProcess = Start-Process `
+        -FilePath $env:ComSpec `
+        -ArgumentList "/d /s /c `"$schedulerCommand`"" `
+        -WorkingDirectory $scraperDirectory `
+        -NoNewWindow `
+        -Wait `
+        -PassThru
+
+    if ($schedulerProcess.ExitCode -ne 0) {
+        throw "VEXTRO scraper scheduler exited with code $($schedulerProcess.ExitCode). See .runtime\scraper-scheduler.log."
     }
 }
 finally {

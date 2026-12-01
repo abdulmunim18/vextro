@@ -12,9 +12,14 @@
 3. Open `http://localhost:8080` and verify:
 
    ```powershell
-   Invoke-RestMethod http://localhost:8080/api/v1/health
-   Invoke-RestMethod http://localhost:8080/api/v1/database/health
+   Invoke-RestMethod http://localhost:8080/api/v1/platforms
    ```
+
+   An answer, even an empty list, means that the API is running and can read the database. If it fails, run `docker compose --env-file .env.docker logs backend`.
+
+The backend image is built from the project root, because it needs both `backend/` and `ml/`. The root `.dockerignore` decides which files Docker receives. It keeps out `.env` files, database files and backups. The saved demand models make the image more than 1 GB larger.
+
+The image does not include PyTorch or transformers, so review sentiment shows as unavailable. Everything else starts without them.
 
 The backend container applies Alembic migrations before starting. PostgreSQL data is stored in the named `vextro_postgres_data` volume.
 

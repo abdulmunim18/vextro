@@ -12,6 +12,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.models.business_product import BusinessProduct
 from app.models.sales_import import SalesImport
 from app.repositories.sales_repository import SalesRepository
@@ -444,6 +445,21 @@ class SalesService:
                 value=value[:500],
             )
 
+        today = datetime.now(
+            settings.digest_zoneinfo,
+        ).date()
+
+        if parsed_date > today:
+            return None, SalesCSVRowError(
+                row_number=2,
+                field="sale_date",
+                message=(
+                    "Sale date cannot be in the future. "
+                    f"Today is {today.isoformat()}."
+                ),
+                value=value[:500],
+            )
+
         return parsed_date, None
 
     @staticmethod
@@ -673,6 +689,79 @@ class SalesService:
 
         database_session.commit()
 
+    def _split_saved_sales(
+        self,
+        database_session: Session,
+        *,
+        organization_id: int,
+        valid_rows: list[dict],
+    ) -> tuple[list[dict], list[int], list[int]]:
+        """Separate new sales from sales an earlier import already saved.
+
+        Two real sales can match exactly, so copies are counted. If a file
+        lists a sale twice and one copy is saved, one copy is still new.
+
+        Returns the new rows, the CSV numbers of the duplicate rows, and the
+        IDs of the imports that already have them.
+        """
+
+        if not valid_rows:
+            return [], [], []
+
+        self.repository.lock_organization(
+            database_session,
+            organization_id=organization_id,
+        )
+
+        sale_dates = [
+            row["sale_date"]
+            for row in valid_rows
+        ]
+
+        saved_sales = (
+            self.repository.get_saved_sale_counts(
+                database_session,
+                organization_id=organization_id,
+                start_date=min(sale_dates),
+                end_date=max(sale_dates),
+            )
+        )
+
+        new_rows: list[dict] = []
+        duplicate_row_numbers: list[int] = []
+        duplicate_import_ids: set[int] = set()
+        copies_seen: Counter = Counter()
+
+        for row in valid_rows:
+            sale = (
+                row["business_product_id"],
+                row["sale_date"],
+                row["quantity"],
+                row["unit_price"],
+                row["currency"],
+            )
+
+            saved_copies, import_id = saved_sales.get(
+                sale,
+                (0, 0),
+            )
+
+            copies_seen[sale] += 1
+
+            if copies_seen[sale] <= saved_copies:
+                duplicate_row_numbers.append(
+                    row["source_row_number"],
+                )
+                duplicate_import_ids.add(import_id)
+            else:
+                new_rows.append(row)
+
+        return (
+            new_rows,
+            duplicate_row_numbers,
+            sorted(duplicate_import_ids),
+        )
+
     def process_csv_import(
         self,
         database_session: Session,
@@ -739,7 +828,7 @@ class SalesService:
         database_session.refresh(sales_import)
 
         row_errors: list[SalesCSVRowError] = []
-        accepted_rows = 0
+        valid_rows: list[dict] = []
         rejected_rows = 0
 
         product_cache: dict[
@@ -945,21 +1034,84 @@ class SalesService:
                     rejected_rows += 1
                     continue
 
+                valid_rows.append(
+                    {
+                        "business_product_id": (
+                            business_product.id
+                        ),
+                        "source_row_number": row_number,
+                        "sale_date": parsed_sale_date,
+                        "quantity": quantity,
+                        "unit_price": unit_price,
+                        "total_revenue": total_revenue,
+                        "currency": currency,
+                    },
+                )
+
+            (
+                new_rows,
+                duplicate_row_numbers,
+                duplicate_import_ids,
+            ) = self._split_saved_sales(
+                database_session,
+                organization_id=organization_id,
+                valid_rows=valid_rows,
+            )
+
+            if (
+                duplicate_row_numbers
+                and len(duplicate_row_numbers)
+                == len(csv_rows)
+            ):
+                # Nothing in this file is new, so it gets no history entry.
+                database_session.delete(sales_import)
+                database_session.commit()
+
+                import_list = ", ".join(
+                    f"#{import_id}"
+                    for import_id in duplicate_import_ids
+                )
+
+                raise HTTPException(
+                    status_code=(
+                        status.HTTP_409_CONFLICT
+                    ),
+                    detail=(
+                        "All sales in this file were already "
+                        f"saved (import {import_list}). Nothing "
+                        "was added, so your totals did not "
+                        "change. If these are separate, "
+                        "identical sales, upload one file that "
+                        "lists every sale, including the ones "
+                        "already saved."
+                    ),
+                )
+
+            for row in new_rows:
                 self.repository.create_sales_record(
                     database_session,
                     sales_import_id=sales_import.id,
-                    business_product_id=(
-                        business_product.id
-                    ),
-                    source_row_number=row_number,
-                    sale_date=parsed_sale_date,
-                    quantity=quantity,
-                    unit_price=unit_price,
-                    total_revenue=total_revenue,
-                    currency=currency,
+                    **row,
                 )
 
-                accepted_rows += 1
+            accepted_rows = len(new_rows)
+
+            messages = []
+
+            if rejected_rows:
+                messages.append(
+                    f"{rejected_rows} sales row(s) "
+                    "were rejected during validation.",
+                )
+
+            if duplicate_row_numbers:
+                messages.append(
+                    f"{len(duplicate_row_numbers)} sales "
+                    "row(s) were already saved, so they "
+                    "were not added again.",
+                )
+
+            rejected_rows += len(duplicate_row_numbers)
 
             final_status = (
                 "completed"
@@ -967,14 +1119,7 @@ class SalesService:
                 else "completed_with_errors"
             )
 
-            error_message = (
-                None
-                if rejected_rows == 0
-                else (
-                    f"{rejected_rows} sales row(s) "
-                    "were rejected during validation."
-                )
-            )
+            error_message = " ".join(messages) or None
 
             self.repository.update_sales_import(
                 database_session,
@@ -1039,6 +1184,8 @@ class SalesService:
                 )
             ),
             row_errors=row_errors,
+            duplicate_row_numbers=duplicate_row_numbers,
+            duplicate_import_ids=duplicate_import_ids,
         )
 
     def list_sales_imports(

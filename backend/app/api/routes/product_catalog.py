@@ -7,7 +7,7 @@ from fastapi import (
     status,
 )
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 from sqlalchemy.orm import Session
 from app.api.dependencies.auth import get_current_user
 from app.models.user import User
@@ -149,6 +149,11 @@ def list_products(
         pattern="^[a-z0-9-]+$",
         max_length=50,
     ),
+    platform_codes: list[Annotated[str, Query(max_length=50)]] = Query(
+        default=[],
+        max_length=20,
+        description="Products offered on any of these marketplaces.",
+    ),
     min_rating: Decimal | None = Query(
         default=None,
         ge=0,
@@ -156,13 +161,14 @@ def list_products(
     ),
     is_available: bool | None = Query(default=None),
     sort_by: Literal[
+        "relevance",
         "name_asc",
         "name_desc",
         "price_asc",
         "price_desc",
         "rating_desc",
         "newest",
-    ] = Query(default="name_asc"),
+    ] = Query(default="relevance"),
 ) -> ProductListResponse:
     """Return active products with search, filtering, and pagination."""
 
@@ -186,6 +192,7 @@ def list_products(
         min_price=min_price,
         max_price=max_price,
         platform_code=platform_code,
+        platform_codes=platform_codes,
         min_rating=min_rating,
         is_available=is_available,
         sort_by=sort_by,

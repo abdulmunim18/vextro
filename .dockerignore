@@ -1,0 +1,22 @@
+# docker-compose.yml builds the backend image from this folder. Only the files
+# listed here are sent to Docker, so .env files, database files and backups
+# never are. The frontend image has its own build folder.
+*
+!backend/requirements.txt
+!backend/alembic.ini
+!backend/migrations
+!backend/app
+!ml
+
+# Only needed to train or test the models.
+ml/datasets
+ml/figures
+ml/github_parts
+ml/notebooks
+ml/tests
+ml/artifacts/sentiment_bert/best_checkpoint.pt
+
+**/__pycache__
+**/*.py[cod]
+**/.env
+**/*.env

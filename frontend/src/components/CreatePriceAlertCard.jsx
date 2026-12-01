@@ -13,6 +13,7 @@ function CreatePriceAlertCard({
   product,
   listings,
   platformNames,
+  optionText,
   lowestListing,
   onAlertCreated,
 }) {
@@ -370,6 +371,9 @@ function CreatePriceAlertCard({
                       listing.current_price,
                       listing.currency,
                     )}
+                    {optionText.get(listing.id)
+                      ? ` — ${optionText.get(listing.id)}`
+                      : ""}
                   </option>
                 );
               })}

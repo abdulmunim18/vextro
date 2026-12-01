@@ -81,6 +81,22 @@ class OtpResendCooldownError(Exception):
     """Raised when another OTP is requested too soon."""
 
 
+class UsernameTakenError(Exception):
+    """Raised when a username already belongs to another account."""
+
+
+class PasswordNotSetError(Exception):
+    """Raised when a provider-only account has no password to change."""
+
+
+class IncorrectPasswordError(Exception):
+    """Raised when the supplied current password does not match."""
+
+
+class PasswordUnchangedError(Exception):
+    """Raised when the new password equals the current password."""
+
+
 class InvalidRefreshTokenError(Exception):
     """Raised when a refresh token is invalid or revoked."""
 
@@ -355,6 +371,52 @@ def reset_password(
     database_session.add(user)
     database_session.commit()
     consume_auth_token(database_session, record)
+    revoke_all_refresh_tokens(database_session, user_id=user.id)
+
+
+def update_profile(
+    database_session: Session,
+    *,
+    user: User,
+    changes: dict[str, str | None],
+) -> User:
+    """Apply validated profile changes to the signed-in user."""
+
+    for field_name, value in changes.items():
+        setattr(user, field_name, value)
+
+    try:
+        database_session.commit()
+    except IntegrityError as error:
+        database_session.rollback()
+        raise UsernameTakenError from error
+
+    return user
+
+
+def change_password(
+    database_session: Session,
+    *,
+    user: User,
+    current_password: str,
+    new_password: str,
+) -> None:
+    """Replace a known password and sign every existing session out."""
+
+    if user.password_hash is None:
+        raise PasswordNotSetError
+
+    if not verify_password(current_password, user.password_hash):
+        raise IncorrectPasswordError
+
+    if current_password == new_password:
+        raise PasswordUnchangedError
+
+    user.password_hash = hash_password(new_password)
+    database_session.add(user)
+    database_session.flush()
+    # Commits the new hash together with the revocations, so the password
+    # never changes while the old sessions stay usable.
     revoke_all_refresh_tokens(database_session, user_id=user.id)
 
 

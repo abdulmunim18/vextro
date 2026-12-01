@@ -37,6 +37,7 @@ from app.api.routes.notifications import (
 )
 from app.api.routes.assistant import router as assistant_router
 from app.api.routes.sme import router as sme_router
+from app.api.routes.sme_dashboard import router as sme_dashboard_router
 from app.api.routes.admin_catalog import (
     router as admin_catalog_router,
 )
@@ -48,6 +49,10 @@ from app.api.routes.price_alerts import (
 )
 from app.api.routes.warehouse import router as warehouse_router
 from app.api.routes.seller_trust import router as seller_trust_router
+from app.api.routes.watchlist import router as watchlist_router
+from app.api.routes.consumer_insights import (
+    router as consumer_insights_router,
+)
 
 @asynccontextmanager
 async def lifespan(
@@ -119,9 +124,12 @@ app.include_router(recommendation_router)
 app.include_router(inventory_infer_router)
 app.include_router(inventory_sme_router)
 app.include_router(sme_router)
+app.include_router(sme_dashboard_router)
 app.include_router(notifications_router)
 app.include_router(assistant_router)
 app.include_router(seller_trust_router)
+app.include_router(watchlist_router)
+app.include_router(consumer_insights_router)
 
 @app.get("/", tags=["Root"])
 def root() -> dict[str, str]:

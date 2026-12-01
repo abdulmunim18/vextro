@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.business_product import BusinessProduct
+from app.models.organization import Organization
 from app.models.sales_import import SalesImport
 from app.models.sales_record import SalesRecord
 
@@ -89,6 +90,72 @@ class SalesRepository:
         )
 
         return database_session.scalar(statement)
+
+    @staticmethod
+    def lock_organization(
+        database_session: Session,
+        *,
+        organization_id: int,
+    ) -> None:
+        """Make this organization's imports save their sales one at a time.
+
+        The lock ends with the transaction. It still lets other requests
+        insert rows that only refer to the organization.
+        """
+
+        database_session.execute(
+            select(Organization.id)
+            .where(Organization.id == organization_id)
+            .with_for_update(key_share=True),
+        )
+
+    @staticmethod
+    def get_saved_sale_counts(
+        database_session: Session,
+        *,
+        organization_id: int,
+        start_date: date,
+        end_date: date,
+    ) -> dict[
+        tuple[int, date, int, Decimal, str],
+        tuple[int, int],
+    ]:
+        """Count identical saved sales, with the import that first had them."""
+
+        sale = (
+            SalesRecord.business_product_id,
+            SalesRecord.sale_date,
+            SalesRecord.quantity,
+            SalesRecord.unit_price,
+            SalesRecord.currency,
+        )
+
+        rows = database_session.execute(
+            select(
+                *sale,
+                func.count(SalesRecord.id),
+                func.min(SalesRecord.sales_import_id),
+            )
+            .join(
+                SalesImport,
+                SalesImport.id
+                == SalesRecord.sales_import_id,
+            )
+            .where(
+                SalesImport.organization_id
+                == organization_id,
+                SalesRecord.sale_date.between(
+                    start_date,
+                    end_date,
+                ),
+            )
+            .group_by(*sale),
+        )
+
+        return {
+            tuple(row[:5]): (row[5], row[6])
+            for row in rows
+        }
 
     @staticmethod
     def create_sales_record(

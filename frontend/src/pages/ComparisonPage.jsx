@@ -8,11 +8,13 @@ import {
   useSearchParams,
 } from "react-router-dom";
 
+import SavedComparisons from "../components/SavedComparisons";
 import { getProductComparison } from "../services/catalogService";
 import { getApiErrorMessage } from "../utils/apiError";
 import { getMarketplaceDestination } from "../utils/marketplaceDestination";
 import { formatWarranty } from "../utils/productDisplay";
 import { variantIdentityChips } from "../utils/variantIdentity";
+import { readComparisonSelection } from "../utils/comparisonSelection";
 
 
 function parseProductIds(value) {
@@ -82,9 +84,9 @@ function formatSpecificationValue(value) {
 
 
 function getLowestListing(item) {
-  const listings = Array.isArray(item?.listings?.items)
-    ? item.listings.items
-    : [];
+  const listings = (
+    Array.isArray(item?.listings?.items) ? item.listings.items : []
+  ).filter((listing) => listing.is_available);
 
   if (listings.length === 0) {
     return null;
@@ -120,7 +122,7 @@ function getPlatformName(item, platformId) {
 function ComparisonPage() {
   const [searchParams] = useSearchParams();
 
-  const idsParam = searchParams.get("ids") || "";
+  const idsParam = searchParams.get("ids") ?? readComparisonSelection().map(({ id }) => id).join(",");
 
   const productIds = useMemo(
     () => parseProductIds(idsParam),
@@ -238,6 +240,9 @@ function ComparisonPage() {
             Browse products
           </Link>
         </div>
+        <div className="mx-auto max-w-5xl">
+          <SavedComparisons />
+        </div>
       </section>
     );
   }
@@ -314,6 +319,13 @@ function ComparisonPage() {
             Change products
           </Link>
         </div>
+
+        <SavedComparisons
+          current={items.map(({ product }) => ({
+            id: product.id,
+            name: product.name,
+          }))}
+        />
 
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           <div className="rounded-2xl border border-vextro-border bg-white p-5">
