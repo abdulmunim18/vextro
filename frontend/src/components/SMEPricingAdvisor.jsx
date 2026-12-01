@@ -25,6 +25,21 @@ function describeCompetitorGap(value) {
     : `${percentage}% above competitor`;
 }
 
+function describeProfitChange(scenario, currency) {
+  // An older backend does not send this value.
+  if (scenario.gross_profit_change == null) {
+    return "Not available";
+  }
+
+  const change = Number(scenario.gross_profit_change);
+
+  if (change === 0) {
+    return "No change";
+  }
+
+  return `${change > 0 ? "+" : "-"}${formatPrice(Math.abs(change), currency)}`;
+}
+
 function formatWholeUnits(value) {
   return new Intl.NumberFormat("en-PK", {
     maximumFractionDigits: 0,
@@ -34,9 +49,12 @@ function formatWholeUnits(value) {
 function SMEPricingAdvisor({
   organizationId,
   productsRevision = 0,
+  initialProductId = null,
 }) {
   const [products, setProducts] = useState([]);
-  const [productId, setProductId] = useState("");
+  const [productId, setProductId] = useState(
+    initialProductId ? String(initialProductId) : "",
+  );
   const [baselineUnits, setBaselineUnits] = useState("100");
   const [sensitivity, setSensitivity] = useState("1");
   const [scenarioRange, setScenarioRange] = useState("5");
@@ -167,6 +185,7 @@ function SMEPricingAdvisor({
                     <dl className="mt-4 space-y-2 text-xs">
                       <div className="flex justify-between gap-3"><dt className="text-slate-500">Units per period</dt><dd className="font-bold">{formatWholeUnits(scenario.expected_units)}</dd></div>
                       <div className="flex justify-between gap-3"><dt className="text-slate-500">Gross profit</dt><dd className="font-bold">{formatPrice(scenario.gross_profit, result.currency)}</dd></div>
+                      <div className="flex justify-between gap-3"><dt className="text-slate-500">Profit change</dt><dd className={`whitespace-nowrap text-right font-bold ${Number(scenario.gross_profit_change) < 0 ? "text-red-700" : ""}`}>{describeProfitChange(scenario, result.currency)}</dd></div>
                       <div className="flex justify-between gap-3"><dt className="text-slate-500">Gross margin</dt><dd className="font-bold">{scenario.gross_margin_percentage}%</dd></div>
                       <div className="flex justify-between gap-3"><dt className="text-slate-500">Competitor position</dt><dd className="text-right font-bold">{describeCompetitorGap(scenario.competitor_gap_percentage)}</dd></div>
                     </dl>

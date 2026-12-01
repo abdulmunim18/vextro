@@ -44,6 +44,15 @@ class User(Base):
         nullable=False,
     )
 
+    # Optional handle, always stored in lower case. Sign-in still uses the
+    # email address.
+    username: Mapped[str | None] = mapped_column(
+        String(30),
+        unique=True,
+        index=True,
+        nullable=True,
+    )
+
     password_hash: Mapped[str | None] = mapped_column(
         String(255),
         nullable=True,

@@ -1,0 +1,520 @@
+/*
+ * Look of the SME and consumer workspaces. Rules apply only inside
+ * .sme-workspace, so admin and most public pages are not affected. The
+ * public product pages use it too, in VEXTRO green (data-brand="public").
+ *
+ * Tailwind utilities read theme variables and sit in a cascade layer. The
+ * older panels are therefore restyled by changing those variables here, and
+ * the few rules at the end override utilities because they are not layered.
+ */
+
+.sme-workspace {
+  --sme-accent: #5f33d6;
+  --sme-accent-strong: #4f27bd;
+  --sme-accent-text: #5f33d6;
+  --sme-accent-soft: #f3effd;
+  --sme-canvas: #fafafd;
+  --sme-card: #ffffff;
+  --sme-soft: #f7f8fb;
+  --sme-line: #e8eaf1;
+  --sme-ink: #11123a;
+  --sme-muted: #5b6079;
+  --sme-green: #0d7f4f;
+  --sme-green-soft: #e7f6ee;
+  --sme-red: #d92d3a;
+  --sme-red-soft: #fdecee;
+  --sme-orange: #a85b00;
+  --sme-orange-soft: #fdeedb;
+  --sme-blue: #1f66e0;
+  --sme-blue-soft: #e8f1fe;
+  --sme-yellow-soft: #fff8e6;
+  --sme-yellow-line: #f8e6b5;
+
+  /* Chart marks, checked for color-blind separation. */
+  --sme-series-1: #d92d3a;
+  --sme-series-2: #f59e0b;
+  --sme-series-3: #15935b;
+  --sme-mark-blue: #2f6fed;
+
+  /* One fixed color for each marketplace, checked the same way. */
+  --market-daraz: #ea580c;
+  --market-priceoye: #2563eb;
+  --market-shophive: #0b8f63;
+  --market-jalal: #a21caf;
+  --market-other-1: #0e7490;
+  --market-other-2: #be185d;
+
+  --color-vextro-primary: var(--sme-accent);
+  --color-vextro-primary-dark: var(--sme-accent-strong);
+  --color-vextro-ink: var(--sme-ink);
+  --color-vextro-muted: var(--sme-muted);
+  --color-vextro-border: var(--sme-line);
+  --color-vextro-canvas: var(--sme-canvas);
+
+  --color-blue-50: #f6f3fe;
+  --color-blue-100: #ece5fc;
+  --color-blue-200: #d8cbf8;
+  --color-blue-500: #7a52e3;
+  --color-blue-600: #5f33d6;
+  --color-blue-700: #4f27bd;
+  --color-blue-800: #43219f;
+  --color-violet-600: #5f33d6;
+  --color-violet-700: #4f27bd;
+  --color-slate-50: #f7f8fb;
+  --color-slate-200: #e8eaf1;
+  --color-slate-500: #5b6079;
+  --color-slate-950: #11123a;
+
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.75rem;
+  --font-weight-black: 700;
+
+  background: var(--sme-canvas);
+  color: var(--sme-ink);
+}
+
+.sme-workspace[data-theme="dark"] {
+  --sme-accent: #6a41e0;
+  --sme-accent-strong: #7d58ea;
+  --sme-accent-text: #b5a0fb;
+  --sme-accent-soft: #272048;
+  --sme-canvas: #0f1122;
+  --sme-card: #171a2f;
+  --sme-soft: #1f2340;
+  --sme-line: #2d3253;
+  --sme-ink: #f1f2fb;
+  --sme-muted: #aab0cd;
+  --sme-green: #55cf98;
+  --sme-green-soft: #153428;
+  --sme-red: #ff8a94;
+  --sme-red-soft: #3f1d28;
+  --sme-orange: #f6b45c;
+  --sme-orange-soft: #3c2c18;
+  --sme-blue: #84b1ff;
+  --sme-blue-soft: #1a2c50;
+  --sme-yellow-soft: #2f2a1a;
+  --sme-yellow-line: #554a26;
+  --sme-series-1: #e34a5a;
+  --sme-series-2: #b98f00;
+  --sme-series-3: #1f9a66;
+  --sme-mark-blue: #4d87f5;
+  --market-daraz: #e0651f;
+  --market-priceoye: #4d8ff0;
+  --market-shophive: #1f9a66;
+  --market-jalal: #b06be8;
+  --market-other-1: #22a3bd;
+  --market-other-2: #e0559a;
+
+  --color-slate-50: #1f2340;
+  --color-slate-100: #242949;
+  --color-slate-200: #2d3253;
+  --color-slate-300: #454c76;
+  --color-slate-400: #8f96b8;
+  --color-slate-500: #aab0cd;
+  --color-slate-600: #bcc1da;
+  --color-slate-700: #d3d7e9;
+  --color-slate-800: #e2e5f2;
+  --color-slate-900: #ebedf7;
+  --color-slate-950: #f1f2fb;
+  --color-blue-50: #231d42;
+  --color-blue-100: #30275a;
+  --color-blue-200: #463a80;
+  --color-blue-600: #a08bf5;
+  --color-blue-700: #b5a0fb;
+  --color-blue-800: #c9baff;
+  --color-violet-50: #231d42;
+  --color-violet-100: #30275a;
+  --color-violet-200: #463a80;
+  --color-violet-600: #a08bf5;
+  --color-violet-700: #b5a0fb;
+  --color-violet-900: #d5caff;
+  --color-indigo-50: #20254a;
+  --color-indigo-100: #2d3253;
+  --color-indigo-200: #414a80;
+  --color-indigo-600: #a5aefb;
+  --color-indigo-700: #bcc3ff;
+  --color-cyan-50: #15303c;
+  --color-cyan-100: #1f4352;
+  --color-cyan-700: #7fd6ee;
+  --color-emerald-50: #14302a;
+  --color-emerald-100: #1a4036;
+  --color-emerald-200: #265c4d;
+  --color-emerald-300: #2f7360;
+  --color-emerald-600: #4bc794;
+  --color-emerald-700: #6bdcab;
+  --color-emerald-800: #93ebc5;
+  --color-emerald-900: #b7f3da;
+  --color-red-50: #371b27;
+  --color-red-100: #48212f;
+  --color-red-200: #6b2d40;
+  --color-red-300: #8c3b52;
+  --color-red-600: #ff8a94;
+  --color-red-700: #ffa3ab;
+  --color-amber-50: #30271a;
+  --color-amber-100: #40331e;
+  --color-amber-200: #614c26;
+  --color-amber-700: #f6b45c;
+  --color-amber-800: #fbc983;
+
+  color-scheme: dark;
+}
+
+/* Visitors who are not in a workspace keep the green of the public site. */
+.sme-workspace[data-brand="public"] {
+  --sme-accent: #0a8a66;
+  --sme-accent-strong: #08795b;
+  --sme-accent-text: #08795b;
+  --sme-accent-soft: #e8f7f1;
+  --sme-canvas: #f5f7fb;
+  --sme-ink: #172033;
+
+  --color-blue-50: #f0faf6;
+  --color-blue-100: #dcf3ea;
+  --color-blue-200: #b6e3d0;
+  --color-blue-500: #0a9b72;
+  --color-blue-600: #0a8a66;
+  --color-blue-700: #08795b;
+  --color-violet-600: #0a8a66;
+  --color-violet-700: #08795b;
+}
+
+/* Shared pieces of the new screens. */
+
+.sme-lift {
+  transition:
+    transform 180ms,
+    box-shadow 180ms,
+    border-color 180ms;
+}
+
+.sme-lift:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--sme-accent-text) 45%, transparent);
+  box-shadow: 0 14px 30px rgb(17 18 58 / 10%);
+}
+
+.sme-pop {
+  animation: sme-pop 140ms ease-out;
+}
+
+.sme-rise {
+  animation: sme-rise 280ms ease-out backwards;
+}
+
+@keyframes sme-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes sme-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.sme-workspace :is(.sme-primary-button, .sme-outline-button):active:not(
+    :disabled
+  ) {
+  transform: scale(0.97);
+}
+
+/* Two overlaid sliders that share one track. */
+.sme-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+
+.sme-range::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  appearance: none;
+  border: 2px solid var(--sme-accent);
+  border-radius: 999px;
+  background: var(--sme-card);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.sme-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--sme-accent);
+  border-radius: 999px;
+  background: var(--sme-card);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.sme-workspace .sme-range:focus-visible {
+  outline: none;
+}
+
+.sme-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px var(--sme-accent-soft);
+}
+
+.sme-range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 4px var(--sme-accent-soft);
+}
+
+.sme-card {
+  background: var(--sme-card);
+  border: 1px solid var(--sme-line);
+  border-radius: 0.625rem;
+}
+
+.sme-primary-button {
+  background: var(--sme-accent);
+  color: #ffffff;
+  border-radius: 0.375rem;
+  font-weight: 600;
+  transition: background 150ms;
+}
+
+.sme-primary-button:hover:not(:disabled) {
+  background: var(--sme-accent-strong);
+}
+
+.sme-outline-button {
+  background: var(--sme-card);
+  border: 1px solid var(--sme-line);
+  border-radius: 0.375rem;
+  color: var(--sme-ink);
+  font-weight: 500;
+}
+
+.sme-outline-button:hover:not(:disabled),
+.sme-outline-button[aria-pressed="true"] {
+  border-color: var(--sme-accent-text);
+  color: var(--sme-accent-text);
+}
+
+.sme-link {
+  color: var(--sme-accent-text);
+  font-weight: 600;
+}
+
+.sme-link:hover {
+  text-decoration: underline;
+}
+
+.sme-field {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  background: var(--sme-card);
+  border: 1px solid var(--sme-line);
+  border-radius: 0.375rem;
+  color: var(--sme-ink);
+  font-size: 0.875rem;
+}
+
+.sme-workspace :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--sme-accent);
+}
+
+.sme-workspace :is(a, button, input, select, summary):focus-visible {
+  outline: 2px solid var(--sme-accent-text);
+  outline-offset: 2px;
+}
+
+.sme-workspace button:disabled {
+  opacity: 0.55;
+}
+
+.sme-workspace [data-tone="purple"] {
+  background: var(--sme-accent-soft);
+  color: var(--sme-accent-text);
+}
+
+.sme-workspace [data-tone="green"] {
+  background: var(--sme-green-soft);
+  color: var(--sme-green);
+}
+
+.sme-workspace [data-tone="red"] {
+  background: var(--sme-red-soft);
+  color: var(--sme-red);
+}
+
+.sme-workspace [data-tone="orange"] {
+  background: var(--sme-orange-soft);
+  color: var(--sme-orange);
+}
+
+.sme-workspace [data-tone="blue"] {
+  background: var(--sme-blue-soft);
+  color: var(--sme-blue);
+}
+
+.sme-workspace [data-tone="neutral"] {
+  background: var(--sme-soft);
+  color: var(--sme-muted);
+}
+
+/* The shared notification bell, as drawn in the top bar. */
+
+.sme-topbar button[aria-label="Notifications"] {
+  border-color: transparent;
+  background: transparent;
+}
+
+.sme-topbar button[aria-label="Notifications"] > span {
+  background: var(--sme-accent);
+  --tw-ring-color: var(--sme-card);
+}
+
+/* Older SME panels: dark bands become cards and dark buttons the accent. */
+
+.sme-panels > section:first-child {
+  margin-top: 0;
+}
+
+.sme-workspace[data-theme="dark"]
+  :is(.sme-panels, .sme-topbar)
+  [class~="bg-white"],
+.sme-workspace[data-theme="dark"]
+  .sme-panels
+  :is([class~="bg-white/70"], [class~="bg-white/75"], [class~="bg-white/80"]) {
+  background-color: var(--sme-card);
+}
+
+.sme-workspace[data-theme="dark"]
+  .sme-panels
+  :is([class~="from-white"], [class~="via-white"]) {
+  background-image: none;
+  background-color: var(--sme-card);
+}
+
+/* The sales chart sets its tooltip colors inline. */
+.sme-workspace[data-theme="dark"] .sme-panels .recharts-default-tooltip {
+  background-color: var(--sme-card) !important;
+  border-color: var(--sme-line) !important;
+}
+
+.sme-workspace[data-theme="dark"] .sme-panels .recharts-tooltip-label {
+  color: var(--sme-ink) !important;
+}
+
+.sme-panels
+  :is(
+    section.bg-slate-950,
+    div.bg-slate-950,
+    thead.bg-slate-950,
+    .from-emerald-950
+  ) {
+  background: var(--sme-card);
+  color: var(--sme-ink);
+  box-shadow: none;
+}
+
+.sme-panels :is(thead.bg-slate-950, div.bg-slate-950.rounded-2xl) {
+  background: var(--sme-soft);
+}
+
+.sme-panels
+  :is(section.bg-slate-950, div.bg-slate-950, .from-emerald-950)
+  :is(.text-slate-300, .text-slate-400) {
+  color: var(--sme-muted);
+}
+
+.sme-panels
+  :is(section.bg-slate-950, div.bg-slate-950, .from-emerald-950)
+  :is(.text-blue-300, .text-violet-300) {
+  color: var(--sme-accent-text);
+}
+
+.sme-panels
+  :is(section.bg-slate-950, div.bg-slate-950, .from-emerald-950)
+  .text-emerald-300 {
+  color: var(--sme-green);
+}
+
+.sme-panels section.bg-slate-950 .text-red-200 {
+  color: var(--sme-red);
+}
+
+.sme-panels
+  :is(div.bg-slate-950, .from-emerald-950)
+  strong.text-white {
+  color: var(--sme-ink);
+}
+
+.sme-panels [class~="bg-white/5"] {
+  background: var(--sme-soft);
+  border-color: var(--sme-line);
+}
+
+.sme-panels select[class~="border-white/15"] {
+  border-color: var(--sme-line);
+}
+
+.sme-panels button[class~="bg-white/10"] {
+  background: var(--sme-card);
+  border-color: var(--sme-line);
+  color: var(--sme-ink);
+}
+
+.sme-panels
+  :is(
+    button.bg-slate-950,
+    a.bg-slate-900,
+    button.bg-emerald-600,
+    button.bg-blue-600,
+    button.bg-violet-600
+  ) {
+  background: var(--sme-accent);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.sme-panels
+  :is(
+    button.bg-slate-950,
+    a.bg-slate-900,
+    button.bg-emerald-600,
+    button.bg-blue-600,
+    button.bg-violet-600
+  ):hover:not(:disabled) {
+  background: var(--sme-accent-strong);
+}
+
+.sme-panels button.bg-red-600 {
+  background: #c9303c;
+}
+
+.sme-panels input[type="file"]::file-selector-button {
+  background: var(--sme-accent);
+}
+
+/* The assistant's side list and the support banner stay dark. */
+.sme-workspace[data-theme="dark"]
+  .sme-panels
+  :is(aside.bg-slate-950, .bg-vextro-ink) {
+  --color-slate-300: #cbd1e8;
+  --color-slate-400: #a3aac8;
+
+  background: #10132a;
+  color: #f1f2fb;
+}
+
+.sme-panels h2 {
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sme-workspace * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

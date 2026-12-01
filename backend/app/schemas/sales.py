@@ -102,6 +102,19 @@ class SalesImportResultResponse(BaseModel):
         default_factory=list,
     )
 
+    duplicate_row_numbers: list[int] = Field(
+        default_factory=list,
+        description=(
+            "CSV rows left out because the same sales were already "
+            "saved. They are included in rejected_rows."
+        ),
+    )
+
+    duplicate_import_ids: list[int] = Field(
+        default_factory=list,
+        description="Earlier imports that already have those sales.",
+    )
+
 
 class SalesImportListResponse(BaseModel):
     """Paginated sales imports belonging to an organization."""

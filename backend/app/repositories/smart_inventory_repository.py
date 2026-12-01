@@ -5,11 +5,12 @@ and reorder_level. `sales_records` already stores sale_date and quantity.
 Lead time is not a column, so this query does not select one.
 """
 
-from datetime import date
+from datetime import date, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.models.sales_import import SalesImport
 from app.models.sales_record import SalesRecord
 
@@ -18,7 +19,13 @@ def sales_for_business_product_statement(
     organization_id: int,
     business_product_id: int,
 ):
-    """Sales rows for one product, limited to imports from that organization."""
+    """Sales rows for one product, limited to imports from that organization.
+
+    Imports reject future dates. An older saved one is left out here, because
+    it would stretch the sales period and lower the average demand.
+    """
+
+    today = datetime.now(settings.digest_zoneinfo).date()
 
     return (
         select(SalesRecord.sale_date, SalesRecord.quantity)
@@ -26,6 +33,7 @@ def sales_for_business_product_statement(
         .where(
             SalesImport.organization_id == organization_id,
             SalesRecord.business_product_id == business_product_id,
+            SalesRecord.sale_date <= today,
         )
         .order_by(SalesRecord.sale_date.asc(), SalesRecord.id.asc())
     )

@@ -20,7 +20,7 @@ const TRUST_LABELS = { high: "High", moderate: "Moderate", low: "Low" };
 
 // A trust score exists only when VEXTRO has analysed enough of the seller's
 // reviews; otherwise the reason it is missing is shown on hover.
-function SellerTrustBadge({ trust }) {
+export function SellerTrustBadge({ trust }) {
   if (!trust) {
     return null;
   }

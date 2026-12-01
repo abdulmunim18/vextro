@@ -110,6 +110,17 @@ class ProductListingResponse(ORMResponse):
     product_variant: ProductVariantResponse | None = None
 
 
+class ProductMarketplaceSummary(BaseModel):
+    """Compact per-marketplace data used on product search cards."""
+
+    platform_code: str
+    lowest_price: Decimal | None = None
+    highest_rating: Decimal | None = None
+    available_listing_count: int = Field(default=0, ge=0)
+    total_listing_count: int = Field(default=0, ge=0)
+    is_available: bool = False
+
+
 class ProductListItemResponse(ORMResponse):
     """Compact product response used in search results."""
 
@@ -126,7 +137,18 @@ class ProductListItemResponse(ORMResponse):
     highest_rating: Decimal | None = None
     available_listing_count: int = Field(default=0, ge=0)
     platform_codes: list[str] = Field(default_factory=list)
+    marketplace_offers: list[ProductMarketplaceSummary] = Field(
+        default_factory=list,
+    )
     primary_image_url: str | None = None
+    # Rating of the offer with the most reviews, so a single five-star
+    # review does not outrank thousands.
+    review_rating: Decimal | None = None
+    review_count: int = Field(default=0, ge=0)
+    # Memory of the cheapest offer in stock, when the store states it.
+    offer_ram_gb: int | None = None
+    offer_storage_gb: int | None = None
+    last_checked_at: datetime | None = None
 
 
 class ProductDetailResponse(ProductListItemResponse):

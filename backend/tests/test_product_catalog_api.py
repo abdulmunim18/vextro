@@ -193,6 +193,71 @@ def test_list_products_supports_pagination_search_and_filters(
     )
 
 
+def test_product_cards_return_separate_marketplace_prices_and_ratings(
+    client: TestClient,
+    database_session: Session,
+) -> None:
+    """Search cards must not mix one marketplace's label with another's data."""
+
+    category, brand, daraz = create_reference_data(database_session)
+    priceoye = Platform(
+        name=unique_value("PriceOye"),
+        code=unique_value("priceoye").lower(),
+        base_url="https://priceoye.example.com",
+    )
+    product, variant = create_product(
+        database_session,
+        category=category,
+        brand=brand,
+        name=unique_value("Marketplace Phone"),
+    )
+    database_session.add(priceoye)
+    database_session.flush()
+    database_session.add_all(
+        [
+            ProductListing(
+                platform_id=daraz.id,
+                product_variant_id=variant.id,
+                external_id=unique_value("daraz-listing"),
+                title="Daraz marketplace phone",
+                product_url="https://daraz.example.com/phone",
+                current_price=Decimal("89999.00"),
+                rating=Decimal("4.60"),
+                is_available=True,
+            ),
+            ProductListing(
+                platform_id=priceoye.id,
+                product_variant_id=variant.id,
+                external_id=unique_value("priceoye-listing"),
+                title="PriceOye marketplace phone",
+                product_url="https://priceoye.example.com/phone",
+                current_price=Decimal("91499.00"),
+                rating=Decimal("4.80"),
+                is_available=False,
+            ),
+        ]
+    )
+    database_session.commit()
+
+    response = client.get(
+        "/api/v1/products",
+        params={"search": product.name, "availability": None},
+    )
+    assert response.status_code == 200
+    item = response.json()["items"][0]
+    offers = {
+        offer["platform_code"]: offer
+        for offer in item["marketplace_offers"]
+    }
+
+    assert offers[daraz.code]["lowest_price"] == "89999.00"
+    assert offers[daraz.code]["highest_rating"] == "4.60"
+    assert offers[daraz.code]["is_available"] is True
+    assert offers[priceoye.code]["lowest_price"] is None
+    assert offers[priceoye.code]["highest_rating"] == "4.80"
+    assert offers[priceoye.code]["is_available"] is False
+
+
 def test_a_parent_category_lists_the_products_of_its_children(
     client: TestClient,
     database_session: Session,

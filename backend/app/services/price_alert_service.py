@@ -225,6 +225,7 @@ def create_user_price_alert(
     *,
     user_id: int,
     payload: PriceAlertCreate,
+    commit_transaction: bool = True,
 ) -> PriceAlertResponse:
     """Create a price alert for the authenticated user."""
 
@@ -241,27 +242,43 @@ def create_user_price_alert(
     )
 
     try:
-        alert = create_price_alert(
-            database_session,
-            user_id=user_id,
-            canonical_product_id=payload.canonical_product_id,
-            listing_id=payload.listing_id,
-            target_price=payload.target_price,
-            currency=payload.currency,
-        )
-
-        database_session.commit()
-        database_session.refresh(alert)
+        if commit_transaction:
+            alert = create_price_alert(
+                database_session,
+                user_id=user_id,
+                canonical_product_id=payload.canonical_product_id,
+                listing_id=payload.listing_id,
+                target_price=payload.target_price,
+                currency=payload.currency,
+            )
+            database_session.commit()
+            database_session.refresh(alert)
+        else:
+            # The assistant owns one atomic transaction containing the user
+            # message, alert, assistant response and conversation context. A
+            # savepoint contains a duplicate race without rolling that outer
+            # transaction back.
+            with database_session.begin_nested():
+                alert = create_price_alert(
+                    database_session,
+                    user_id=user_id,
+                    canonical_product_id=payload.canonical_product_id,
+                    listing_id=payload.listing_id,
+                    target_price=payload.target_price,
+                    currency=payload.currency,
+                )
 
     except IntegrityError as error:
-        database_session.rollback()
+        if commit_transaction:
+            database_session.rollback()
 
         raise PriceAlertAlreadyExistsError(
             "An active price alert already exists for this target"
         ) from error
 
     except Exception:
-        database_session.rollback()
+        if commit_transaction:
+            database_session.rollback()
         raise
 
     return PriceAlertResponse.model_validate(alert)

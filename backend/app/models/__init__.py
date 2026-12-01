@@ -11,6 +11,7 @@ from app.models.community_opinion import (
     ProductCommunityRating,
 )
 from app.models.competitor_watchlist import CompetitorWatchlist
+from app.models.consumer_watchlist_item import ConsumerWatchlistItem
 from app.models.digest_run import DigestRun
 from app.models.notification_delivery import NotificationDelivery
 from app.models.notification_event import NotificationEvent
@@ -52,6 +53,7 @@ __all__ = [
     "ProductCommunityRating",
     "Category",
     "CompetitorWatchlist",
+    "ConsumerWatchlistItem",
     "DigestRun",
     "NotificationDelivery",
     "NotificationEvent",

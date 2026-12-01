@@ -242,7 +242,7 @@ function LoginPage() {
             </div>
 
             <div className="grid gap-3">
-              <button className="min-h-12 rounded-xl border border-vextro-border bg-white px-4 text-sm font-black text-vextro-ink transition hover:border-blue-300 hover:bg-blue-50" type="button" onClick={() => startOAuthLogin("google")}>Google</button>
+              <button className="min-h-12 rounded-xl border border-vextro-border bg-white px-4 text-sm font-black text-vextro-ink transition hover:border-blue-300 hover:bg-blue-50" type="button" onClick={() => startOAuthLogin("google", "consumer", location.state?.from)}>Google</button>
             </div>
 
             <p className="mt-7 text-center text-sm text-vextro-muted">

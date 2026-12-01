@@ -3,7 +3,7 @@
 import re
 from decimal import Decimal
 
-from sqlalchemy import exists, func, or_, select
+from sqlalchemy import exists, func, or_, select, text
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.assistant_conversation import AssistantConversation
@@ -13,6 +13,7 @@ from app.models.brand import Brand
 from app.models.category import Category
 from app.models.product_listing import ProductListing
 from app.models.product_variant import ProductVariant
+from app.services.assistant_catalog_service import normalize_attribute_name
 
 
 STOP_WORDS = {
@@ -69,6 +70,99 @@ STOP_WORDS = {
     "wala",
     "wale",
 }
+
+
+def _catalog_attribute_values(
+    product: CanonicalProduct,
+    attribute: str,
+) -> list[object]:
+    """Return grounded values for one normalized product/variant attribute."""
+
+    normalized_attribute = normalize_attribute_name(attribute)
+    values: list[object] = []
+
+    def add(value: object) -> None:
+        if value not in (None, "", [], {}) and value not in values:
+            values.append(value)
+
+    for key, value in (product.specifications or {}).items():
+        if normalize_attribute_name(key) == normalized_attribute:
+            add(value)
+
+    for variant in product.variants:
+        if not variant.is_active:
+            continue
+        if normalized_attribute == "ram_gb":
+            add(variant.ram_gb)
+        elif normalized_attribute == "storage_gb":
+            add(variant.storage_gb)
+        elif normalized_attribute == "color":
+            add(variant.color)
+        elif normalized_attribute == "condition":
+            add(variant.condition)
+        identity = (variant.variant_attributes or {}).get("identity", {})
+        if isinstance(identity, dict):
+            for key, value in identity.items():
+                if normalize_attribute_name(key) == normalized_attribute:
+                    add(value)
+    return values
+
+
+def _numbers(value: object) -> list[Decimal]:
+    result = []
+    for match in re.findall(r"-?\d+(?:\.\d+)?", str(value).replace(",", "")):
+        try:
+            result.append(Decimal(match))
+        except Exception:
+            continue
+    return result
+
+
+def product_matches_attribute_filters(
+    product: CanonicalProduct,
+    filters: list[dict[str, object]] | None,
+) -> tuple[bool, dict[str, list[str]]]:
+    """Evaluate validated generic filters against stored catalog evidence."""
+
+    evidence: dict[str, list[str]] = {}
+    for item in filters or []:
+        attribute = normalize_attribute_name(item.get("attribute"))
+        operator = str(item.get("operator", "eq"))
+        expected = str(item.get("value", "")).strip()
+        if not attribute or not expected:
+            return False, {}
+        values = _catalog_attribute_values(product, attribute)
+        if not values:
+            return False, {}
+
+        expected_numbers = _numbers(expected)
+
+        def matches(value: object) -> bool:
+            actual_text = " ".join(str(value).lower().split())
+            expected_text = " ".join(expected.lower().split())
+            actual_numbers = _numbers(value)
+            if operator == "contains":
+                return expected_text in actual_text
+            if operator in {"gte", "lte"}:
+                if not actual_numbers or not expected_numbers:
+                    return False
+                # Composite catalog values normally put the primary value
+                # first (for example, "20 kg wash / 12 kg dry"). Comparing
+                # every number would incorrectly treat that as a 12 kg washer.
+                actual = actual_numbers[0]
+                target = expected_numbers[0]
+                if operator == "gte":
+                    return actual >= target
+                return actual <= target
+            if actual_numbers and expected_numbers:
+                return actual_numbers[0] == expected_numbers[0]
+            return actual_text == expected_text
+
+        matched_values = [value for value in values if matches(value)]
+        if not matched_values:
+            return False, {}
+        evidence[attribute] = [str(value) for value in matched_values]
+    return True, evidence
 
 
 def _normalized_tokens(value: str) -> list[str]:
@@ -368,6 +462,103 @@ class AssistantRepository:
     """Persist conversations and find product entities."""
 
     @staticmethod
+    def list_assistant_categories(
+        database_session: Session,
+    ) -> list[tuple[Category, int]]:
+        """Return active leaf categories and their available listing counts."""
+
+        # Use an aliased child table through an EXISTS text fragment instead of
+        # comparing Category to itself; SQLAlchemy otherwise correlates the
+        # same table identity away.  Values are static identifiers, not user
+        # input.
+        available_count = func.count(func.distinct(ProductListing.id)).filter(
+            ProductListing.is_available.is_(True),
+            ProductVariant.is_active.is_(True),
+            CanonicalProduct.is_active.is_(True),
+        )
+        statement = (
+            select(Category, available_count.label("available_count"))
+            .outerjoin(
+                CanonicalProduct,
+                CanonicalProduct.category_id == Category.id,
+            )
+            .outerjoin(
+                ProductVariant,
+                ProductVariant.canonical_product_id == CanonicalProduct.id,
+            )
+            .outerjoin(
+                ProductListing,
+                ProductListing.product_variant_id == ProductVariant.id,
+            )
+            .where(
+                Category.is_active.is_(True),
+                ~exists(
+                    select(1).where(
+                        text("child_category.parent_id = categories.id"),
+                    ).select_from(
+                        text("categories AS child_category"),
+                    ).where(text("child_category.is_active IS TRUE"))
+                ),
+            )
+            .group_by(Category.id)
+            .order_by(Category.name.asc())
+        )
+        return [
+            (category, int(count or 0))
+            for category, count in database_session.execute(statement)
+        ]
+
+    @staticmethod
+    def list_category_attribute_keys(
+        database_session: Session,
+    ) -> dict[str, set[str]]:
+        """Discover stored product/variant JSON keys for every category."""
+
+        rows = database_session.execute(
+            text(
+                """
+                SELECT discovered.slug, discovered.attribute_key
+                FROM (
+                    SELECT c.slug,
+                           jsonb_object_keys(
+                               CASE
+                                   WHEN jsonb_typeof(cp.specifications) = 'object'
+                                   THEN cp.specifications
+                                   ELSE '{}'::jsonb
+                               END
+                           ) AS attribute_key
+                    FROM categories AS c
+                    JOIN canonical_products AS cp ON cp.category_id = c.id
+                    WHERE c.is_active IS TRUE AND cp.is_active IS TRUE
+                    UNION
+                    SELECT c.slug,
+                           jsonb_object_keys(
+                               CASE
+                                   WHEN jsonb_typeof(
+                                       pv.variant_attributes -> 'identity'
+                                   ) = 'object'
+                                   THEN pv.variant_attributes -> 'identity'
+                                   ELSE '{}'::jsonb
+                               END
+                           ) AS attribute_key
+                    FROM categories AS c
+                    JOIN canonical_products AS cp ON cp.category_id = c.id
+                    JOIN product_variants AS pv
+                      ON pv.canonical_product_id = cp.id
+                    WHERE c.is_active IS TRUE
+                      AND cp.is_active IS TRUE
+                      AND pv.is_active IS TRUE
+                ) AS discovered
+                ORDER BY discovered.slug, discovered.attribute_key
+                """
+            )
+        )
+        result: dict[str, set[str]] = {}
+        for slug, attribute_key in rows:
+            result.setdefault(str(slug), set()).add(str(attribute_key))
+        return result
+
+    @staticmethod
     def create_conversation(
         database_session: Session,
         *,
@@ -424,7 +615,9 @@ class AssistantRepository:
                 selectinload(AssistantConversation.messages),
             )
         if for_update:
-            statement = statement.with_for_update()
+            statement = statement.with_for_update().execution_options(
+                populate_existing=True,
+            )
 
         return database_session.scalar(statement)
 
@@ -552,6 +745,7 @@ class AssistantRepository:
         database_session: Session,
         *,
         category: str | None = None,
+        category_slug: str | None = None,
         brand: str | None = None,
         budget_min: Decimal | None = None,
         budget_max: Decimal | None = None,
@@ -559,6 +753,8 @@ class AssistantRepository:
         storage_gb: int | None = None,
         preference: str | None = None,
         requested_fields: list[str] | None = None,
+        attribute_filters: list[dict[str, object]] | None = None,
+        use_case: str | None = None,
         exclude_ids: list[int] | None = None,
         limit: int = 4,
     ) -> list[dict[str, object]]:
@@ -594,9 +790,12 @@ class AssistantRepository:
                 ProductListing.is_available.is_(True),
             )
             .group_by(CanonicalProduct.id, Brand.name, Category.name)
+            .options(selectinload(CanonicalProduct.variants))
         )
 
-        if category:
+        if category_slug:
+            statement = statement.where(Category.slug == category_slug)
+        elif category:
             normalized_category = category.strip().lower()
             category_aliases = {
                 "mobile phones": {"mobile phones", "smartphones"},
@@ -644,7 +843,7 @@ class AssistantRepository:
         needs_processor = "processor" in quality_fields
         query_limit = (
             500
-            if needs_camera or needs_processor
+            if needs_camera or needs_processor or attribute_filters or use_case
             else max(limit * 5, 20)
         )
         statement = statement.order_by(*ordering).limit(query_limit)
@@ -662,6 +861,7 @@ class AssistantRepository:
                 "last_seen_at": seen_at.isoformat() if seen_at else None,
                 "_specifications": product.specifications or {},
                 "_listing_titles": titles,
+                "_product": product,
             }
             for (
                 product,
@@ -674,11 +874,42 @@ class AssistantRepository:
             ) in rows
         ]
 
+        filtered_results = []
+        for item in results:
+            matched, evidence = product_matches_attribute_filters(
+                item["_product"],
+                attribute_filters,
+            )
+            if not matched:
+                continue
+            if evidence:
+                item["matched_attributes"] = evidence
+            # A generic gaming request should not claim suitability without a
+            # catalog-listed graphics configuration. An explicit graphics
+            # filter is already handled above.
+            if (
+                str(use_case or "").lower() == "gaming"
+                and not any(
+                    normalize_attribute_name(entry.get("attribute")) == "graphics"
+                    for entry in (attribute_filters or [])
+                    if isinstance(entry, dict)
+                )
+            ):
+                graphics = _catalog_attribute_values(item["_product"], "graphics")
+                if not graphics:
+                    continue
+                item.setdefault("matched_attributes", {})["graphics"] = [
+                    str(value) for value in graphics
+                ]
+            filtered_results.append(item)
+        results = filtered_results
+
         if needs_camera or needs_processor:
             ranked = []
             for index, item in enumerate(results):
                 specifications = item.pop("_specifications")
                 titles = item.pop("_listing_titles")
+                item.pop("_product", None)
                 camera_evidence = extract_camera_evidence(
                     specifications,
                     titles,
@@ -716,6 +947,7 @@ class AssistantRepository:
         for item in results:
             item.pop("_specifications", None)
             item.pop("_listing_titles", None)
+            item.pop("_product", None)
         deduplicated = []
         seen_names = set()
         for item in results:

@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.api.dependencies.roles import admin_only
 from app.core.database import get_db
 from app.models.canonical_product import CanonicalProduct
 from app.models.platform import Platform
@@ -15,7 +16,12 @@ from app.models.product_listing import ProductListing
 from app.models.product_variant import ProductVariant
 from app.models.scrape_run import ScrapeRun
 
-router = APIRouter(prefix="/warehouse", tags=["Data Warehouse & Monitoring"])
+# Only the admin panel uses these routes, and some of them change scrape runs.
+router = APIRouter(
+    prefix="/warehouse",
+    tags=["Data Warehouse & Monitoring"],
+    dependencies=[Depends(admin_only)],
+)
 
 
 # --- Schemas ---

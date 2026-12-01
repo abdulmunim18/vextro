@@ -8,8 +8,14 @@ import {
 } from "react-router-dom";
 
 import NotificationBell from "../components/NotificationBell";
+import ConsumerWorkspace from "../components/ConsumerWorkspace";
+import SMEWorkspace from "../components/SMEWorkspace";
+import SMEWorkspaceProvider from "../context/SMEWorkspaceProvider";
+import WatchlistProvider from "../context/WatchlistProvider";
+import WorkspacePreferencesProvider from "../context/WorkspacePreferencesProvider";
 import { useAuth } from "../context/useAuth";
 import { headerCategoryLinks } from "../utils/categories";
+import { saveComparisonSelection } from "../utils/comparisonSelection";
 
 const footerGroups = [
   {
@@ -64,6 +70,9 @@ function MainLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const activeCategory = new URLSearchParams(location.search).get("category");
+  const shoppingReturn = ["/compare", "/products"].includes(location.pathname)
+    ? { from: location.pathname + location.search }
+    : undefined;
 
   const {
     user,
@@ -92,10 +101,6 @@ function MainLayout() {
     navigationItems.push({
       label: "Dashboard",
       path: "/dashboard",
-    });
-    navigationItems.push({
-      label: "Modules",
-      path: "/dashboard#assigned-modules",
     });
   }
 
@@ -162,6 +167,7 @@ if (
     } catch {
       // AuthContext still clears the local session.
     } finally {
+      saveComparisonSelection([]);
       setIsLoggingOut(false);
       setIsMenuOpen(false);
 
@@ -185,6 +191,66 @@ if (
         : "/products",
     );
     setIsMenuOpen(false);
+  }
+
+  const consumerWorkspacePaths = [
+    "/dashboard",
+    "/products",
+    "/alerts",
+    "/recommendations",
+    "/assistant",
+    "/compare",
+    "/tracked-products",
+    "/price-trends",
+    "/marketplaces",
+    "/watchlist",
+    "/reports",
+    "/settings",
+    "/support",
+  ];
+  const usesConsumerWorkspace =
+    isAuthenticated &&
+    hasRole("consumer") &&
+    consumerWorkspacePaths.some((path) =>
+      location.pathname === path ||
+      (path === "/products" && location.pathname.startsWith("/products/"))
+    );
+
+  if (usesConsumerWorkspace) {
+    return (
+      <WorkspacePreferencesProvider>
+        <WatchlistProvider>
+          <ConsumerWorkspace
+            user={user}
+            onLogout={handleLogout}
+            isLoggingOut={isLoggingOut}
+          >
+            <Outlet />
+          </ConsumerWorkspace>
+        </WatchlistProvider>
+      </WorkspacePreferencesProvider>
+    );
+  }
+
+  const usesSMEWorkspace =
+    isAuthenticated &&
+    hasRole("sme") &&
+    (location.pathname === "/sme" || location.pathname.startsWith("/sme/"));
+
+  if (usesSMEWorkspace) {
+    return (
+      <WorkspacePreferencesProvider>
+        <SMEWorkspaceProvider key={user.id}>
+          <SMEWorkspace
+            user={user}
+            onLogout={handleLogout}
+            isLoggingOut={isLoggingOut}
+          >
+            <Outlet />
+          </SMEWorkspace>
+        </SMEWorkspaceProvider>
+      </WorkspacePreferencesProvider>
+    );
   }
 
   return (
@@ -231,6 +297,12 @@ if (
           </form>
 
           <div className="hidden items-center gap-3 md:flex">
+            <NavLink
+              className="rounded-xl px-4 py-2.5 text-sm font-bold text-vextro-muted transition hover:bg-slate-100 hover:text-vextro-ink"
+              to="/products"
+            >
+              Products
+            </NavLink>
             {!isInitializing && isAuthenticated ? (
               <>
                 {hasRole("consumer", "sme", "admin") ? (
@@ -272,6 +344,7 @@ if (
                 <NavLink
                   className="rounded-xl px-4 py-2.5 text-sm font-bold text-vextro-muted transition hover:bg-slate-100 hover:text-vextro-ink"
                   to="/login"
+                  state={shoppingReturn}
                 >
                   Login
                 </NavLink>
@@ -445,6 +518,7 @@ if (
                     <NavLink
                       className="grid min-h-12 place-items-center rounded-xl border border-vextro-border text-sm font-bold text-vextro-ink"
                       to="/login"
+                      state={shoppingReturn}
                       onClick={closeMobileMenu}
                     >
                       Login

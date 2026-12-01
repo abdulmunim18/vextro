@@ -62,7 +62,8 @@ function BellIcon() {
 const UNREAD_POLL_INTERVAL_MS = 60000;
 
 
-function NotificationBell() {
+// `fallbackPath` is where a notification without its own page opens.
+function NotificationBell({ fallbackPath = "/alerts" }) {
   const navigate = useNavigate();
   const containerRef = useRef(null);
 
@@ -259,7 +260,7 @@ function NotificationBell() {
     setIsOpen(false);
 
     navigate(
-      notification.action_path || "/alerts",
+      notification.action_path || fallbackPath,
     );
   }
 

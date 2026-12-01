@@ -288,10 +288,33 @@ python -m vextro_scraper.scheduler
 | Variable | Default | Meaning |
 |---|---|---|
 | `SCRAPER_ENABLED` | `true` | Run at all |
-| `SCRAPER_RUN_ON_STARTUP` | `true` | Crawl once immediately, then fall into the interval |
+| `SCRAPER_RUN_ON_STARTUP` | `true` | If a crawl is due at startup, crawl now instead of waiting one interval |
 | `SCRAPER_INTERVAL_HOURS` | `12` | Hours between crawls |
 | `SCRAPER_SPIDERS` | every spider: phones, tablets, then `whatmobile_opinions` | Spiders to run, in order |
-| `SCRAPER_LOCK_PATH` | `.runtime/scraper-scheduler.lock` | Single-instance lock |
+| `SCRAPER_LOCK_PATH` | `.runtime/scraper-scheduler.lock` | Single-instance lock. `scraper-schedule.json` is kept next to it |
+| `VEXTRO_SCRAPE_LOG_LEVEL` | `INFO` when scheduled, otherwise `DEBUG` | How much the spiders log |
+
+### Keeping the twelve-hour cycle
+
+The scheduler records when each crawl started and which spiders ended, in
+`.runtime/scraper-schedule.json`. A failed spider counts as ended, and is
+tried again in the next cycle.
+
+- **After a restart**, the twelve hours still count from the last crawl's
+  start. Restarting soon after a full crawl does not crawl again.
+- **After an interruption**, the crawl continues with the spiders that had not
+  ended. If it started more than one interval ago, a new crawl starts.
+- **After sleep**, a crawl that came due starts within about five minutes.
+- **While the API or its database is down**, the scheduler does not start the
+  next spider and checks again every five minutes. A spider that is already
+  running is not stopped.
+- **If a crawl takes longer than one interval**, the slots it missed are
+  skipped.
+
+A full `--once` run also counts as a crawl. A partial one, with fewer spiders
+in `SCRAPER_SPIDERS`, does not. Scheduled crawls are saved with the trigger
+`scheduler`, and `--once` runs with `manual` unless
+`VEXTRO_SCRAPE_TRIGGER` says otherwise.
 
 ### Only ever one scheduler
 
@@ -316,19 +339,25 @@ start crawling.
 
 ### Windows startup (optional)
 
-Nothing is installed on your machine automatically. To have the scheduler
-start at login, register the bundled script yourself:
+Nothing is installed on your machine automatically. To keep the scheduler
+running, register its Windows task. Check first what it would do:
 
 ```powershell
-$action = New-ScheduledTaskAction `
-  -Execute "powershell.exe" `
-  -Argument "-NoProfile -WindowStyle Hidden -File E:\Vextro\scripts\start-vextro-scheduler.ps1"
-$trigger = New-ScheduledTaskTrigger -AtLogOn
-Register-ScheduledTask -TaskName "VEXTRO Scraper Scheduler" `
-  -Action $action -Trigger $trigger -Description "Starts the VEXTRO smartphone crawl scheduler."
+powershell -ExecutionPolicy Bypass -File scripts\install-scheduler-task.ps1 -WhatIf
+powershell -ExecutionPolicy Bypass -File scripts\install-scheduler-task.ps1
 ```
 
-Remove it again with `Unregister-ScheduledTask -TaskName "VEXTRO Scraper Scheduler"`.
+While you are logged in, the task checks every ten minutes that the scheduler
+is running, and starts it if it is not. It also starts the API if that is not
+running. It has no time limit. **If a crawl is due, it starts about a minute
+after you register the task.** A full crawl takes several hours.
+
+The task does not start PostgreSQL or wake a sleeping computer. If the
+computer sleeps during a crawl, the crawl pauses. The log is
+`.runtime/scraper-scheduler.log`.
+
+To remove the task, add `-Remove`. A scheduler that is already running may
+continue until it is stopped or you sign out.
 
 The code does not depend on Task Scheduler: once the process is running, the
 startup crawl and the twelve-hour interval are the scheduler's own doing.

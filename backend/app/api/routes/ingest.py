@@ -1,7 +1,8 @@
 """Legacy ingestion API retained for compatibility.
 
-The active Daraz and PriceOye scraper uses the authenticated internal
-acquisition routes instead. New acquisition clients must not use this module.
+The active Daraz and PriceOye scraper uses the internal acquisition routes
+instead. New acquisition clients must not use this module. It writes products
+and prices, so every route here needs the same X-Ingestion-Key.
 """
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -14,6 +15,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from urllib.parse import urlparse
 
+from app.api.dependencies.ingestion import require_ingestion_key
 from app.core.database import get_db
 from app.models.product_listing import ProductListing
 from app.models.canonical_product import CanonicalProduct
@@ -38,6 +40,7 @@ router = APIRouter(
     prefix="/ingest",
     tags=["Data Ingestion"],
     deprecated=True,
+    dependencies=[Depends(require_ingestion_key)],
 )
 
 # Define the exact data structure we expect from Scrapy

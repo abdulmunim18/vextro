@@ -309,6 +309,7 @@ def get_product_price_history_response(
                 listing_title=record.listing.title,
                 product_url=record.listing.product_url,
                 currency=record.listing.currency,
+                is_available=record.listing.is_available,
                 platform_name=record.platform_name,
                 seller_name=record.seller_name,
                 summary=_build_price_summary(record),
@@ -344,7 +345,9 @@ def get_buy_time_guidance_response(
     current_prices = [
         listing.summary.current_price
         for listing in history.listings
-        if listing.summary.current_price is not None
+        # Advice must name a price that can be paid now.
+        if listing.is_available
+        and listing.summary.current_price is not None
     ]
     all_points = [
         point

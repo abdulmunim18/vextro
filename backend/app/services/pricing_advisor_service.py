@@ -54,6 +54,9 @@ def calculate_pricing_scenarios(
         )
 
     scenarios: list[PricingScenarioResult] = []
+    current_gross_profit = _money(
+        (_money(current_price) - cost_price) * _units(baseline_units)
+    )
 
     scenario_changes = (
         -scenario_range_percentage,
@@ -133,6 +136,7 @@ def calculate_pricing_scenarios(
                 expected_units=expected_units,
                 expected_revenue=revenue,
                 gross_profit=gross_profit,
+                gross_profit_change=gross_profit - current_gross_profit,
                 gross_margin_percentage=margin,
                 competitor_gap=competitor_gap,
                 competitor_gap_percentage=competitor_gap_percentage,
@@ -147,16 +151,43 @@ def calculate_pricing_scenarios(
         if scenario.gross_profit >= 0
         and scenario.risk_level != "high"
     ]
-    recommended = (
+    best_viable = (
         max(
             viable_scenarios,
-            key=lambda scenario: scenario.gross_profit,
+            # A change that earns the same as the current price is not
+            # worth making.
+            key=lambda scenario: (
+                scenario.gross_profit,
+                scenario.price_change_percentage == 0,
+            ),
         )
         if viable_scenarios
         else None
     )
+    # This happens when the current price is high risk and every safer
+    # price earns less. That is the owner's trade-off to make.
+    earns_less = (
+        best_viable is not None
+        and best_viable.gross_profit_change < 0
+    )
+    recommended = None if earns_less else best_viable
 
-    if recommended is None:
+    if earns_less:
+        profit_loss = -best_viable.gross_profit_change
+        loss_percentage = _percent(
+            profit_loss / current_gross_profit * Decimal("100")
+        )
+        current_scenario = scenarios[1]
+        recommendation = (
+            "No price change is recommended. The safer option, changing "
+            f"the price by {best_viable.price_change_percentage}%, is "
+            f"estimated to earn {currency} {profit_loss:,.2f} "
+            f"({loss_percentage}%) less gross profit than the current "
+            "price. However, the current price is high risk: "
+            f"{' '.join(current_scenario.risk_reasons)} Compare the "
+            "expected units with your recent sales before deciding."
+        )
+    elif recommended is None:
         minimum_safe_price = _money(
             cost_price
             / (
@@ -183,7 +214,14 @@ def calculate_pricing_scenarios(
         recommendation = (
             f"Based on the supplied assumptions, {change_label}. "
             f"This scenario estimates gross profit of {currency} "
-            f"{recommended.gross_profit}."
+            f"{recommended.gross_profit:,.2f}"
+        )
+        recommendation += (
+            f", which is {currency} "
+            f"{recommended.gross_profit_change:,.2f} more than the "
+            "current price."
+            if recommended.gross_profit_change > 0
+            else "."
         )
 
     return PricingAdvisorResponse(

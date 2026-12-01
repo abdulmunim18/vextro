@@ -1,13 +1,87 @@
+from uuid import uuid4
+
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
+from app.core.security import create_access_token, hash_password
 from app.main import app
+from app.models.role import Role
+from app.models.scrape_run import ScrapeRun
+from app.models.user import User
 
 client = TestClient(app)
 
+ROUTES = [
+    ("GET", "/api/v1/warehouse/metrics", None),
+    ("GET", "/api/v1/warehouse/scrape-runs", None),
+    (
+        "POST",
+        "/api/v1/warehouse/scrape-runs/start",
+        {"platform": "Daraz", "triggered_by": "MANUAL"},
+    ),
+    (
+        "POST",
+        "/api/v1/warehouse/scrape-runs/1/finish",
+        {"status": "SUCCESS"},
+    ),
+    ("POST", "/api/v1/warehouse/maintenance/audit", None),
+]
 
-def test_get_warehouse_metrics():
-    response = client.get("/api/v1/warehouse/metrics")
+
+def headers_for(database_session: Session, role_name: str) -> dict[str, str]:
+    """Create a user with one role and return their access token header."""
+
+    user = User(
+        full_name=f"Warehouse {role_name}",
+        email=f"warehouse-{role_name}-{uuid4().hex}@example.com",
+        password_hash=hash_password("StrongPassword123!"),
+        is_active=True,
+        is_verified=True,
+    )
+    user.roles.append(
+        database_session.scalars(
+            select(Role).where(Role.name == role_name)
+        ).one()
+    )
+    database_session.add(user)
+    database_session.commit()
+    token, _ = create_access_token(user_id=user.id, roles=[role_name])
+
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def admin(database_session: Session) -> dict[str, str]:
+    return headers_for(database_session, "admin")
+
+
+@pytest.mark.parametrize(
+    ("role_name", "expected_status"),
+    [(None, 401), ("consumer", 403), ("sme", 403)],
+)
+def test_only_an_administrator_can_use_the_warehouse(
+    database_session: Session,
+    role_name: str | None,
+    expected_status: int,
+) -> None:
+    """Anyone could once read these figures and start or finish runs."""
+
+    headers = headers_for(database_session, role_name) if role_name else {}
+    count_runs = select(func.count(ScrapeRun.id))
+    before = database_session.scalar(count_runs)
+
+    for method, path, body in ROUTES:
+        response = client.request(method, path, headers=headers, json=body)
+        assert response.status_code == expected_status, path
+
+    database_session.expire_all()
+    assert database_session.scalar(count_runs) == before
+
+
+def test_get_warehouse_metrics(admin: dict[str, str]):
+    response = client.get("/api/v1/warehouse/metrics", headers=admin)
     assert response.status_code == 200
     data = response.json()
     assert "canonical_products_count" in data
@@ -17,10 +91,11 @@ def test_get_warehouse_metrics():
     assert "data_health" in data
 
 
-def test_scrape_run_lifecycle():
+def test_scrape_run_lifecycle(admin: dict[str, str]):
     # 1. Start a scrape run
     start_res = client.post(
         "/api/v1/warehouse/scrape-runs/start",
+        headers=admin,
         json={"platform": "PriceOyeTest", "triggered_by": "MANUAL"},
     )
     assert start_res.status_code == 201
@@ -32,6 +107,7 @@ def test_scrape_run_lifecycle():
     # 2. Finish the scrape run
     finish_res = client.post(
         f"/api/v1/warehouse/scrape-runs/{run_id}/finish",
+        headers=admin,
         json={
             "status": "SUCCESS",
             "items_scraped": 25,
@@ -45,14 +121,20 @@ def test_scrape_run_lifecycle():
     assert finished_data["items_scraped"] == 25
 
     # 3. Verify in scrape runs list
-    list_res = client.get("/api/v1/warehouse/scrape-runs?limit=10")
+    list_res = client.get(
+        "/api/v1/warehouse/scrape-runs?limit=10",
+        headers=admin,
+    )
     assert list_res.status_code == 200
     runs = list_res.json()
     assert any(r["id"] == run_id for r in runs)
 
 
-def test_warehouse_data_audit():
-    audit_res = client.post("/api/v1/warehouse/maintenance/audit")
+def test_warehouse_data_audit(admin: dict[str, str]):
+    audit_res = client.post(
+        "/api/v1/warehouse/maintenance/audit",
+        headers=admin,
+    )
     assert audit_res.status_code == 200
     report = audit_res.json()
     assert "health_score_percentage" in report
@@ -65,7 +147,7 @@ def test_warehouse_data_audit():
         "NEEDS_ATTENTION",
     ]
 
-    metrics_res = client.get("/api/v1/warehouse/metrics")
+    metrics_res = client.get("/api/v1/warehouse/metrics", headers=admin)
     assert metrics_res.status_code == 200
     metrics = metrics_res.json()
 

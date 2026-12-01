@@ -70,7 +70,7 @@ vextro/
 Install:
 
 - Git
-- Python 3.11 or 3.12
+- Python 3.12 (NumPy and SciPy in `backend/requirements.txt` do not support 3.11)
 - Node.js LTS
 - PostgreSQL
 - pgAdmin
@@ -103,6 +103,8 @@ python ml/restore_github_models.py
 ```
 
 That command only puts the saved files back. It does not train a model.
+
+The API imports the code in `ml/` when it starts, so keep `ml/` next to `backend/`. `backend/requirements.txt` installs the packages it needs. Only review sentiment also needs PyTorch, transformers and the joined weights. Without them the API still starts, and shows sentiment as unavailable.
 
 ## 3. Create the PostgreSQL Database
 
@@ -331,7 +333,7 @@ cd path\to\vextro\frontend
 npm run dev
 ```
 
-Scraper scheduler terminal (crawls once immediately, then every 12 hours):
+Scraper scheduler terminal (crawls now if a crawl is due, then every 12 hours):
 
 ```powershell
 cd path\to\vextro\vextro_scraper
@@ -340,7 +342,9 @@ $env:INGESTION_API_KEY = "<same value as backend\.env>"
 ```
 
 Only one scheduler can run at a time; a second copy exits on its own file
-lock. To have the backend start it for you instead, set
+lock. To keep it running without a terminal, use
+`scripts\install-scheduler-task.ps1` (add `-WhatIf` to see what it would do
+first, or `-Remove` to undo it). PostgreSQL must be started separately. To have the backend start it for you instead, set
 `SCRAPER_AUTOSTART_WITH_API=true` in `backend\.env`. See
 `docs/smartphone-price-sync.md` for the full configuration, the optional
 Windows startup task, and how marketplace prices, history and reviews flow
@@ -469,6 +473,10 @@ git push -u origin feature/module-name
 ### Backend cannot connect to PostgreSQL
 
 Check the database name, username, password, port `5432`, and `DATABASE_URL` in `backend/.env`.
+
+### Backend stops with `No module named 'pandas'` or `No module named 'sentiment'`
+
+For `pandas`, or another missing package, activate the virtual environment and run `pip install -r requirements.txt` again in `backend`. For `sentiment`, check that the `ml/` folder is next to `backend/`.
 
 ### Alembic configuration error
 

@@ -6,25 +6,29 @@ import {
 } from "react";
 import {
   Link,
+  useLocation,
   useParams,
 } from "react-router-dom";
 
+import CatalogSurface from "../components/CatalogSurface";
+import KeySpecifications from "../components/KeySpecifications";
+import OfferComparison from "../components/OfferComparison";
+import ProductHero from "../components/ProductHero";
+import ProductTabs from "../components/ProductTabs";
+import SMEIcon from "../components/SMEIcon";
 import CreatePriceAlertCard from "../components/CreatePriceAlertCard";
-import MarketplaceListingCard from "../components/MarketplaceListingCard";
+import VariantMarketplaceOffers from "../components/VariantMarketplaceOffers";
+import { buildSpecifications } from "../utils/productSpecifications";
+import { buildVariantOffers, selectOffers } from "../utils/variantOffers";
 import PriceHistoryChart from "../components/PriceHistoryChart";
 import FakeReviewDetectionCard from "../components/FakeReviewDetectionCard";
 import PriceForecastCard from "../components/PriceForecastCard";
 import ReviewInsightsCard from "../components/ReviewInsightsCard";
-import BuyTimeGuidanceCard from "../components/BuyTimeGuidanceCard";
+import { ProductBuyGuidance } from "../components/BuyGuidance";
 import RelatedProductCard from "../components/RelatedProductCard";
 import ReviewsPanel from "../components/ReviewsPanel";
 import RouteLoadingState from "../components/RouteLoadingState";
 import { useAuth } from "../context/useAuth";
-import {
-  isInternalVariantAttribute,
-  variantIdentityChips,
-  variantIdentityDetails,
-} from "../utils/variantIdentity";
 import {
   getBrands,
   getCategories,
@@ -45,9 +49,32 @@ import {
   formatPrice,
   toFiniteNumber,
 } from "../utils/productDisplay";
-import { getMarketplaceDestination } from "../utils/marketplaceDestination";
-import { isMarketplace, sellsCategory } from "../utils/marketplaces";
 import { statesMemory } from "../utils/categories";
+
+// The tab each link to a part of this page opens, including older links.
+// Nothing chosen: every color and option, so every listing.
+const NO_CHOICES = {};
+
+const HASH_TABS = {
+  "#marketplace-offers": "offers",
+  "#insights": "insights",
+  "#price-forecast": "insights",
+  "#price-alert": "alert",
+  "#review-insights": "reviews",
+  "#fake-review-detection": "reviews",
+  "#specifications": "specifications",
+};
+
+function scrollToTabs() {
+  // Wait until the chosen tab is on the page.
+  return window.setTimeout(
+    () =>
+      document
+        .getElementById("product-tabs")
+        ?.scrollIntoView({ block: "start" }),
+    100,
+  );
+}
 
 function extractItems(responseData) {
   if (Array.isArray(responseData)) {
@@ -85,149 +112,6 @@ function collectProductImages(productData, listingsData) {
         Number(secondImage.is_primary) -
           Number(firstImage.is_primary) ||
         firstImage.sort_order - secondImage.sort_order,
-    );
-}
-
-function formatSpecificationValue(value) {
-  if (Array.isArray(value)) {
-    return value
-      .map(formatSpecificationValue)
-      .filter(Boolean)
-      .join(", ");
-  }
-
-  if (value && typeof value === "object") {
-    return Object.entries(value)
-      .map(
-        ([key, nestedValue]) =>
-          `${formatAttributeLabel(key)}: ${formatSpecificationValue(nestedValue)}`,
-      )
-      .join(" · ");
-  }
-
-  if (typeof value === "boolean") {
-    return value ? "Yes" : "No";
-  }
-
-  return value === null || value === undefined
-    ? ""
-    : String(value).trim();
-}
-
-function buildSpecifications(productData) {
-  const variants = Array.isArray(productData?.variants)
-    ? productData.variants
-    : [];
-  const entries = new Map(
-    Object.entries(productData?.specifications || {}),
-  );
-
-  const addVariantSpecification = (
-    key,
-    values,
-    formatter = (value) => value,
-  ) => {
-    if (entries.has(key)) {
-      return;
-    }
-
-    const uniqueValues = [
-      ...new Set(
-        values
-          .filter(
-            (value) =>
-              value !== null &&
-              value !== undefined &&
-              value !== "",
-          )
-          .map(formatter),
-      ),
-    ];
-
-    if (uniqueValues.length > 0) {
-      entries.set(key, uniqueValues.join(", "));
-    }
-  };
-
-  addVariantSpecification(
-    "color",
-    variants.map((variant) => variant.color),
-  );
-  addVariantSpecification(
-    "ram",
-    variants.map((variant) => variant.ram_gb),
-    (value) => `${value} GB`,
-  );
-  addVariantSpecification(
-    "storage_capacity",
-    variants.map((variant) => variant.storage_gb),
-    (value) => `${value} GB`,
-  );
-
-  // A tablet's Wi-Fi or cellular models and screen sizes, a watch's case
-  // sizes: listed like RAM and storage, one row per attribute.
-  const identityRows = new Map();
-  variants.forEach((variant) => {
-    variantIdentityDetails(variant)
-      .filter(({ key }) => key !== "ram_gb" && key !== "storage_gb")
-      .forEach(({ label, value }) => {
-        const row = label.toLowerCase().replaceAll(" ", "_");
-        identityRows.set(row, [
-          ...(identityRows.get(row) || []),
-          value,
-        ]);
-      });
-  });
-  identityRows.forEach((values, row) => {
-    entries.set(row, [...new Set(values)].join(", "));
-  });
-
-  variants.forEach((variant) => {
-    Object.entries(variant.variant_attributes || {}).forEach(
-      ([key, value]) => {
-        if (!isInternalVariantAttribute(key) && !entries.has(key)) {
-          entries.set(key, value);
-        }
-      },
-    );
-  });
-
-  const priority = [
-    "color",
-    "ram",
-    "storage_capacity",
-    "screen",
-    "case_size",
-    "case",
-    "connectivity",
-    "display",
-    "processor",
-    "graphics",
-    "battery_capacity",
-    "battery",
-    "front_camera",
-    "main_camera",
-    "rear_camera",
-    "operating_system",
-    "network",
-    "refresh_rate",
-    "security",
-    "warranty",
-  ];
-  const priorityIndex = new Map(
-    priority.map((key, index) => [key, index]),
-  );
-
-  return [...entries]
-    .map(([key, value]) => [
-      key,
-      formatSpecificationValue(value),
-    ])
-    .filter(([, value]) => value)
-    .sort(
-      ([firstKey], [secondKey]) =>
-        (priorityIndex.get(firstKey) ?? priority.length) -
-        (priorityIndex.get(secondKey) ?? priority.length),
     );
 }
 
@@ -285,6 +169,7 @@ function buildProductHighlights(specifications) {
 
 function ProductDetailPage() {
   const { productId } = useParams();
+  const location = useLocation();
   const {
     isAuthenticated,
     hasRole,
@@ -310,9 +195,6 @@ function ProductDetailPage() {
     useState([]);
   const [isLoadingRelated, setIsLoadingRelated] =
     useState(false);
-
-  const [selectedImage, setSelectedImage] =
-    useState("");
 
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] =
@@ -377,20 +259,6 @@ function ProductDetailPage() {
         setPlatforms(extractItems(platformData));
         setCategories(extractItems(categoryData));
         setBrands(extractItems(brandData));
-
-        const productImages = collectProductImages(
-          productData,
-          listingsData,
-        );
-
-        const primaryImage =
-          productImages.find(
-            (image) => image.is_primary,
-          ) || productImages[0];
-
-        setSelectedImage(
-          primaryImage?.image_url || "",
-        );
       } catch (error) {
         if (!isMounted) {
           return;
@@ -578,66 +446,6 @@ function ProductDetailPage() {
     [platforms],
   );
 
-  const productCategorySlug = categories.find(
-    (category) => category.id === product?.category_id,
-  )?.slug;
-
-  // Stores that sell this kind of product; an AC store is not "missing"
-  // from a phone's page.
-  const comparedPlatforms = useMemo(
-    () =>
-      platforms.filter(
-        (platform) =>
-          isMarketplace(platform) && sellsCategory(platform, productCategorySlug),
-      ),
-    [platforms, productCategorySlug],
-  );
-
-  const missingMarketplacePlatforms = useMemo(() => {
-    const listingPlatformIds = new Set(
-      listings.map((listing) => listing.platform_id),
-    );
-
-    return comparedPlatforms.filter(
-      (platform) => !listingPlatformIds.has(platform.id),
-    );
-  }, [listings, comparedPlatforms]);
-
-  // One entry per supported marketplace so the
-  // stock summary strip renders even for platforms that have zero
-  // listings for this product. The `status` value drives the chip
-  // colour: "in_stock" | "out_of_stock" | "not_listed".
-  const platformAvailability = useMemo(() => {
-    return comparedPlatforms.map((platform) => {
-      const platformListings = listings.filter(
-        (listing) => listing.platform_id === platform.id,
-      );
-      const inStockCount = platformListings.filter(
-        (listing) => listing.is_available,
-      ).length;
-      const outOfStockCount =
-        platformListings.length - inStockCount;
-
-      let status;
-      if (platformListings.length === 0) {
-        status = "not_listed";
-      } else if (inStockCount === 0) {
-        status = "out_of_stock";
-      } else {
-        status = "in_stock";
-      }
-
-      return {
-        id: platform.id,
-        name: platform.name,
-        status,
-        inStockCount,
-        outOfStockCount,
-        totalCount: platformListings.length,
-      };
-    });
-  }, [listings, comparedPlatforms]);
-
   const brandName =
     brands.find(
       (brand) => brand.id === product?.brand_id,
@@ -717,26 +525,25 @@ function ProductDetailPage() {
     };
   }, [brands, categorySlug, product?.brand_id, product?.id]);
 
-  const availableListings = listings.filter(
-    (listing) =>
-      listing.is_available &&
-      toFiniteNumber(listing.current_price) !== null,
+  const offerModel = useMemo(
+    () => buildVariantOffers(product?.variants ?? [], listings),
+    [product, listings],
   );
+  const [choice, setChoice] = useState(null);
+  const choices =
+    choice && choice.productId === product?.id ? choice.values : NO_CHOICES;
+  const selection = useMemo(() => {
+    const chosen = selectOffers(offerModel, choices);
+    // A refresh can remove the option that was chosen.
+    return chosen.isFound ? chosen : selectOffers(offerModel, NO_CHOICES);
+  }, [offerModel, choices]);
+  const hasColor = selection.choices.color !== undefined;
+  const availableListings = selection.offers;
+  const lowestListing = selection.best;
 
-  const lowestListing =
-    availableListings.length > 0
-      ? availableListings.reduce(
-          (lowestItem, currentItem) =>
-            toFiniteNumber(
-              currentItem.current_price,
-            ) <
-            toFiniteNumber(
-              lowestItem.current_price,
-            )
-              ? currentItem
-              : lowestItem,
-        )
-      : null;
+  function chooseOptions(values) {
+    setChoice({ productId: product.id, values });
+  }
 
   const historicalPrices = useMemo(
     () =>
@@ -770,21 +577,44 @@ function ProductDetailPage() {
     listings[0]?.currency ||
     "PKR";
 
-  const variants = Array.isArray(product?.variants)
-    ? product.variants
-    : [];
+  const productImages = useMemo(() => {
+    // Without a color, the pictures are of the offer whose price is shown.
+    // A possible match can be another color, so its pictures are left out.
+    const scopedImages = collectProductImages(
+      null,
+      hasColor ? selection.exactListings : selection.exactListings.slice(0, 1),
+    );
+    return scopedImages.length ? scopedImages : collectProductImages(product, null);
+  }, [product, selection, hasColor]);
 
-  const productImages = useMemo(
-    () => collectProductImages(product, listingResponse),
-    [product, listingResponse],
+  // A tab the shopper chose stays until they follow another link.
+  const [tabChoice, setTabChoice] = useState(null);
+  const linkedTab = HASH_TABS[location.hash];
+  const activeTab =
+    (tabChoice?.key === location.key && tabChoice.tab) ||
+    linkedTab ||
+    "offers";
+
+  useEffect(() => {
+    if (!linkedTab || !loadedProductId || isLoading) return undefined;
+
+    const timeoutId = scrollToTabs();
+    return () => window.clearTimeout(timeoutId);
+  }, [linkedTab, loadedProductId, isLoading, location.key]);
+
+  const { rows: specifications, optionKeys } = buildSpecifications(
+    product,
+    offerModel,
+    selection,
   );
-
-  const specifications = buildSpecifications(product);
   const productHighlights = buildProductHighlights(
     specifications,
   );
 
-  if (isLoading) {
+  // A link to another product must not show this one with its tabs.
+  const isOtherProduct = product && product.id !== Number(productId);
+
+  if (isLoading || (isOtherProduct && !errorMessage)) {
     return (
       <RouteLoadingState message="Loading product comparison and price intelligence..." />
     );
@@ -817,480 +647,36 @@ function ProductDetailPage() {
     );
   }
 
-  const displayModel =
-    product.model && product.model.length <= 80
-      ? product.model
-      : product.name;
+  function showTab(tab) {
+    setTabChoice({ key: location.key, tab });
+  }
 
-  return (
-    <section className="relative overflow-hidden bg-vextro-canvas py-12 sm:py-16 lg:py-20">
-      <div className="pointer-events-none absolute -right-48 top-0 size-[460px] rounded-full bg-blue-300/15 blur-3xl" />
-
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <nav className="mb-8 flex flex-wrap items-center gap-2 text-xs font-semibold text-vextro-muted">
-          <Link
-            className="transition hover:text-vextro-primary"
-            to="/"
-          >
-            Home
-          </Link>
-
-          <span>/</span>
-
-          <Link
-            className="transition hover:text-vextro-primary"
-            to="/products"
-          >
-            Products
-          </Link>
-
-          <span>/</span>
-
-          <span className="text-vextro-ink">
-            {product.name}
-          </span>
-        </nav>
-
-        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-          <div>
-            <div className="grid min-h-[430px] place-items-center overflow-hidden rounded-3xl border border-vextro-border bg-white p-8 shadow-sm">
-              {selectedImage ? (
-                <img
-                  className="max-h-[390px] w-full object-contain"
-                  src={selectedImage}
-                  alt={product.name}
-                  referrerPolicy="no-referrer"
-                  onError={() => setSelectedImage("")}
-                />
-              ) : (
-                <div className="flex flex-col items-center gap-4 text-vextro-muted">
-                  <span className="grid size-28 place-items-center rounded-[32px] bg-gradient-to-br from-vextro-primary to-violet-600 text-5xl font-black text-white shadow-vextro">
-                    {product.name
-                      .charAt(0)
-                      .toUpperCase()}
-                  </span>
-
-                  <p className="text-sm font-semibold">
-                    Product image unavailable
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {productImages.length > 1 ? (
-              <div className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-5">
-                {productImages.map((image) => (
-                  <button
-                    className={`grid aspect-square place-items-center overflow-hidden rounded-2xl border bg-white p-2 transition ${
-                      selectedImage === image.image_url
-                        ? "border-2 border-vextro-primary shadow-md"
-                        : "border-vextro-border hover:border-blue-200"
-                    }`}
-                    key={image.id}
-                    type="button"
-                    onClick={() =>
-                      setSelectedImage(image.image_url)
-                    }
-                  >
-                    <img
-                      className="h-full w-full object-contain"
-                      src={image.image_url}
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      alt={
-                        image.alt_text ||
-                        product.name
-                      }
-                    />
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-
-          <div className="rounded-3xl border border-vextro-border bg-white p-7 shadow-sm sm:p-9">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-blue-50 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-vextro-primary">
-                {brandName}
-              </span>
-
-              <span className="rounded-full bg-vextro-canvas px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-vextro-muted">
-                {categoryName}
-              </span>
-
-              <span
-                className={`rounded-full px-3 py-1.5 text-[10px] font-black ${
-                  product.is_active
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-red-50 text-red-700"
-                }`}
-              >
-                {product.is_active
-                  ? "Active product"
-                  : "Inactive product"}
-              </span>
-            </div>
-
-            <h1 className="mt-6 text-4xl font-black leading-[1.03] tracking-[-0.05em] text-vextro-ink sm:text-5xl">
-              {product.name}
-            </h1>
-
-            {displayModel ? (
-              <p className="mt-3 text-base font-bold text-vextro-primary">
-                Model: {displayModel}
-              </p>
-            ) : null}
-
-            <p className="mt-6 text-sm leading-7 text-vextro-muted sm:text-base">
-              {product.description ||
-                "Marketplace listings and historical price intelligence for this standardized VEXTRO product."}
-            </p>
-
-            <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-2xl bg-vextro-canvas p-4">
-                <span className="text-[10px] font-black uppercase tracking-wide text-vextro-muted">
-                  Listings
-                </span>
-
-                <strong className="mt-2 block text-2xl font-black text-vextro-ink">
-                  {listings.length}
-                </strong>
-              </div>
-
-              <div className="rounded-2xl bg-vextro-canvas p-4">
-                <span className="text-[10px] font-black uppercase tracking-wide text-vextro-muted">
-                  Available
-                </span>
-
-                <strong className="mt-2 block text-2xl font-black text-emerald-600">
-                  {availableListings.length}
-                </strong>
-              </div>
-
-              <div className="rounded-2xl bg-vextro-canvas p-4">
-                <span className="text-[10px] font-black uppercase tracking-wide text-vextro-muted">
-                  Variants
-                </span>
-
-                <strong className="mt-2 block text-2xl font-black text-vextro-primary">
-                  {variants.length}
-                </strong>
-              </div>
-
-              <div className="rounded-2xl bg-vextro-canvas p-4">
-                <span className="text-[10px] font-black uppercase tracking-wide text-vextro-muted">
-                  Snapshots
-                </span>
-
-                <strong className="mt-2 block text-2xl font-black text-violet-600">
-                  {priceHistory?.total_points || 0}
-                </strong>
-              </div>
-            </div>
-
-            <div className="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-              
-              <span className="text-[10px] font-black uppercase tracking-wide text-emerald-700">
-                Lowest current marketplace price
-              </span>
-
-              <strong className="mt-2 block text-3xl font-black tracking-tight text-emerald-700">
-                {lowestListing
-                  ? formatPrice(
-                      lowestListing.current_price,
-                      lowestListing.currency,
-                    )
-                  : "No available offer"}
-              </strong>
-
-              {lowestListing ? (
-                <p className="mt-2 text-xs font-semibold text-emerald-700">
-                  Available on{" "}
-                  {platformNames.get(
-                    lowestListing.platform_id,
-                  ) ||
-                    `Platform ${lowestListing.platform_id}`}
-                </p>
-              ) : null}
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                <a
-                  className="rounded-full bg-white px-3 py-1.5 text-[11px] font-black text-vextro-primary"
-                  href="#price-forecast"
-                >
-                  {priceForecast?.status === "available"
-                    ? `Price forecast ${formatPrice(
-                        priceForecast.forecast?.[0]?.predicted_price,
-                        priceForecast.currency || "PKR",
-                      )}`
-                    : "Price forecast"}
-                </a>
-                <a
-                  className="rounded-full bg-white px-3 py-1.5 text-[11px] font-black text-vextro-ink"
-                  href="#review-insights"
-                >
-                  Sentiment
-                </a>
-                <a
-                  className="rounded-full bg-white px-3 py-1.5 text-[11px] font-black text-red-700"
-                  href="#fake-review-detection"
-                >
-                  Fake review detection
-                </a>
-              </div>
-            </div>
-            <CreatePriceAlertCard
-              product={product}
-              listings={listings}
-              platformNames={platformNames}
-              lowestListing={lowestListing}
-              onAlertCreated={refreshPersonalizedGuidance}
-            />
-          </div>
-        </div>
-
-        <PriceForecastCard
-          history={priceHistory}
-          forecast={priceForecast}
+  const tabs = [
+    [
+      "offers",
+      "All offers",
+      <VariantMarketplaceOffers
+        key={product.id + selection.key}
+        listings={selection.listings}
+        platforms={platforms}
+        platformNames={platformNames}
+        productName={product.name}
+        selectedFields={selection.fields}
+        showsMemory={statesMemory(categorySlug)}
+        sellerTrust={sellerTrust}
+        priceRefresh={priceRefresh}
+      />,
+    ],
+    [
+      "insights",
+      "Price insights",
+      <>
+        <ProductBuyGuidance
+          guidance={buyGuidance}
+          key={product.id}
+          productId={product.id}
         />
-
-        <FakeReviewDetectionCard productId={product.id} />
-
-        {variants.length > 0 ? (
-          <section className="mt-10 rounded-3xl border border-vextro-border bg-white p-7 shadow-sm sm:p-9">
-            <span className="text-xs font-black uppercase tracking-[0.18em] text-vextro-primary">
-              Product Variants
-            </span>
-
-            <h2 className="mt-3 text-3xl font-black tracking-tight text-vextro-ink">
-              Available configurations
-            </h2>
-
-            <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {variants.map((variant) => (
-                <article
-                  className="rounded-2xl border border-vextro-border bg-vextro-canvas p-5"
-                  key={variant.id}
-                >
-                  <div className="flex items-center justify-between gap-4">
-                    <strong className="text-sm font-black text-vextro-ink">
-                      {variant.sku ||
-                        variant.color ||
-                        `Variant ${variant.id}`}
-                    </strong>
-
-                    <span className="rounded-full bg-white px-3 py-1 text-[10px] font-black capitalize text-vextro-muted">
-                      {variant.condition}
-                    </span>
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {variantIdentityChips(variant).map((chip) => (
-                      <span
-                        className="rounded-lg bg-white px-3 py-2 text-xs font-bold text-vextro-ink"
-                        key={chip}
-                      >
-                        {chip}
-                      </span>
-                    ))}
-
-                    {variant.color ? (
-                      <span className="rounded-lg bg-white px-3 py-2 text-xs font-bold text-vextro-ink">
-                        {variant.color}
-                      </span>
-                    ) : null}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        <section className="mt-10">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <span className="text-xs font-black uppercase tracking-[0.18em] text-vextro-primary">
-                Marketplace Comparison
-              </span>
-
-              <h2 className="mt-3 text-3xl font-black tracking-tight text-vextro-ink sm:text-4xl">
-                Compare current offers
-              </h2>
-
-              <p className="mt-3 text-sm leading-7 text-vextro-muted">
-                Prices, availability and seller information are
-                loaded from the VEXTRO marketplace catalog.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {priceRefresh === "checking" ? (
-                <span className="flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-black text-vextro-primary">
-                  <span className="size-2 animate-pulse rounded-full bg-vextro-primary" />
-                  Checking latest prices…
-                </span>
-              ) : null}
-
-              {priceRefresh === "updated" ? (
-                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-black text-emerald-700">
-                  ✓ Prices checked just now
-                </span>
-              ) : null}
-
-              <span className="rounded-full border border-vextro-border bg-white px-4 py-2 text-xs font-black text-vextro-muted">
-                {listingResponse?.total || 0}{" "}
-                {listingResponse?.total === 1 ? "offer" : "offers"}
-              </span>
-            </div>
-          </div>
-
-          {platformAvailability.length > 0 ? (
-            <div className="mt-6 flex flex-wrap items-stretch gap-3">
-              {platformAvailability.map((entry) => {
-                const styles = {
-                  in_stock:
-                    "border-emerald-200 bg-emerald-50 text-emerald-800",
-                  out_of_stock:
-                    "border-red-200 bg-red-50 text-red-800",
-                  not_listed:
-                    "border-slate-200 bg-slate-50 text-slate-600",
-                }[entry.status];
-
-                const dotStyles = {
-                  in_stock: "bg-emerald-500",
-                  out_of_stock: "bg-red-500",
-                  not_listed: "bg-slate-400",
-                }[entry.status];
-
-                const message = {
-                  in_stock:
-                    entry.outOfStockCount > 0
-                      ? `${entry.inStockCount} in stock · ${entry.outOfStockCount} unavailable`
-                      : `${entry.inStockCount} in stock`,
-                  out_of_stock: `Out of stock (${entry.outOfStockCount} listing${entry.outOfStockCount === 1 ? "" : "s"})`,
-                  not_listed: "Not currently listed",
-                }[entry.status];
-
-                return (
-                  <div
-                    className={`flex min-w-[180px] flex-1 items-center gap-3 rounded-2xl border px-4 py-3 ${styles}`}
-                    key={entry.id}
-                  >
-                    <span
-                      className={`inline-block size-2.5 shrink-0 rounded-full ${dotStyles}`}
-                    />
-                    <div className="min-w-0">
-                      <div className="text-[10px] font-black uppercase tracking-[0.14em]">
-                        {entry.name}
-                      </div>
-                      <div className="mt-0.5 text-sm font-bold">
-                        {message}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : null}
-
-          {listings.length > 0 ? (
-            <div className="mt-7 grid gap-5">
-              {listings
-                .slice()
-                .sort(
-                  (firstListing, secondListing) =>
-                    (toFiniteNumber(
-                      firstListing.current_price,
-                    ) ?? Number.MAX_VALUE) -
-                    (toFiniteNumber(
-                      secondListing.current_price,
-                    ) ?? Number.MAX_VALUE),
-                )
-                .map((listing) => (
-                  <MarketplaceListingCard
-                    key={listing.id}
-                    listing={listing}
-                    productName={product.name}
-                    showsMemory={statesMemory(productCategorySlug)}
-                    platformName={
-                      platformNames.get(
-                        listing.platform_id,
-                      ) ||
-                      `Platform ${listing.platform_id}`
-                    }
-                    isLowest={
-                      listing.id === lowestListing?.id
-                    }
-                    sellerTrust={
-                      listing.seller_id != null
-                        ? sellerTrust[listing.seller_id] ?? null
-                        : null
-                    }
-                  />
-                ))}
-
-              {missingMarketplacePlatforms.map((platform) => {
-                const destination = getMarketplaceDestination(
-                  {
-                    title: product.name,
-                    product_url: "",
-                  },
-                  platform.name,
-                );
-
-                return (
-                  <article
-                    className="rounded-3xl border border-dashed border-slate-300 bg-white p-6 shadow-sm sm:p-8"
-                    key={platform.id}
-                  >
-                    <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-full bg-slate-100 px-3 py-1.5 text-[10px] font-black uppercase tracking-wide text-vextro-muted">
-                            {platform.name}
-                          </span>
-                          <span className="rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-black uppercase tracking-wide text-amber-700">
-                            No exact offer found
-                          </span>
-                        </div>
-
-                        <h3 className="mt-4 text-lg font-black text-vextro-ink">
-                          {product.name} is not currently matched on {platform.name}
-                        </h3>
-
-                        <p className="mt-2 text-sm leading-6 text-vextro-muted">
-                          VEXTRO did not find the same model in the latest {platform.name} catalog. You can still search the marketplace directly.
-                        </p>
-                      </div>
-
-                      <a
-                        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-vextro-border bg-white px-5 text-sm font-black text-vextro-primary transition hover:border-blue-200 hover:bg-blue-50"
-                        href={destination.url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Search on {platform.name}
-                        <span>↗</span>
-                      </a>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="mt-7 rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
-              <h3 className="text-xl font-black text-vextro-ink">
-                No marketplace listings found
-              </h3>
-
-              <p className="mt-2 text-sm text-vextro-muted">
-                Offers will appear after marketplace data is
-                imported.
-              </p>
-            </div>
-          )}
-        </section>
-
+        <PriceForecastCard history={priceHistory} forecast={priceForecast} />
         <section className="mt-10 rounded-3xl border border-vextro-border bg-white p-6 shadow-sm sm:p-9">
           <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
             <div>
@@ -1354,28 +740,42 @@ function ProductDetailPage() {
             <PriceHistoryChart history={priceHistory} />
           </div>
         </section>
-
+      </>,
+    ],
+    [
+      "alert",
+      "Price alert",
+      <CreatePriceAlertCard
+        key={product.id + ":" + selection.key}
+        product={product}
+        listings={availableListings}
+        optionText={offerModel.optionText}
+        platformNames={platformNames}
+        lowestListing={lowestListing}
+        onAlertCreated={refreshPersonalizedGuidance}
+      />,
+    ],
+    [
+      "reviews",
+      "Reviews",
+      <>
         <ReviewInsightsCard productId={product.id} />
-
-        <BuyTimeGuidanceCard guidance={buyGuidance} />
-
+        <FakeReviewDetectionCard productId={product.id} />
         <ReviewsPanel
           key={product.id}
           productId={product.id}
           listings={listings}
           platformNames={platformNames}
         />
-
+      </>,
+    ],
+    [
+      "specifications",
+      "Specifications",
+      <section key="specifications">
         {specifications.length > 0 ? (
-          <section className="mt-10">
-            <span className="text-xs font-black uppercase tracking-[0.18em] text-vextro-primary">
-              Product Information
-            </span>
-
-            <h2 className="mt-3 text-3xl font-black tracking-tight text-vextro-ink">
-              Specifications
-            </h2>
-
+          <>
+            <h2 className="font-bold text-vextro-ink">Specifications</h2>
             <dl className="mt-7 grid gap-px overflow-hidden rounded-2xl border border-vextro-border bg-vextro-border md:grid-cols-2">
               {specifications.map(
                 ([attribute, value]) => (
@@ -1394,9 +794,113 @@ function ProductDetailPage() {
                 ),
               )}
             </dl>
-          </section>
+          </>
         ) : null}
+        <h2 className="mt-8 font-bold text-vextro-ink">
+          About {product.name}
+        </h2>
+            <div className="mt-5 rounded-2xl border border-vextro-border bg-white p-6 shadow-sm sm:p-8">
+              <p className={`${productHighlights.length > 0 ? "mb-6" : ""} max-w-5xl text-sm font-medium leading-7 text-vextro-muted`}>
+                {product.description ||
+                  `${product.name} is listed in VEXTRO's normalized catalog. Current availability, marketplace offers and price history are shown above so you can compare before buying.`}
+              </p>
 
+              {productHighlights.length > 0 ? (
+                <div>
+                  <h3 className="text-sm font-black text-vextro-ink">
+                    Key Features:
+                  </h3>
+
+                  <ul className="mt-4 space-y-2.5 pl-5 text-sm leading-6 text-slate-700">
+                    {productHighlights.map(
+                      ({ label, value }, index) => (
+                        <li
+                          className="list-disc marker:text-vextro-primary"
+                          key={`${label}-${value}-${index}`}
+                        >
+                          {label ? (
+                            <strong className="font-black text-vextro-ink">
+                              {label}: {" "}
+                            </strong>
+                          ) : null}
+                          <span>{value}</span>
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+      </section>,
+    ],
+  ];
+
+  return (
+    <CatalogSurface>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex min-w-0 flex-wrap items-center gap-3 text-xs text-(--sme-muted)"
+        >
+          <Link aria-label="Home" to="/">
+            <SMEIcon className="size-4.5" name="home" />
+          </Link>
+          <SMEIcon className="size-3.5" name="chevronRight" />
+          <Link className="hover:text-(--sme-accent-text)" to="/compare">
+            Comparisons
+          </Link>
+          <SMEIcon className="size-3.5" name="chevronRight" />
+          <span aria-current="page" className="text-(--sme-ink)">
+            {product.name}
+          </span>
+        </nav>
+        <Link
+          className="sme-outline-button flex min-h-9 items-center gap-2 px-4 text-xs"
+          to="/compare"
+        >
+          <SMEIcon className="size-4 rotate-180" name="arrowRight" />
+          Back to Comparisons
+        </Link>
+      </div>
+
+      <ProductHero
+        brandName={brandName}
+        images={productImages}
+        key={product.id}
+        offerModel={offerModel}
+        onChoicesChange={chooseOptions}
+        product={product}
+        selection={selection}
+      />
+
+      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,296fr)_minmax(0,950fr)]">
+        <KeySpecifications
+          onShowAll={() => {
+            showTab("specifications");
+            scrollToTabs();
+          }}
+          optionKeys={optionKeys}
+          specifications={specifications}
+        />
+        <OfferComparison
+          key={product.id + selection.key}
+          listings={selection.listings}
+          optionText={offerModel.optionText}
+          platforms={platforms}
+          priceRefresh={priceRefresh}
+          sellerTrust={sellerTrust}
+          unconfirmed={selection.unconfirmed}
+        />
+      </div>
+
+      <ProductTabs
+        active={activeTab}
+        key={`tabs-${product.id}`}
+        onChange={showTab}
+        tabs={tabs}
+      />
+
+      <div className="sme-panels">
         <section className="mt-12">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -1445,47 +949,8 @@ function ProductDetailPage() {
             </div>
           )}
         </section>
-
-        <section className="mt-12">
-            <h2 className="text-2xl font-black tracking-tight text-vextro-ink">
-              About {product.name}
-            </h2>
-
-            <div className="mt-5 rounded-2xl border border-vextro-border bg-white p-6 shadow-sm sm:p-8">
-              <p className={`${productHighlights.length > 0 ? "mb-6" : ""} max-w-5xl text-sm font-medium leading-7 text-vextro-muted`}>
-                {product.description ||
-                  `${product.name} is listed in VEXTRO's normalized catalog. Current availability, marketplace offers and price history are shown above so you can compare before buying.`}
-              </p>
-
-              {productHighlights.length > 0 ? (
-                <div>
-                  <h3 className="text-sm font-black text-vextro-ink">
-                    Key Features:
-                  </h3>
-
-                  <ul className="mt-4 space-y-2.5 pl-5 text-sm leading-6 text-slate-700">
-                    {productHighlights.map(
-                      ({ label, value }, index) => (
-                        <li
-                          className="list-disc marker:text-vextro-primary"
-                          key={`${label}-${value}-${index}`}
-                        >
-                          {label ? (
-                            <strong className="font-black text-vextro-ink">
-                              {label}: {" "}
-                            </strong>
-                          ) : null}
-                          <span>{value}</span>
-                        </li>
-                      ),
-                    )}
-                  </ul>
-                </div>
-              ) : null}
-            </div>
-        </section>
       </div>
-    </section>
+    </CatalogSurface>
   );
 }
 

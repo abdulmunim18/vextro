@@ -1,6 +1,7 @@
+from collections.abc import Sequence
 from decimal import Decimal
 
-from sqlalchemy import exists, func, or_, select
+from sqlalchemy import case, exists, func, or_, select
 from sqlalchemy.orm import Session, aliased, selectinload
 
 from app.models.brand import Brand
@@ -22,6 +23,7 @@ def list_products(
     min_price: Decimal | None = None,
     max_price: Decimal | None = None,
     platform_code: str | None = None,
+    platform_codes: Sequence[str] = (),
     min_rating: Decimal | None = None,
     is_available: bool | None = None,
     sort_by: str = "name_asc",
@@ -127,13 +129,20 @@ def list_products(
         )
     )
 
-    if platform_code:
+    if platform_code or platform_codes:
         listing_filter_query = listing_filter_query.join(
             Platform,
             Platform.id == ProductListing.platform_id,
         )
+
+    if platform_code:
         listing_conditions.append(
             Platform.code == platform_code,
+        )
+
+    if platform_codes:
+        listing_conditions.append(
+            Platform.code.in_(platform_codes),
         )
 
     if any(
@@ -142,6 +151,7 @@ def list_products(
             min_price,
             max_price,
             platform_code,
+            platform_codes or None,
             min_rating,
             is_available,
         )
@@ -208,7 +218,43 @@ def list_products(
         (sellable.desc(),) if is_available is None else ()
     )
 
+    # The closest name comes first, then the products that can be bought
+    # from the most offers.
+    offer_count_sort = (
+        select(func.count(ProductListing.id))
+        .join(
+            ProductVariant,
+            ProductVariant.id
+            == ProductListing.product_variant_id,
+        )
+        .where(
+            ProductVariant.canonical_product_id
+            == CanonicalProduct.id,
+            ProductListing.is_available.is_(True),
+        )
+        .correlate(CanonicalProduct)
+        .scalar_subquery()
+    )
+    relevance_order: tuple = (
+        offer_count_sort.desc(),
+        CanonicalProduct.name.asc(),
+    )
+
+    if search and search.strip():
+        term = search.strip()
+        name = CanonicalProduct.name
+        relevance_order = (
+            case(
+                (func.lower(name) == term.lower(), 0),
+                (name.istartswith(term, autoescape=True), 1),
+                (name.icontains(term, autoescape=True), 2),
+                else_=3,
+            ),
+            *relevance_order,
+        )
+
     order_map = {
+        "relevance": relevance_order,
         "name_asc": (CanonicalProduct.name.asc(),),
         "name_desc": (CanonicalProduct.name.desc(),),
         "price_asc": (price_sort.asc().nulls_last(),),
@@ -249,6 +295,10 @@ def get_product_listing_summaries(
             ProductListing.rating,
             ProductListing.is_available,
             Platform.code,
+            ProductListing.review_count,
+            ProductListing.last_seen_at,
+            ProductVariant.ram_gb,
+            ProductVariant.storage_gb,
         )
         .join(
             ProductListing,
@@ -270,15 +320,55 @@ def get_product_listing_summaries(
             "highest_rating": None,
             "available_listing_count": 0,
             "platform_codes": set(),
+            "marketplace_offers": {},
+            "review_rating": None,
+            "review_count": 0,
+            "offer_ram_gb": None,
+            "offer_storage_gb": None,
+            "last_checked_at": None,
         }
         for product_id in product_ids
     }
 
-    for product_id, price, rating, available, code in (
-        database_session.execute(statement)
-    ):
+    for (
+        product_id,
+        price,
+        rating,
+        available,
+        code,
+        review_count,
+        last_seen_at,
+        ram_gb,
+        storage_gb,
+    ) in database_session.execute(statement):
         summary = summaries[product_id]
+
+        if (
+            summary["last_checked_at"] is None
+            or last_seen_at > summary["last_checked_at"]
+        ):
+            summary["last_checked_at"] = last_seen_at
+
+        if rating is not None and (
+            summary["review_rating"] is None
+            or review_count > summary["review_count"]
+        ):
+            summary["review_rating"] = rating
+            summary["review_count"] = review_count
+
         summary["platform_codes"].add(code)
+        marketplace = summary["marketplace_offers"].setdefault(
+            code,
+            {
+                "platform_code": code,
+                "lowest_price": None,
+                "highest_rating": None,
+                "available_listing_count": 0,
+                "total_listing_count": 0,
+                "is_available": False,
+            },
+        )
+        marketplace["total_listing_count"] += 1
 
         if rating is not None and (
             summary["highest_rating"] is None
@@ -286,17 +376,37 @@ def get_product_listing_summaries(
         ):
             summary["highest_rating"] = rating
 
+        if rating is not None and (
+            marketplace["highest_rating"] is None
+            or rating > marketplace["highest_rating"]
+        ):
+            marketplace["highest_rating"] = rating
+
         if available:
             summary["available_listing_count"] += 1
+            marketplace["available_listing_count"] += 1
+            marketplace["is_available"] = True
 
             if (
                 summary["lowest_price"] is None
                 or price < summary["lowest_price"]
             ):
                 summary["lowest_price"] = price
+                summary["offer_ram_gb"] = ram_gb
+                summary["offer_storage_gb"] = storage_gb
+
+            if (
+                marketplace["lowest_price"] is None
+                or price < marketplace["lowest_price"]
+            ):
+                marketplace["lowest_price"] = price
 
     for summary in summaries.values():
         summary["platform_codes"] = sorted(summary["platform_codes"])
+        summary["marketplace_offers"] = sorted(
+            summary["marketplace_offers"].values(),
+            key=lambda item: item["platform_code"],
+        )
 
     return summaries
 

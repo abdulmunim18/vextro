@@ -1,6 +1,7 @@
 import {
   Navigate,
   Outlet,
+  useLocation,
 } from "react-router-dom";
 
 import RouteLoadingState from "../components/RouteLoadingState";
@@ -19,6 +20,7 @@ function getAuthenticatedDestination(user) {
 }
 
 function GuestRoute() {
+  const location = useLocation();
   const {
     user,
     isAuthenticated,
@@ -34,7 +36,7 @@ function GuestRoute() {
   if (isAuthenticated) {
     return (
       <Navigate
-        to={getAuthenticatedDestination(user)}
+        to={location.state?.from || getAuthenticatedDestination(user)}
         replace
       />
     );

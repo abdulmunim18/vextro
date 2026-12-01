@@ -14,10 +14,12 @@ from app.core.database import get_db
 from app.core.security import create_access_token
 from app.models.user import User
 from app.schemas.auth import (
+    ChangePasswordRequest,
     EmailVerificationRequest,
     ForgotPasswordRequest,
     MessageResponse,
     OAuthExchangeRequest,
+    ProfileUpdateRequest,
     RefreshTokenRequest,
     RegistrationPendingResponse,
     ResendVerificationRequest,
@@ -31,14 +33,19 @@ from app.services.auth_service import (
     EmailAlreadyRegisteredError,
     ExpiredRefreshTokenError,
     InactiveAccountError,
+    IncorrectPasswordError,
     InvalidCredentialsError,
     InvalidRefreshTokenError,
     InvalidOrExpiredAuthTokenError,
     OtpResendCooldownError,
+    PasswordNotSetError,
+    PasswordUnchangedError,
     RegistrationRoleNotFoundError,
     TooManyOtpAttemptsError,
     UnverifiedAccountError,
+    UsernameTakenError,
     authenticate_user,
+    change_password,
     issue_refresh_token,
     logout_user_session,
     refresh_user_session,
@@ -46,6 +53,7 @@ from app.services.auth_service import (
     resend_registration_otp,
     reset_password,
     start_registration,
+    update_profile,
     verify_registration_otp,
 )
 from app.services.email_service import (
@@ -78,12 +86,14 @@ def build_user_response(user: User) -> UserResponse:
     return UserResponse(
         id=user.id,
         full_name=user.full_name,
+        username=user.username,
         email=user.email,
         roles=sorted(
             role.name for role in user.roles
         ),
         is_active=user.is_active,
         is_verified=user.is_verified,
+        has_password=user.password_hash is not None,
         created_at=user.created_at,
     )
 
@@ -304,6 +314,102 @@ def get_current_account(
     """Return the currently authenticated user."""
 
     return build_user_response(current_user)
+
+
+@router.patch(
+    "/me",
+    response_model=UserResponse,
+    status_code=status.HTTP_200_OK,
+)
+def update_current_account(
+    payload: ProfileUpdateRequest,
+    current_user: User = Depends(get_current_user),
+    database_session: Session = Depends(get_db),
+) -> UserResponse:
+    """Change the signed-in user's own name or username."""
+
+    try:
+        user = update_profile(
+            database_session,
+            user=current_user,
+            changes=payload.model_dump(exclude_unset=True),
+        )
+    except UsernameTakenError as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={
+                "code": "USERNAME_TAKEN",
+                "message": "This username is already taken.",
+            },
+        ) from error
+
+    return build_user_response(user)
+
+
+@router.post(
+    "/me/password",
+    response_model=TokenResponse,
+    status_code=status.HTTP_200_OK,
+)
+def change_current_password(
+    payload: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    database_session: Session = Depends(get_db),
+) -> TokenResponse:
+    """Change the password, sign out other devices, keep this session.
+
+    A wrong current password is a 400 rather than a 401: the web client
+    treats 401 as an expired session and would sign the user out.
+    """
+
+    try:
+        change_password(
+            database_session,
+            user=current_user,
+            current_password=payload.current_password,
+            new_password=payload.new_password,
+        )
+    except PasswordNotSetError as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={
+                "code": "PASSWORD_NOT_SET",
+                "message": "This account signs in with Google. Use the password reset email to create a password.",
+            },
+        ) from error
+    except IncorrectPasswordError as error:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={
+                "code": "INCORRECT_PASSWORD",
+                "message": "Your current password is incorrect.",
+            },
+        ) from error
+    except PasswordUnchangedError as error:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={
+                "code": "PASSWORD_UNCHANGED",
+                "message": "Choose a password that is different from your current one.",
+            },
+        ) from error
+
+    access_token, expires_in = create_access_token(
+        user_id=current_user.id,
+        roles=sorted(role.name for role in current_user.roles),
+    )
+    refresh_token = issue_refresh_token(
+        database_session,
+        user_id=current_user.id,
+    )
+
+    return TokenResponse(
+        access_token=access_token,
+        refresh_token=refresh_token,
+        token_type="bearer",
+        expires_in=expires_in,
+        user=build_user_response(current_user),
+    )
 
 
 @router.post(

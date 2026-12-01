@@ -170,6 +170,18 @@ export function AuthProvider({ children }) {
     return session.user;
   }, []);
 
+  // Show profile changes made by the signed-in user.
+  const updateUser = useCallback((nextUser) => {
+    localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(nextUser));
+    setUser(nextUser);
+  }, []);
+
+  // Changing the password revokes the stored tokens, so keep the new ones.
+  const replaceSession = useCallback((session) => {
+    storeSession(session);
+    setUser(session.user);
+  }, []);
+
   const logout = useCallback(async () => {
     const refreshToken = localStorage.getItem(
       STORAGE_KEYS.refreshToken,
@@ -209,6 +221,8 @@ export function AuthProvider({ children }) {
       login,
       register,
       completeOAuthLogin,
+      updateUser,
+      replaceSession,
       logout,
       hasRole,
     }),
@@ -218,6 +232,8 @@ export function AuthProvider({ children }) {
       login,
       register,
       completeOAuthLogin,
+      updateUser,
+      replaceSession,
       logout,
       hasRole,
     ],
