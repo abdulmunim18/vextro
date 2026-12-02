@@ -16,6 +16,26 @@ class ReviewAnalysisRepository:
         return list(session.scalars(select(RawReview).where(RawReview.product_listing_id == listing_id).order_by(RawReview.id)).all())
 
     @staticmethod
+    def reviewer_history(session: Session, reviews: list[RawReview]) -> dict[str, list[RawReview]]:
+        """Reviews by the same reviewer IDs on any listing of the same store."""
+
+        reviewer_ids = {review.reviewer_external_id for review in reviews if review.reviewer_external_id}
+        if not reviewer_ids:
+            return {}
+        platform_ids = select(ProductListing.platform_id).where(
+            ProductListing.id.in_({review.product_listing_id for review in reviews})
+        )
+        rows = session.scalars(
+            select(RawReview)
+            .join(ProductListing, ProductListing.id == RawReview.product_listing_id)
+            .where(RawReview.reviewer_external_id.in_(reviewer_ids), ProductListing.platform_id.in_(platform_ids))
+        ).all()
+        history: dict[str, list[RawReview]] = {}
+        for row in rows:
+            history.setdefault(row.reviewer_external_id, []).append(row)
+        return history
+
+    @staticmethod
     def upsert(session: Session, review_id: int, values: dict[str, object]) -> None:
         statement = insert(ReviewAnalysis).values(raw_review_id=review_id, **values)
         statement = statement.on_conflict_do_update(

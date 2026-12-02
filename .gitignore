@@ -35,6 +35,7 @@ Thumbs.db
 *.pkl
 !ml/artifacts/price_arima/arima_model.pkl
 !ml/artifacts/demand_forecasting/forecast/models/*.pkl
+!ml/artifacts/fake_review_classifier/model.joblib
 
 # Local PyTorch install. C: has no room for the CUDA wheel.
 .pydeps/

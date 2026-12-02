@@ -1,4 +1,6 @@
-# Explainable suspicious-review analysis (`review-risk-v1`)
+# Explainable suspicious-review analysis (`review-risk-v2`)
+
+`review-risk-v2` keeps every v1 rule below and adds three signals: the trained text classifier (`ml/trust_verification`, model card in its README), a same-day review burst, and reviewer activity across listings of one store. v1 results stay stored next to v2 results; `backend/scripts/reanalyze_reviews.py` scores all stored reviews with the current version and recalculates seller trust.
 
 This module evaluates *suspicious characteristics*, not proven fraud. It uses persisted `raw_reviews` only. The source text remains unchanged; text comparison uses Unicode NFKC, case-folding, and collapsed whitespace. Near similarity additionally removes punctuation and uses Dice similarity over unique character trigrams. Texts shorter than 20 comparable characters or four words are excluded from duplicate similarity to avoid elevating generic praise such as “Good”. Strong near similarity starts at 0.85; moderate similarity starts at 0.75. Exact normalized-text matches take precedence so duplicate weights do not stack.
 
@@ -12,10 +14,12 @@ This module evaluates *suspicious characteristics*, not proven fraud. It uses pe
 | Excess capitalization, punctuation, repeated words | Conditionally implemented | Text-present weak signal; ordinary punctuation alone does not score |
 | Verified purchase | Conditionally implemented | `true` reduces risk; `false` and `null` add no risk |
 | Reviewer repetition / repeated wording | Conditionally implemented | Same non-null marketplace reviewer ID and strong wording similarity on the same listing; display names never assert identity |
-| Temporal burst / review timing | Conditionally implemented | At least three strongly similar reviews with real `reviewed_at` values within 24 hours; same day alone is not a signal |
+| Temporal burst / review timing | Conditionally implemented | v1: at least three strongly similar reviews within 24 hours. v2: five or more reviews on one listing on the same day, whatever the wording (weak, +10). Stores publish review dates without times, so a day is the smallest window the evidence supports |
+| Generated or templated wording (v2) | Implemented | Trained TF-IDF + logistic regression model; only reviews with at least the model's `min_words` (13) are scored |
+| Reviewer activity across listings (v2) | Conditionally implemented | Same marketplace reviewer ID on three or more listings of one store on the same day; only Daraz publishes reviewer IDs |
 | Rating distribution and listing concentration | Conditionally implemented | Factual 1–5 counts; +3 only for >=10 reviews, >=90% one extreme rating, and wording similarity |
 | Repeated identical rating patterns, overall text diversity, helpful counts, seller review concentration | Conditionally available but not scored | Raw ratings/text/helpful counts/optional seller IDs exist, but these are not defensible standalone authenticity signals in v1 |
-| Reviewer history across platforms, verified reviewer identity, Daraz review extraction | Not available | Current data/contract cannot support these signals |
+| Reviewer history across platforms, verified reviewer identity | Not available | Current data cannot support these signals |
 
 ## Scoring
 
@@ -33,6 +37,12 @@ Weights and thresholds are centralized in `review_risk_engine.py`. The score is 
 | Excessive formatting | +4, repeated word triple or combined >=80% uppercase and >=4 repeated `!`/`?` with >=12 letters |
 | Extreme rating context | +3, >=10 listing reviews, >=90% 1-star or 5-star and at least moderate text similarity |
 | Verified purchase | −10, only when marketplace evidence is explicitly `true` |
+| Text model, strong (v2) | +35, model probability >=0.90 |
+| Text model, flagged (v2) | +20, probability at or above the model's validation threshold (0.41) and below 0.90 |
+| Same-day review burst (v2) | +10, >=5 reviews on the listing with the same review date |
+| Reviewer same-day activity (v2) | +10, same reviewer ID on >=3 listings of one store on the same date |
+
+No single signal reaches **high** (60) on its own; the strongest single signal, an exact duplicate, gives 40.
 
 `signals.applied_weights` records each activated component; reasons are human-readable and avoid fraud certainty. `duplicate_similarity_score` records factual maximum similarity as 0–100, while text/rating/temporal/reviewer anomaly fields record component-weight contributions for later academic analysis.
 
@@ -42,4 +52,4 @@ Secure batch ingestion analyzes all reviews on the affected listing **only when 
 
 ## Evaluation and limits
 
-`backend/tests/fixtures/review_risk_scenarios.json` contains artificial, sanitized **scenario** data—not fraud ground truth or production data. Tests measure expected rule behavior and false-positive guards. Accuracy, precision, recall, and F1 are **not claimed**. The English polarity lexicon misses other languages, sarcasm, and nuanced negation. Display names are not trusted as identities. Optional timestamps/reviewer IDs/verified status may be absent. PriceOye review extraction is supported; Daraz remains unsupported until a reliable response contract is verified. Ordinary similar or enthusiastic reviews can be legitimate, so even high suspicion must be reviewed as evidence rather than a verdict. The synchronous all-listing pairwise comparison is suitable for the current FYP scale but is O(n²) and should be capacity-tested before large-volume production ingestion. Future rule changes require a new `analysis_version` and reanalysis rather than silently changing the meaning of persisted v1 scores.
+`backend/tests/fixtures/review_risk_scenarios.json` contains artificial, sanitized **scenario** data—not fraud ground truth or production data. Tests measure expected rule behavior and false-positive guards. The rules themselves have no accuracy figure. The v2 text model has measured accuracy on held-out data and a local human-labelled check; both are in `ml/trust_verification/README.md`. The English polarity lexicon misses other languages, sarcasm, and nuanced negation. Display names are not trusted as identities. Optional timestamps/reviewer IDs/verified status may be absent. PriceOye review text is collected; Daraz review text mostly is not, because its review endpoint is disallowed by robots.txt. Ordinary similar or enthusiastic reviews can be legitimate, so even high suspicion must be reviewed as evidence rather than a verdict. The synchronous all-listing pairwise comparison is suitable for the current FYP scale but is O(n²) and should be capacity-tested before large-volume production ingestion. Future rule changes require a new `analysis_version` and reanalysis rather than silently changing the meaning of persisted scores (v1 to v2 followed this rule).
