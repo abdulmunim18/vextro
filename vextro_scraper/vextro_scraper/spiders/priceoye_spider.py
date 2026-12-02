@@ -982,6 +982,10 @@ class PriceoyeSpider(scrapy.Spider):
             f'Unsupported PriceOye review date: {normalized[:80]!r}'
         )
 
+    @staticmethod
+    def _joined_text(parts):
+        return ' '.join(part.strip() for part in parts if part.strip()) or None
+
     def parse_reviews(self, response, external_listing_id):
         review_boxes = response.css('.review-box')
         aggregate_text = ' '.join(
@@ -1006,13 +1010,20 @@ class PriceoyeSpider(scrapy.Spider):
                 box.css('.user-reivew-name ::text').getall()
             ).strip() or None
             rating = len(box.css('.rating-star img.average-stars'))
-            review_text = ' '.join(
-                part.strip()
-                for part in box.css(
-                    '.user-reivew-description ::text'
-                ).getall()
-                if part.strip()
-            ) or None
+            # PriceOye's reply to a review sits inside the same review box,
+            # in .review-reply-wrapper, and uses the same description class.
+            # Only the customer's own text is the review; the reply is kept
+            # apart so it never counts as review wording.
+            review_text = self._joined_text(box.xpath(
+                './/*[contains(concat(" ", normalize-space(@class), " "),'
+                ' " user-reivew-description ")]'
+                '[not(ancestor::*[contains(concat(" ",'
+                ' normalize-space(@class), " "), " review-reply-wrapper ")])]'
+                '//text()'
+            ).getall())
+            store_reply = self._joined_text(box.css(
+                '.review-reply-wrapper .user-reivew-description ::text'
+            ).getall())
             date_text = ' '.join(
                 box.css('.review-date ::text').getall()
             ).strip()
@@ -1043,6 +1054,11 @@ class PriceoyeSpider(scrapy.Spider):
                 'raw_metadata': {
                     'source_position': position,
                     'image_urls': review_image_urls,
+                    **(
+                        {'store_reply': store_reply[:2000]}
+                        if store_reply
+                        else {}
+                    ),
                 },
             })
 

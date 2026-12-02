@@ -64,8 +64,10 @@ calibration bins, are in `ml/artifacts/fake_review_classifier/evaluation.json`.
    5th percentile). On shorter texts the model gave confident but meaningless
    scores, for example 0.999 for "It's very good". So the model scores only
    reviews with at least `min_words` (13, stored in `model_config.json`);
-   shorter reviews rely on the rule signals. On 2 Dec 2026 this scored 1,877
-   of 4,146 VEXTRO reviews; 50 passed the threshold and 8 scored 0.90 or more.
+   shorter reviews rely on the rule signals. On 2 Dec 2026 this scored 1,810
+   of 4,221 VEXTRO reviews; 56 passed the threshold and 9 scored 0.90 or more.
+   (Counted after removing PriceOye's own replies from review text and merging
+   reviews stored twice; see `docs/review-data-foundation.md`.)
 3. **Local check.** `backend/scripts/review_labelling.py` exports 150 VEXTRO
    reviews for a person to label without seeing any score (50 highest model
    scores, 30 rule-flagged, 70 random), then reports precision, recall and F1

@@ -1,5 +1,7 @@
 """Database operations for normalized marketplace reviews."""
 
+from datetime import datetime, timedelta
+
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, selectinload
@@ -9,6 +11,10 @@ from app.models.platform import Platform
 from app.models.product_listing import ProductListing
 from app.models.product_variant import ProductVariant
 from app.models.raw_review import RawReview
+
+# Largest gap seen between two crawls' dates for one PriceOye review
+# (2 Dec 2026: 55 of 56 repeated reviews were 1-3 days apart).
+DATE_SHIFT_DAYS = 3
 
 
 class ReviewRepository:
@@ -30,6 +36,39 @@ class ReviewRepository:
             )
         )
         return database_session.scalar(statement)
+
+    @staticmethod
+    def find_date_shifted_review(
+        database_session: Session,
+        *,
+        listing_id: int,
+        reviewer_display_name: str,
+        rating: int,
+        review_text: str | None,
+        reviewed_at: datetime,
+    ) -> RawReview | None:
+        """Return the stored copy of a review whose shown date has moved.
+
+        PriceOye shows the same review one to three days apart on different
+        crawls. The fingerprint includes the date, so without this lookup the
+        same review is stored again, and the copy then counts as copied text.
+        """
+
+        window = timedelta(days=DATE_SHIFT_DAYS)
+        return database_session.scalar(
+            select(RawReview)
+            .where(
+                RawReview.product_listing_id == listing_id,
+                RawReview.external_review_id.is_(None),
+                func.lower(RawReview.reviewer_display_name)
+                == reviewer_display_name.lower(),
+                RawReview.rating == rating,
+                RawReview.review_text.is_not_distinct_from(review_text),
+                RawReview.reviewed_at.between(reviewed_at - window, reviewed_at + window),
+            )
+            .order_by(RawReview.id)
+            .limit(1)
+        )
 
     @staticmethod
     def insert_review(

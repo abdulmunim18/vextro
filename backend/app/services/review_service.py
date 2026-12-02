@@ -59,6 +59,30 @@ class ReviewService:
                         else None
                     ),
                 )
+                shifted = (
+                    self.repository.find_date_shifted_review(
+                        database_session,
+                        listing_id=listing.id,
+                        reviewer_display_name=item.reviewer_display_name,
+                        rating=item.rating,
+                        review_text=item.review_text,
+                        reviewed_at=item.reviewed_at,
+                    )
+                    if item.external_review_id is None
+                    and item.reviewer_display_name
+                    and hasattr(item.reviewed_at, "isoformat")
+                    else None
+                )
+                if shifted is not None:
+                    results.append(
+                        ReviewIngestionItemResponse(
+                            id=shifted.id,
+                            status="duplicate",
+                            external_review_id=shifted.external_review_id,
+                            review_fingerprint=shifted.review_fingerprint,
+                        )
+                    )
+                    continue
                 review, created = self.repository.insert_review(
                     database_session,
                     values={

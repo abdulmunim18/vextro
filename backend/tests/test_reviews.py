@@ -512,3 +512,54 @@ def test_a_store_publishing_judgeme_reviews_can_deliver_them(
     assert response.json()["created_count"] == 1
     read = client.get(f"/api/v1/products/{product.id}/reviews")
     assert [item["platform_code"] for item in read.json()["items"]] == ["friendshome"]
+
+
+def test_same_review_with_a_shifted_date_is_not_stored_twice(
+    client: TestClient,
+    database_session: Session,
+) -> None:
+    """PriceOye shows one review 1-3 days apart on different crawls.
+
+    The fingerprint includes the date, so each shift used to add a new row,
+    which review-risk then flagged as copied text.
+    """
+
+    _product, listing, _seller = create_review_listing(
+        database_session, platform_code="priceoye"
+    )
+
+    def post(name: str, day: str) -> dict:
+        response = client.post(
+            "/api/v1/internal/acquisition/reviews",
+            headers=ingestion_headers(),
+            json={
+                "platform_code": "priceoye",
+                "external_listing_id": listing.external_id,
+                "source_url": "https://priceoye.pk/test-shifted-review",
+                "reviews": [{
+                    "reviewer_display_name": name,
+                    "rating": 5,
+                    "review_text": "Original product, delivered next day.",
+                    "reviewed_at": f"{day}T00:00:00Z",
+                }],
+            },
+        )
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    first = post("Asif Sami", "2026-10-12")
+    assert first["created_count"] == 1
+    shifted = post("ASIF SAMI", "2026-10-14")
+    assert (shifted["created_count"], shifted["duplicate_count"]) == (0, 1)
+    assert shifted["items"][0]["id"] == first["items"][0]["id"]
+    # Beyond three days, or from another reviewer, it is another review.
+    assert post("Asif Sami", "2026-10-16")["created_count"] == 1
+    assert post("Saad Rehman", "2026-10-12")["created_count"] == 1
+
+    database_session.expire_all()
+    stored = database_session.scalar(
+        select(func.count(RawReview.id)).where(
+            RawReview.product_listing_id == listing.id
+        )
+    )
+    assert stored == 3
