@@ -74,11 +74,42 @@ calibration bins, are in `ml/artifacts/fake_review_classifier/evaluation.json`.
    scores, 30 rule-flagged, 70 random), then reports precision, recall and F1
    of the model and of review-risk per sampling group. The result is written
    to `ml/artifacts/fake_review_classifier/local_evaluation.json`.
+   First run on 3 Dec 2026, see "Local check results (draft labels)" below.
 4. **One signal of several.** In review-risk-v2 the model adds +20 (above the
    threshold) or +35 (0.90 or more). Alone it can reach "medium", never
    "high".
 5. If the model file or ML packages are missing, the backend logs it and
    scores with the rules only.
+
+## Local check results (draft labels)
+
+**These labels are drafts by Claude, not human labels.** Claude labelled the
+150 reviews in `ml/datasets/fake_reviews/vextro_labelling_sheet.csv` from the
+review text alone, without the key file or any score; every note starts with
+`claude-draft`. Junaid still has to review them, and the numbers below must
+not be presented as human-labelled ground truth until he has. Rerun
+`python -m scripts.review_labelling evaluate` after the review.
+
+Draft labels: 5 fake, 130 real, 15 unsure (left out). Results on 3 Dec 2026
+(text model `fake-review-text-v1`, threshold 0.41; `review-risk-v2`):
+
+| Signal (135 reviews) | TP | FP | FN | TN | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Text model above threshold | 1 | 47 | 4 | 83 | 0.021 | 0.200 | 0.038 |
+| Review risk medium or high | 2 | 11 | 3 | 119 | 0.154 | 0.400 | 0.222 |
+
+By sampling group: the text model passed the threshold on all 48 labelled
+"model top" reviews, and only 1 of them was drafted as fake. In the random
+group (75 reviews) neither signal flagged anything, and the 2 drafted fakes
+there were missed by both.
+
+Reading: with only 5 drafted fakes the recall figures rest on very few
+reviews. The precision gap is clearer: most reviews the text model scores
+high read as ordinary, often generic praise. That fits limit 1 above (Amazon
+and GPT-2 training data, not Pakistani store reviews). It may also partly
+come from the draft labels, which mark generic praise as real unless the
+text shows a clear sign (an ad, a phone number, a pasted comparison, text
+that is only a model name); 15 borderline cases were left unsure.
 
 ## Files
 
