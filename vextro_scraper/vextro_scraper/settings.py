@@ -52,6 +52,17 @@ DOWNLOAD_DELAY = 1
 #DOWNLOADER_MIDDLEWARES = {
 #    "vextro_scraper.middlewares.VextroScraperDownloaderMiddleware": 543,
 #}
+# 429/503 wait for the store's Retry-After (vextro_scraper/rate_limit.py).
+# It sits after RetryMiddleware (550) so it sees those answers first, and
+# RetryMiddleware no longer retries them at the normal delay.
+DOWNLOADER_MIDDLEWARES = {
+    "vextro_scraper.rate_limit.RetryAfterMiddleware": 560,
+}
+RETRY_HTTP_CODES = [500, 502, 504, 522, 524, 408]
+RATE_LIMIT_MAX_RETRIES = 3
+RATE_LIMIT_DEFAULT_WAIT = 60
+RATE_LIMIT_MAX_WAIT = 180
+RATE_LIMIT_COOLDOWN_DELAY = 5
 
 # Enable or disable extensions
 # See https://docs.scrapy.org/en/latest/topics/extensions.html
