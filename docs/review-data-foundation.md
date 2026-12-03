@@ -94,6 +94,18 @@ three days of a stored one, as that stored review. `python -m
 scripts.merge_repeated_reviews` merged the old copies, keeping the oldest
 row. Run `python -m scripts.reanalyze_reviews --apply` after either script.
 
+Each PriceOye review shows five star images: filled stars are `stars.svg`,
+empty ones `lightstar.svg`. Until 3 Dec 2026 the parser counted all five, so
+every PriceOye review was stored as 5 stars (4,133 of 4,133). The parser now
+counts filled stars and marks the review `raw_metadata.rating_source =
+"filled_stars"`. Stored rows without that mark are corrected by ingestion
+itself: when the fixed parser delivers the same review (same listing,
+reviewer, text, date within three days), the stored row keeps its id and
+gets the new rating, fingerprint and `rating_corrected_from`. So the next
+PriceOye crawl repairs a database without a separate script; until then,
+PriceOye review ratings, and the rating signals of review-risk, are not
+reliable.
+
 Review parsing, fetching, validation/ingestion, and unresolved-listing failures
 flow through the existing scrape-run/error system as `review_parse_error`,
 `review_fetch_error`, `review_validation_failure`,

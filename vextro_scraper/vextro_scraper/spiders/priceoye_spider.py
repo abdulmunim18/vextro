@@ -1009,7 +1009,17 @@ class PriceoyeSpider(scrapy.Spider):
             reviewer_name = ' '.join(
                 box.css('.user-reivew-name ::text').getall()
             ).strip() or None
-            rating = len(box.css('.rating-star img.average-stars'))
+            # Every review shows five star images: filled ones are
+            # stars.svg, empty ones lightstar.svg. Counting all five rated
+            # every review 5 until 3 Dec 2026.
+            rating = sum(
+                1
+                for source in (
+                    star.attrib.get('src', '')
+                    for star in box.css('.rating-star img.average-stars')
+                )
+                if 'lightstar' not in source.lower()
+            )
             # PriceOye's reply to a review sits inside the same review box,
             # in .review-reply-wrapper, and uses the same description class.
             # Only the customer's own text is the review; the reply is kept
@@ -1054,6 +1064,9 @@ class PriceoyeSpider(scrapy.Spider):
                 'raw_metadata': {
                     'source_position': position,
                     'image_urls': review_image_urls,
+                    # Marks a rating read from filled stars only, so rows
+                    # stored before that fix can be told apart.
+                    'rating_source': 'filled_stars',
                     **(
                         {'store_reply': store_reply[:2000]}
                         if store_reply

@@ -71,6 +71,60 @@ class ReviewRepository:
         )
 
     @staticmethod
+    def find_by_fingerprint(
+        database_session: Session,
+        *,
+        platform_id: int,
+        fingerprint: str,
+    ) -> RawReview | None:
+        return database_session.scalar(
+            select(RawReview).where(
+                RawReview.platform_id == platform_id,
+                RawReview.review_fingerprint == fingerprint,
+            )
+        )
+
+    @staticmethod
+    def find_review_with_unchecked_rating(
+        database_session: Session,
+        *,
+        listing_id: int,
+        reviewer_display_name: str | None,
+        review_text: str | None,
+        reviewed_at: datetime,
+    ) -> RawReview | None:
+        """Return a stored copy of this review whose rating was misread.
+
+        Until 3 Dec 2026 the PriceOye parser counted empty star images too,
+        so it stored every review as 5 stars. Rows read by the fixed parser
+        carry ``raw_metadata.rating_source``; a row without it, for the same
+        reviewer and text within the date-shift window, is the same review
+        with the wrong rating.
+        """
+
+        if reviewer_display_name is None and review_text is None:
+            return None
+        window = timedelta(days=DATE_SHIFT_DAYS)
+        name_matches = (
+            RawReview.reviewer_display_name.is_(None)
+            if reviewer_display_name is None
+            else func.lower(RawReview.reviewer_display_name) == reviewer_display_name.lower()
+        )
+        return database_session.scalar(
+            select(RawReview)
+            .where(
+                RawReview.product_listing_id == listing_id,
+                RawReview.external_review_id.is_(None),
+                name_matches,
+                RawReview.review_text.is_not_distinct_from(review_text),
+                RawReview.reviewed_at.between(reviewed_at - window, reviewed_at + window),
+                ~RawReview.raw_metadata.has_key("rating_source"),
+            )
+            .order_by(RawReview.id)
+            .limit(1)
+        )
+
+    @staticmethod
     def insert_review(
         database_session: Session,
         *,

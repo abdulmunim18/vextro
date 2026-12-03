@@ -43,6 +43,7 @@ class ReviewService:
 
         results: list[ReviewIngestionItemResponse] = []
         created_count = 0
+        corrected_count = 0
         try:
             for item in payload.reviews:
                 fingerprint = build_review_fingerprint(
@@ -59,6 +60,20 @@ class ReviewService:
                         else None
                     ),
                 )
+                corrected = self._correct_misread_rating(
+                    database_session, payload, listing, item, fingerprint
+                )
+                if corrected is not None:
+                    corrected_count += 1
+                    results.append(
+                        ReviewIngestionItemResponse(
+                            id=corrected.id,
+                            status="duplicate",
+                            external_review_id=corrected.external_review_id,
+                            review_fingerprint=corrected.review_fingerprint,
+                        )
+                    )
+                    continue
                 shifted = (
                     self.repository.find_date_shifted_review(
                         database_session,
@@ -112,7 +127,7 @@ class ReviewService:
                     )
                 )
             # Keep derived evidence and its source reviews in one transaction.
-            if created_count:
+            if created_count or corrected_count:
                 self.repository.refresh_listing_aggregate(
                     database_session,
                     listing_id=listing.id,
@@ -136,6 +151,48 @@ class ReviewService:
             duplicate_count=len(results) - created_count,
             items=results,
         )
+
+    def _correct_misread_rating(self, database_session, payload, listing, item, fingerprint):
+        """Fix a stored review whose rating an older parser misread.
+
+        Only for items whose source marks the rating as reliable
+        (``raw_metadata.rating_source``). The stored row keeps its id, so its
+        history and analyses stay linked; rating, fingerprint and metadata
+        take the new values. Returns the corrected row, or None.
+        """
+
+        if (
+            item.external_review_id is not None
+            or not (item.raw_metadata or {}).get("rating_source")
+            or not hasattr(item.reviewed_at, "isoformat")
+        ):
+            return None
+        stored = self.repository.find_review_with_unchecked_rating(
+            database_session,
+            listing_id=listing.id,
+            reviewer_display_name=item.reviewer_display_name,
+            review_text=item.review_text,
+            reviewed_at=item.reviewed_at,
+        )
+        if stored is None:
+            return None
+        metadata = {**(stored.raw_metadata or {}), **(item.raw_metadata or {})}
+        if stored.rating != item.rating:
+            metadata["rating_corrected_from"] = stored.rating
+        clash = self.repository.find_by_fingerprint(
+            database_session, platform_id=listing.platform_id, fingerprint=fingerprint
+        )
+        if clash is not None and clash.id != stored.id:
+            # The review is already stored correctly: drop the misread copy.
+            database_session.delete(stored)
+            database_session.flush()
+            return clash
+        stored.rating = item.rating
+        stored.review_fingerprint = fingerprint
+        stored.reviewed_at = item.reviewed_at
+        stored.raw_metadata = metadata
+        database_session.flush()
+        return stored
 
     def get_product_reviews(
         self,
