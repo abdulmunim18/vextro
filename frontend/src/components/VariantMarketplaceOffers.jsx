@@ -21,6 +21,7 @@ export default function VariantMarketplaceOffers({
   selectedFields,
   showsMemory,
   sellerTrust,
+  storeTrust = {},
   priceRefresh,
 }) {
   const [expandedIds, setExpandedIds] = useState([]);
@@ -139,6 +140,7 @@ export default function VariantMarketplaceOffers({
                           ? sellerTrust[listing.seller_id] ?? null
                           : null
                       }
+                      storeTrust={storeTrust?.[normalizedCode(platform)] ?? null}
                       showsMemory={showsMemory}
                     />
                   ))}
