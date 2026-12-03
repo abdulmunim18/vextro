@@ -706,6 +706,51 @@ def infer_title_specifications(model: str | None) -> dict[str, str]:
     return inferred
 
 
+# Labels of other specification rows. A value that contains them was cut from
+# a flattened spec sheet across row boundaries (Samsung and Itel description
+# text on Daraz/Shophive): "chipset: Weight (g) CPU", "nfc: ... Form Factor
+# ... Dimension (HxWxD, mm) Weight (g) ...".
+_FOREIGN_SPEC_LABELS = re.compile(
+    r"weight \(g\)|dimension \(|form factor|resolution\s*:|chipset\s*:|"
+    r"cpu\s*:|platform\s*:|size\s*:|video playback time|internet usage time|"
+    # Flattened Markdown lists: "Exynos 2200 (International)- **GPU:** ...".
+    r"-\s*\*\*|#{3,}",
+    re.I,
+)
+_BATTERY_EVIDENCE = re.compile(r"\d\s*(?:mah|wh)\b|\bli-?(?:ion|po)\b|\bcells?\b", re.I)
+_NOT_BATTERY = re.compile(r"core|inch|resolution|ppi|chipset|android", re.I)
+
+
+def plausible_spec_value(key: str, text: str) -> str | None:
+    """Return the value if it can belong to this field, else ``None``.
+
+    Only the canonical fields in :data:`SPEC_KEY_ALIASES` are checked; other
+    marketplace rows pass through unchanged.
+    """
+
+    if key not in SPEC_KEY_ALIASES:
+        return text
+    # A label cut off on the wrong side leaves ": value".
+    text = text.lstrip(": *").strip()
+    # Keep what comes before the next row's label: "Helio G81-UltraCPU: ..."
+    # is the chipset "Helio G81-Ultra".
+    foreign = _FOREIGN_SPEC_LABELS.search(text)
+    if foreign:
+        text = text[: foreign.start()].strip(" ,.;:-*|")
+    if not re.search(r"[A-Za-z0-9]", text):
+        return None
+    if key == "bluetooth" and not re.search(r"\d|\byes\b|\bno\b", text, re.I):
+        return None
+    if key == "battery_capacity" and (
+        not _BATTERY_EVIDENCE.search(text) or _NOT_BATTERY.search(text)
+    ):
+        return None
+    if key == "nfc":
+        answer = re.match(r"(yes|no)\b", text, re.I)
+        return answer.group(1).capitalize() if answer else None
+    return text
+
+
 def normalize_specifications(
     specifications: dict[str, object] | None,
 ) -> dict[str, str]:
@@ -738,6 +783,10 @@ def normalize_specifications(
 
         if key in {"ram", "storage_capacity"}:
             text = format_capacity(capacity_gb(text)) or text
+
+        text = plausible_spec_value(key, text)
+        if text is None:
+            continue
 
         normalized.setdefault(key, text)
 
