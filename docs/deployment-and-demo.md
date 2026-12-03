@@ -121,6 +121,10 @@ python ..\scripts\restore_drill.py
   then without `-WhatIf`.
 - Let the scheduler run a full crawl of every store before the demo; the
   warehouse health score counts listings not seen for 3 days.
+- PriceOye listing ratings stored before 3 Dec show 5.0 (the old spider read
+  the whole-star structured rating). The first full PriceOye crawl by the
+  scheduler replaces them with the rating the store shows (for example 4.8),
+  so make sure it has finished before the demo.
 
 ## Demo fallback modes
 
