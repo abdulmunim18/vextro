@@ -1,0 +1,605 @@
+{
+  "seed": 11,
+  "pairs": {
+    "1": {
+      "vextro": "same",
+      "listing_id": 11759,
+      "variant_id": 10016,
+      "product_id": 3420
+    },
+    "2": {
+      "vextro": "same",
+      "listing_id": 27929,
+      "variant_id": 23787,
+      "product_id": 9153
+    },
+    "3": {
+      "vextro": "same",
+      "listing_id": 27939,
+      "variant_id": 23797,
+      "product_id": 9163
+    },
+    "4": {
+      "vextro": "same",
+      "listing_id": 25564,
+      "variant_id": 21850,
+      "product_id": 8143
+    },
+    "5": {
+      "vextro": "same",
+      "listing_id": 16759,
+      "variant_id": 13767,
+      "product_id": 4703
+    },
+    "6": {
+      "vextro": "different",
+      "listing_id": 28167,
+      "variant_id": 23924,
+      "product_id": 9272
+    },
+    "7": {
+      "vextro": "same",
+      "listing_id": 27113,
+      "variant_id": 23080,
+      "product_id": 8671
+    },
+    "8": {
+      "vextro": "different",
+      "listing_id": 16744,
+      "variant_id": 13646,
+      "product_id": 4696
+    },
+    "9": {
+      "vextro": "same",
+      "listing_id": 13892,
+      "variant_id": 11888,
+      "product_id": 4086
+    },
+    "10": {
+      "vextro": "different",
+      "listing_id": 30722,
+      "variant_id": 25386,
+      "product_id": 10180
+    },
+    "11": {
+      "vextro": "same",
+      "listing_id": 29701,
+      "variant_id": 24927,
+      "product_id": 9863
+    },
+    "12": {
+      "vextro": "different",
+      "listing_id": 29090,
+      "variant_id": 24564,
+      "product_id": 9626
+    },
+    "13": {
+      "vextro": "same",
+      "listing_id": 13915,
+      "variant_id": 11898,
+      "product_id": 4092
+    },
+    "14": {
+      "vextro": "same",
+      "listing_id": 30129,
+      "variant_id": 25136,
+      "product_id": 9973
+    },
+    "15": {
+      "vextro": "same",
+      "listing_id": 29418,
+      "variant_id": 24368,
+      "product_id": 9514
+    },
+    "16": {
+      "vextro": "same",
+      "listing_id": 31951,
+      "variant_id": 26671,
+      "product_id": 8741
+    },
+    "17": {
+      "vextro": "different",
+      "listing_id": 31533,
+      "variant_id": 13727,
+      "product_id": 4711
+    },
+    "18": {
+      "vextro": "same",
+      "listing_id": 27888,
+      "variant_id": 23747,
+      "product_id": 9115
+    },
+    "19": {
+      "vextro": "same",
+      "listing_id": 24565,
+      "variant_id": 20881,
+      "product_id": 7642
+    },
+    "20": {
+      "vextro": "same",
+      "listing_id": 30084,
+      "variant_id": 25092,
+      "product_id": 9929
+    },
+    "21": {
+      "vextro": "different",
+      "listing_id": 29844,
+      "variant_id": 24805,
+      "product_id": 9760
+    },
+    "22": {
+      "vextro": "different",
+      "listing_id": 24063,
+      "variant_id": 21924,
+      "product_id": 8169
+    },
+    "23": {
+      "vextro": "same",
+      "listing_id": 27340,
+      "variant_id": 23293,
+      "product_id": 8776
+    },
+    "24": {
+      "vextro": "same",
+      "listing_id": 29484,
+      "variant_id": 24729,
+      "product_id": 9685
+    },
+    "25": {
+      "vextro": "different",
+      "listing_id": 16752,
+      "variant_id": 13646,
+      "product_id": 4696
+    },
+    "26": {
+      "vextro": "same",
+      "listing_id": 29812,
+      "variant_id": 24785,
+      "product_id": 9740
+    },
+    "27": {
+      "vextro": "same",
+      "listing_id": 30494,
+      "variant_id": 25125,
+      "product_id": 9962
+    },
+    "28": {
+      "vextro": "different",
+      "listing_id": 29326,
+      "variant_id": 24685,
+      "product_id": 9678
+    },
+    "29": {
+      "vextro": "different",
+      "listing_id": 28945,
+      "variant_id": 24442,
+      "product_id": 9551
+    },
+    "30": {
+      "vextro": "same",
+      "listing_id": 29315,
+      "variant_id": 24659,
+      "product_id": 9665
+    },
+    "31": {
+      "vextro": "same",
+      "listing_id": 29430,
+      "variant_id": 24386,
+      "product_id": 9519
+    },
+    "32": {
+      "vextro": "same",
+      "listing_id": 25543,
+      "variant_id": 20219,
+      "product_id": 7321
+    },
+    "33": {
+      "vextro": "different",
+      "listing_id": 29836,
+      "variant_id": 24729,
+      "product_id": 9685
+    },
+    "34": {
+      "vextro": "same",
+      "listing_id": 30669,
+      "variant_id": 25351,
+      "product_id": 10145
+    },
+    "35": {
+      "vextro": "same",
+      "listing_id": 20815,
+      "variant_id": 17460,
+      "product_id": 6016
+    },
+    "36": {
+      "vextro": "same",
+      "listing_id": 27184,
+      "variant_id": 23040,
+      "product_id": 8690
+    },
+    "37": {
+      "vextro": "same",
+      "listing_id": 16660,
+      "variant_id": 13719,
+      "product_id": 4709
+    },
+    "38": {
+      "vextro": "same",
+      "listing_id": 30653,
+      "variant_id": 25421,
+      "product_id": 10215
+    },
+    "39": {
+      "vextro": "same",
+      "listing_id": 30151,
+      "variant_id": 25158,
+      "product_id": 9995
+    },
+    "40": {
+      "vextro": "same",
+      "listing_id": 30081,
+      "variant_id": 25089,
+      "product_id": 9926
+    },
+    "41": {
+      "vextro": "different",
+      "listing_id": 16576,
+      "variant_id": 13789,
+      "product_id": 4720
+    },
+    "42": {
+      "vextro": "different",
+      "listing_id": 25524,
+      "variant_id": 26537,
+      "product_id": 10840
+    },
+    "43": {
+      "vextro": "same",
+      "listing_id": 29289,
+      "variant_id": 24386,
+      "product_id": 9519
+    },
+    "44": {
+      "vextro": "different",
+      "listing_id": 32020,
+      "variant_id": 23095,
+      "product_id": 8631
+    },
+    "45": {
+      "vextro": "different",
+      "listing_id": 27992,
+      "variant_id": 23875,
+      "product_id": 9230
+    },
+    "46": {
+      "vextro": "different",
+      "listing_id": 30072,
+      "variant_id": 25128,
+      "product_id": 9965
+    },
+    "47": {
+      "vextro": "different",
+      "listing_id": 29151,
+      "variant_id": 24609,
+      "product_id": 9648
+    },
+    "48": {
+      "vextro": "different",
+      "listing_id": 29972,
+      "variant_id": 24765,
+      "product_id": 9721
+    },
+    "49": {
+      "vextro": "same",
+      "listing_id": 30741,
+      "variant_id": 25462,
+      "product_id": 10229
+    },
+    "50": {
+      "vextro": "same",
+      "listing_id": 20870,
+      "variant_id": 17514,
+      "product_id": 6032
+    },
+    "51": {
+      "vextro": "same",
+      "listing_id": 20439,
+      "variant_id": 17088,
+      "product_id": 5884
+    },
+    "52": {
+      "vextro": "different",
+      "listing_id": 20853,
+      "variant_id": 17303,
+      "product_id": 5969
+    },
+    "53": {
+      "vextro": "same",
+      "listing_id": 30276,
+      "variant_id": 25263,
+      "product_id": 10092
+    },
+    "54": {
+      "vextro": "different",
+      "listing_id": 28155,
+      "variant_id": 23991,
+      "product_id": 9338
+    },
+    "55": {
+      "vextro": "same",
+      "listing_id": 21259,
+      "variant_id": 17398,
+      "product_id": 6001
+    },
+    "56": {
+      "vextro": "different",
+      "listing_id": 30297,
+      "variant_id": 25266,
+      "product_id": 10095
+    },
+    "57": {
+      "vextro": "same",
+      "listing_id": 30751,
+      "variant_id": 25421,
+      "product_id": 10215
+    },
+    "58": {
+      "vextro": "different",
+      "listing_id": 24124,
+      "variant_id": 22172,
+      "product_id": 8312
+    },
+    "59": {
+      "vextro": "different",
+      "listing_id": 30726,
+      "variant_id": 25391,
+      "product_id": 10185
+    },
+    "60": {
+      "vextro": "same",
+      "listing_id": 29662,
+      "variant_id": 24889,
+      "product_id": 9837
+    },
+    "61": {
+      "vextro": "same",
+      "listing_id": 14506,
+      "variant_id": 9552,
+      "product_id": 3330
+    },
+    "62": {
+      "vextro": "different",
+      "listing_id": 21361,
+      "variant_id": 17258,
+      "product_id": 5953
+    },
+    "63": {
+      "vextro": "same",
+      "listing_id": 25939,
+      "variant_id": 22117,
+      "product_id": 7442
+    },
+    "64": {
+      "vextro": "same",
+      "listing_id": 29838,
+      "variant_id": 24837,
+      "product_id": 9786
+    },
+    "65": {
+      "vextro": "same",
+      "listing_id": 29991,
+      "variant_id": 25014,
+      "product_id": 9866
+    },
+    "66": {
+      "vextro": "different",
+      "listing_id": 30747,
+      "variant_id": 25377,
+      "product_id": 10171
+    },
+    "67": {
+      "vextro": "same",
+      "listing_id": 29405,
+      "variant_id": 24376,
+      "product_id": 9520
+    },
+    "68": {
+      "vextro": "same",
+      "listing_id": 16569,
+      "variant_id": 13635,
+      "product_id": 4692
+    },
+    "69": {
+      "vextro": "different",
+      "listing_id": 26835,
+      "variant_id": 22976,
+      "product_id": 8663
+    },
+    "70": {
+      "vextro": "same",
+      "listing_id": 31871,
+      "variant_id": 21396,
+      "product_id": 7889
+    },
+    "71": {
+      "vextro": "different",
+      "listing_id": 29517,
+      "variant_id": 24895,
+      "product_id": 9710
+    },
+    "72": {
+      "vextro": "same",
+      "listing_id": 16823,
+      "variant_id": 13817,
+      "product_id": 4673
+    },
+    "73": {
+      "vextro": "different",
+      "listing_id": 24541,
+      "variant_id": 20864,
+      "product_id": 7634
+    },
+    "74": {
+      "vextro": "same",
+      "listing_id": 16687,
+      "variant_id": 13734,
+      "product_id": 4708
+    },
+    "75": {
+      "vextro": "same",
+      "listing_id": 16694,
+      "variant_id": 13739,
+      "product_id": 4714
+    },
+    "76": {
+      "vextro": "same",
+      "listing_id": 31634,
+      "variant_id": 26464,
+      "product_id": 10805
+    },
+    "77": {
+      "vextro": "different",
+      "listing_id": 31574,
+      "variant_id": 17206,
+      "product_id": 5933
+    },
+    "78": {
+      "vextro": "same",
+      "listing_id": 12460,
+      "variant_id": 10713,
+      "product_id": 3644
+    },
+    "79": {
+      "vextro": "same",
+      "listing_id": 31995,
+      "variant_id": 26709,
+      "product_id": 8616
+    },
+    "80": {
+      "vextro": "different",
+      "listing_id": 28143,
+      "variant_id": 24004,
+      "product_id": 9322
+    },
+    "81": {
+      "vextro": "different",
+      "listing_id": 30461,
+      "variant_id": 25226,
+      "product_id": 10059
+    },
+    "82": {
+      "vextro": "same",
+      "listing_id": 20550,
+      "variant_id": 17199,
+      "product_id": 5929
+    },
+    "83": {
+      "vextro": "same",
+      "listing_id": 28170,
+      "variant_id": 23703,
+      "product_id": 9074
+    },
+    "84": {
+      "vextro": "different",
+      "listing_id": 30570,
+      "variant_id": 25396,
+      "product_id": 10190
+    },
+    "85": {
+      "vextro": "different",
+      "listing_id": 27006,
+      "variant_id": 26650,
+      "product_id": 8741
+    },
+    "86": {
+      "vextro": "different",
+      "listing_id": 13900,
+      "variant_id": 11411,
+      "product_id": 3916
+    },
+    "87": {
+      "vextro": "different",
+      "listing_id": 20516,
+      "variant_id": 17166,
+      "product_id": 5918
+    },
+    "88": {
+      "vextro": "different",
+      "listing_id": 13097,
+      "variant_id": 25898,
+      "product_id": 10644
+    },
+    "89": {
+      "vextro": "same",
+      "listing_id": 27375,
+      "variant_id": 23327,
+      "product_id": 8786
+    },
+    "90": {
+      "vextro": "same",
+      "listing_id": 30533,
+      "variant_id": 25351,
+      "product_id": 10145
+    },
+    "91": {
+      "vextro": "same",
+      "listing_id": 12724,
+      "variant_id": 10976,
+      "product_id": 3773
+    },
+    "92": {
+      "vextro": "same",
+      "listing_id": 27941,
+      "variant_id": 23799,
+      "product_id": 9165
+    },
+    "93": {
+      "vextro": "different",
+      "listing_id": 27218,
+      "variant_id": 23049,
+      "product_id": 8691
+    },
+    "94": {
+      "vextro": "different",
+      "listing_id": 13496,
+      "variant_id": 25932,
+      "product_id": 10653
+    },
+    "95": {
+      "vextro": "different",
+      "listing_id": 12917,
+      "variant_id": 9501,
+      "product_id": 3320
+    },
+    "96": {
+      "vextro": "same",
+      "listing_id": 20764,
+      "variant_id": 17209,
+      "product_id": 5934
+    },
+    "97": {
+      "vextro": "same",
+      "listing_id": 30685,
+      "variant_id": 25458,
+      "product_id": 10209
+    },
+    "98": {
+      "vextro": "same",
+      "listing_id": 32034,
+      "variant_id": 24008,
+      "product_id": 9294
+    },
+    "99": {
+      "vextro": "different",
+      "listing_id": 30345,
+      "variant_id": 25086,
+      "product_id": 9923
+    },
+    "100": {
+      "vextro": "same",
+      "listing_id": 28950,
+      "variant_id": 24447,
+      "product_id": 9552
+    }
+  }
+}
