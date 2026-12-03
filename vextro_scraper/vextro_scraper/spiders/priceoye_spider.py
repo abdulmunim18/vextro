@@ -83,21 +83,24 @@ class PriceoyeSpider(scrapy.Spider):
         parts = urlparse(str(product_url or '')).path.strip('/').split('/')
         return len(parts) >= 2 and parts[1].lower() in self.unbranded_slugs
 
-    def __init__(self, product_urls=None, *args, **kwargs):
+    def __init__(self, product_urls=None, product_urls_file=None, *args, **kwargs):
         """Crawl the whole catalogue, or only the product pages given.
 
         ``-a product_urls=<url>[,<url>...]`` re-reads just those phones,
         which is how the backend refreshes one product when a shopper
-        opens it. Such a run never reaches the catalogue's end, so it can
-        never be mistaken for a full crawl.
+        opens it. ``-a product_urls_file=<path>`` reads one URL per line,
+        for lists too long for a command line. Such a run never reaches
+        the catalogue's end, so it can never be mistaken for a full crawl.
         """
 
         super().__init__(*args, **kwargs)
+        parts = str(product_urls or '').split(',')
+        if product_urls_file:
+            with open(product_urls_file, encoding='utf-8') as handle:
+                parts += handle.read().split()
         self.targeted_urls = [
             url
-            for url in (
-                part.strip() for part in str(product_urls or '').split(',')
-            )
+            for url in (part.strip() for part in parts)
             if url.startswith(self.PRODUCT_URL_PREFIX)
         ]
 
