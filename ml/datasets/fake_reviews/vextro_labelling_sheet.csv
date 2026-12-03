@@ -1,0 +1,151 @@
+﻿sample_id,review_id,store,product,rating,review_date,review_text,label,note
+1,26408,priceoye,QCY Melobuds HT05 Wireless Earbuds,5,2023-10-02,Product was great well packed and the quality and features are just amazing.,real,claude-draft
+2,27252,priceoye,Nokia Power Earbuds Lite,5,2023-11-04,Excellent product and service,real,claude-draft
+3,8987,priceoye,Realme Note 70,5,2025-12-29,بہت ہی زبردست موبائل ہے جیسا دیکھا تھا ویسا ہی ہے بالکل نیو ہے گارنٹی بھی پوری ہے مار پیٹ سے بھی بہت سستا ملا ڈلیوری بھی بہت فاسٹ جو ٹائم دیا تھا اس سے بھی پہلے مل گیا ایک دن پورا میں نے یوز کیا اس کے بعد ریو دے رہا ہوں,real,"claude-draft: same text as #95, likely a repeated scrape"
+4,27107,priceoye,Nothing Buds Pro 2,5,2026-02-16,"Noise Cancelling: holds the edge in blocking engine-level noise, followed closely by sony Sound: Technics is often cited for superior, balanced, high-end audio. Comfort: CMF Pro 2 remain the standard for lightweight, long-term wear. Battery: Technics offers top-tier battery life (>12 hours with ANC).",fake,"claude-draft: pasted multi-brand comparison, not a buyer's experience"
+5,9817,priceoye,Gfive 16 Pro 2G,5,2026-08-20,The phone is was original and the packaging was good but best was it's price,real,claude-draft
+6,26349,priceoye,Audionic Airbuds 495,5,2024-09-18,Great product. Nice bass and soud quality. Delivery is fast and too secure.,real,claude-draft
+7,9585,priceoye,Sony Xperia C4 Dual,5,2019-04-15,"A slim, lightweight and compact smartphone",unsure,claude-draft: spec-sheet style phrasing
+8,15170,priceoye,Infinix Smart 20,5,2026-10-08,Good product timely delivery,real,claude-draft
+9,27561,priceoye,HP 15S-FQ5317TU Laptop 12th Gen Core i5 (8GB-512GB),5,2024-09-24,I think priceoye is a good option to buy quality product. The laptop is very good.,real,claude-draft
+10,9602,priceoye,Calme C150i,4,2026-05-05,Yes it's brand new I'm satisfied,real,claude-draft
+11,27383,priceoye,Ronin R-460 Earbuds ENC,3,2024-05-02,Guaranteed all things,real,claude-draft
+12,9789,priceoye,ZTE Nubia V80 Pro,5,2026-10-07,product is satisfactory. delivery was early.thanks,real,claude-draft
+13,26476,priceoye,Ronin R-7065 Eclipse Wireless Earbuds,5,2026-09-24,"It is the original product of Ronin, well packed and received me in time. I am using this air buds from 2 months, find sound quality",real,claude-draft
+14,27457,priceoye,Airox Bluetooth Neck Band BT06,5,2026-04-06,It's very good product if you avoid from traffic challan must use it,real,claude-draft
+15,9411,priceoye,Apple iPhone 16,5,2025-06-26,Yes Yes Yes,unsure,claude-draft: no product content
+16,9501,priceoye,Xiaomi 14,2,2024-12-02,"Terrible Camera, Considering it's Price tag , I Did A comparison with realme 5 Camera And They Had Very Small Quality Difference Realme is 25k and This Phone Is 240k And The Video Recording Quality Is Also Bad There Was Not Much Difference Between 1024p 4k and 8k Video Recording They Literally Look The Same, IF You Do A Little Zoom In ,It Shatters Video Pixels , Very Disappointing And Then The Main Screen The Icons And Interface Looks Cartoonish IDk Why , The Processer is Good But I Haven't Tried To Do Any Heavy Gaming On It Yet , I did Check It's Imei On Xiaomi official Website And They Say Its Original Product But I Don't Know Why It's Quality Is Bad Considering It's Original Price Which Stands At 340K",real,claude-draft
+17,10547,priceoye,Samsung Galaxy A27 5G,5,2026-09-20,"The Samsung A27 5G is a great phone. It offers smooth performance, a beautiful display, good camera quality, and solid battery life. Gaming performance is also good for everyday use. Overall, I’m very satisfied with the phone and would recommend it. 👍📱",unsure,"claude-draft: polished generic praise, possibly AI-written"
+18,27477,priceoye,Zero Carbon Earbuds,5,2025-12-11,The product quality is good. Battery timing is so good and sound quality very good,real,claude-draft
+19,10476,priceoye,BlackBerry Q10,5,2019-04-15,quality of display is very very poor,real,"claude-draft: same text as #117, likely a repeated scrape"
+20,26386,priceoye,Airox E6 Wireless Earbuds,5,2026-05-25,"The product is very good Delivery very quickly Mashallah it is a very good product, I am happy ♥️",real,claude-draft
+21,9177,priceoye,Tecno Spark 40 pro,5,2025-10-24,"It was my 1st experience with priceoye, and I find the website very good.. the product Techno Spark 40 pro I received today and it's very cool and nice in cheeper price than market..it is original product, and I am completely satisfied with the mobile.. Thanks priceoye.",real,claude-draft
+22,27358,priceoye,Zero Pulse Wireless Earbuds,5,2024-04-25,Airbuds quality is good but the charging case top cover built quality is not good.,real,claude-draft
+23,10066,priceoye,Huawei Y6 Pro,5,2020-10-06,Very good set Awesome buttery timing Thank you,real,claude-draft
+24,10605,priceoye,Vivo Y05,5,2026-03-05,Product quality is very good but delivery of item not good and corporate M&p.please adress this issues,real,claude-draft
+25,9762,priceoye,ZTE Blade A35,5,2025-07-07,Nyc first time order kya ta same product aye hia seal pack 💯 satisfy bs delivery tori lte hoi hia,real,claude-draft
+26,26256,priceoye,Infinix XE28 Wireless Earbuds,5,2026-07-05,"Product original, Good sound earbuds at this price. Happy buy from priceoye.",real,claude-draft
+27,27274,priceoye,Letscom TWS Earbuds D32,5,2022-10-09,That's exactly what I ordered...and fastest delivery and behavior was quite comfortable of the delivery boy. 😇,real,claude-draft
+28,26051,priceoye,Gionee JL013 V5.4 Earbuds,5,2026-09-08,"I’m really happy with these earbuds. The voice is clear and the sound quality is pretty good for the price. Delivery was also quick and everything arrived safely. Overall, a nice product and I’m satisfied with the purchase.",unsure,"claude-draft: polished generic praise, possibly AI-written"
+29,9544,priceoye,Memobile I Smart Pro,5,2026-08-16,This is my first experience buying a mobile phone from an online website and it has been a very good experience.,real,claude-draft
+30,26974,priceoye,Zero Aero Earbuds,5,2026-03-24,"Price oye Pakistan no one online market These earbuds exceeded my expectations. The sound quality is crystal clear, bass is powerful, and the battery life is impressive. Definitely worth buying.",unsure,claude-draft: template-like praise with odd prefix
+31,10302,priceoye,Huawei Nova 3i,2,2019-06-27,very disappointed with that price tag,real,claude-draft
+32,26620,priceoye,Sony WH-CH720N Wireless Headphones,5,2025-07-07,Delivered on time Great discount Original Quality,real,claude-draft
+33,24510,priceoye,Tecno Watch 3 Active,5,2026-08-21,Assalam O Alaikum MASHAALLAH 🧿 Bht Behtreen Smartwatch Tecno Watch 3 Active Good Product Thank You Tecno & Thank You PriceOye Aur Ab Apki Courier Service Bht Behtreen Hai M&P Courier Thank You So Much 🙂👍🏻,real,"claude-draft: same text as #139, likely a repeated scrape"
+34,24940,priceoye,Joyroom Fit-Life Series Calling Watch (JR-FT3 Pro),5,2023-08-12,"Everything is Better. Watch Build Quality is Very Good. Everything is in the box, nothing is missing. But i think Battery Time is not good but average. Mic Quality is Average, Speakers Good. Delivered in 36Hours. And i received pin pack Product. Thank You So Much!",real,claude-draft
+35,27334,priceoye,Lenovo GM2 Pro TWS Wireless Earbuds,5,2026-10-08,"By mistake oversightly I ordered in black while I need white color of the same product I didn't unbox it yet, can you give me favor and provide me in white color I'll return the black one.",unsure,claude-draft: not a review: exchange request
+36,22514,priceoye,Zentality Pad9,4,2026-09-03,Product is excellent but Uper to lower slide nae ho ra,real,claude-draft
+37,9534,priceoye,Qmobile QGuru Plus,5,2025-10-24,100% Genuine Product Recommended ✅,real,claude-draft
+38,31912,priceoye,OnePlus buds 3,5,2024-12-21,I suggest....to everyone close your eyes and oder from this site 🩷,real,claude-draft
+39,9584,priceoye,Sony Xperia C4 Dual,5,2019-04-15,"Fantastic loudspeaker quality for music lovers. Greater volume greater fun, and the cameras are awesome.",unsure,claude-draft: marketing-style phrasing
+40,24746,priceoye,Samsung Watch Ultra SM-L705F,5,2026-03-18,This is the first time I am using a smart watch let alone using the Samsung smart watch ultra. It's just been two days that I am using it. So far I just love it.,real,claude-draft
+41,20996,priceoye,Vivo Y11d,5,2026-10-19,"Good price, with Original packing",real,claude-draft
+42,10484,priceoye,BlackBerry Priv,5,2019-04-15,what a powerful and Innovative device,real,claude-draft
+43,10485,priceoye,BlackBerry Priv,5,2019-04-15,This is a great mobile phone. 1 camera is good but it does not have fun,real,claude-draft
+44,22449,priceoye,SEGO S Pad 4G,3,2025-06-13,Product is original But is price category m ba sye thek hi hy Order time p deliver hogaya packaging bh achi hy,real,claude-draft
+45,22530,priceoye,Xiaomi Redmi Pad 2 8/256 4G,4,2025-12-20,"Product is original and brand new 💯 I'm fully satisfied by the PriceOye team, their price range and efficient and fast delivery services. Thanks",real,claude-draft
+46,26110,priceoye,Redmi Buds 8 Lite,5,2026-02-24,Amazing Sounds quality 10/10 and the delivery is also very fast just in 3 days I mean pretty impressive 🙂‍↕️ and also the customer service is good,real,claude-draft
+47,9823,priceoye,Zentality B106,1,2025-12-19,The price was good but the barnd quality is very very very low,real,claude-draft
+48,10084,priceoye,Huawei nova 2 plus,3,2019-04-15,dose it support video record slowmotion 1080@240fps or 720p@240fp?,unsure,claude-draft: not a review: question
+49,26304,priceoye,Oraimo OTW-324S SpaceBuds Air True Wireless Earbuds,5,2026-01-11,Many 4 din use kiya ha bettry time bht achi ha call quality be price ka hisb sy best ha aur music be,real,claude-draft
+50,27106,priceoye,Nothing Buds Pro 2,5,2026-07-14,A very premium earbuds what a sound and quality i am impressed anc is just amazing worth the money,real,claude-draft
+51,26307,priceoye,Lenovo LP70 Wireless Earbuds,5,2026-09-22,Product quality is good and very useful.,real,claude-draft
+52,10233,priceoye,Google Pixel 2 XL,5,2020-01-26,i have google pixel 2 XL 4GB RAM AND 64 / SELL IN KARACHI 03218384103 condition 10 /10 PTA aprove just like brand new final price 55 k,fake,"claude-draft: sale ad with phone number, not a review"
+53,30281,daraz,Redmi A5 4 GB RAM ROM 64 Non Scanned - Non Active - PTA APPROVED,5,2026-04-24,Delivery takes given time but i need fast delivery. Well packaging was very very good.,real,"claude-draft: same text as #64, likely a repeated scrape"
+54,26546,priceoye,Redmi Buds 6 Pro,3,2025-06-18,The base and ANC are not as good as I was expecting from the latest Redmi Buds and the quality feels premium,real,claude-draft
+55,9949,priceoye,LG G4 Dual,3,2019-04-15,one looking for gaming phone can go for this only problem is there might be a battery issue,real,claude-draft
+56,24520,priceoye,Faster NERV Watch Ultra,3,2025-01-01,Decent smart watch,real,claude-draft
+57,26585,priceoye,Zero Wave Elite Earbuds,4,2026-10-25,Received on time and also a very good and original product. Good quality service.,real,claude-draft
+58,10563,priceoye,E-Tachi iPro,5,2024-03-06,Totally satisfied service across the country . The packaging of the product was too protective and most of all I received what I have placed. Trusted and recommended side . Kept me updated about any single moment of my order Thanks 😊,real,claude-draft
+59,26149,priceoye,Soundpeats Clear Wireless Earbuds,5,2024-12-27,"It's great product I am using it for about 2 months now the battery timing, charging speed and sound quality is awesome, the build quality is strong as well as it survived a few drops with case and just earbuds also however it's too scratchable.",real,claude-draft
+60,30818,priceoye,Yolo Bluetooth Calling Watch Pro,5,2024-02-28,"The products are very good and the price is very reasonable, the quality is amazing and the delivery time is very good. I am very happy with their response.",real,claude-draft
+61,10052,priceoye,Huawei Y625,4,2019-04-15,battery life and camera is good but phone will not multitask smoothly,real,claude-draft
+62,27181,priceoye,Dany Airdots 200 Curve Pro,5,2024-06-24,The sound quality is very good. And the battery backup is awesome it provides backup for about 6-8 hrs and with it's powerbank about 4-5 day. Highly Recommended.,real,claude-draft
+63,29839,priceoye,Gfive 15 Pro,5,2026-10-25,"""Bohat hi zabardast experience raha! Phone bilkul theek halat mein aur waqt par mila. Gfive 15 Pro (Golden) ki look aur quality price ke hisaab se lajawab hai. Seller aur service dono bohat achay hain, main mukammal tor par mutmain hoon. Highly recommended! Price oye "" ⭐⭐⭐⭐⭐",unsure,"claude-draft: quoted polished text with star emojis, possibly generated"
+64,30280,daraz,Redmi A5 4 GB RAM ROM 64 Non Scanned - Non Active - PTA APPROVED,5,2026-04-22,Delivery takes given time but i need fast delivery. Well packaging was very very good.,real,"claude-draft: same text as #53, likely a repeated scrape"
+65,9140,priceoye,Honor X7c,5,2026-03-18,Brand new original product. Been a loyal customer and bought a lot of devices. As always highly satisfied and will recommend to everyone.,real,claude-draft
+66,29211,priceoye,Sego Smart 20,5,2026-11-25,Thanks A lot parcel received 100percent pure quality,real,claude-draft
+67,9590,priceoye,Sony Xperia XZ,5,2019-09-05,I have a sony xperformance and I want to replace with xz if any one near pindi Islamabad can contact me only who have Sony xperia 03243411716,fake,"claude-draft: swap/sale request with phone number, not a review"
+68,9407,priceoye,Nokia 3210,5,2024-12-18,بالکل اوریجنل پروڈکٹ ہے شکریہ پرائس اؤے,real,claude-draft
+69,26050,priceoye,Gionee JL013 V5.4 Earbuds,4,2026-04-02,"3 din use karne ke baad review de raha hoon And honestly, experience kaafi acha raha Build quality decent hai, case thoda lightweight hai mene expect nahi kiya tha, lekin overall feel acha hai Sound quality surprisingly bohat premium hai especially iss price range mein, definitely better than local clone Apple AirPods. Bass bhi acha hai, mic clear hai calling ke liye, aur battery timing bhi achi Main personally iss product se kaafi satisfied hoon 👍 Aur sab se best cheez delivery sirf 2 din mein mil gayi, jo ke kaafi fast hai. Agar aap earbuds ya koi bhi accessories lene ka soch rahe ho aur confuse ho ke kis website se lo, to PriceOye definitely ek reliable option hai.",real,claude-draft
+70,26383,priceoye,Airox E6 Wireless Earbuds,4,2026-07-14,Product is good Delivery is fast Quality is good also Recommend,real,claude-draft
+71,30097,priceoye,Tecno Camon 50 Pro,5,2026-09-25,"Each and Everything is fine.. Mobile, Packing and all Others. Just Delivery was delayed 2 days.",real,claude-draft
+72,9226,priceoye,Xiaomi Redmi Note 14,4,2025-08-25,It's really nice.I have no words to explain. Delivery is very fast. I received my parcel earlier than expected date.,real,claude-draft
+73,30802,priceoye,Xiaomi Smart Band 11,5,2026-11-26,Good product. Good price. Delivered in one day after confirmation of order. Good packaging. Product is good for now.,real,claude-draft
+74,27092,priceoye,Ronin R-3510 Cord Wireless Neckband,4,2026-10-11,"I liked the neckband, and the color is nice too. I just hope the battery life is good as well. I recommend it, as long as there are no battery issues.",real,claude-draft
+75,10236,priceoye,Google Pixel 2 XL,5,2019-04-15,"Screen is bright, have to set just around 40% even in the middle of the day.",real,claude-draft
+76,24715,priceoye,Zero Armour Smart Watch,5,2024-05-24,"Great product, great quality.",real,claude-draft
+77,26130,priceoye,Zero Wave Pro Earbuds,5,2025-04-03,Very good price and the quality of product is very premium and 100% recommended,real,claude-draft
+78,26597,priceoye,Zero Gravity Earbuds,4,2026-05-04,"Delivery was too late, but product is superb in this price, quality buht achi hai.",real,claude-draft
+79,24743,priceoye,Huawei Watch Gt6 Pro,5,2026-07-01,The product was of good quality. It was well-packed and original. The price was good.,real,claude-draft
+80,8981,priceoye,Itel A100,5,2026-02-15,Brand new received. Cheaper than market price. Everything is good and satisfactory.,real,claude-draft
+81,24847,priceoye,Zero Ultra Rugged Defender,5,2023-10-03,بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ هَٰذَا مِن فَضْلِ رَبِّي Mashallah La Quwwata Illa Billah ماشاء الله لا ولا قوة إلا,unsure,"claude-draft: religious text only, no product content"
+82,27267,priceoye,Mibro Earbuds 2,5,2023-02-05,Very good customer experience,real,claude-draft
+83,26528,priceoye,Lenovo Lecoo EW322 TWS Wireless Earbuds,5,2026-10-04,The product is very good. And the experience is very excellent.,real,claude-draft
+84,9155,priceoye,Calme 4G Music,3,2025-12-20,Good service I like price oye Seal pack mobile received,real,claude-draft
+85,9333,priceoye,Oppo Reno 15F,5,2026-10-01,Best price Original product 7th phone order Awesome customer service On time delivery Best packaging,real,claude-draft
+86,30906,priceoye,Yolo Fortuner Calling Smart Watch,3,2023-10-15,Back glass of watch has a lot of scratches and slightly bit crack,real,claude-draft
+87,27048,priceoye,Aukey TWS Wireless Earbuds (EP-T25),4,2023-01-02,"The earbuds are exceptionally good, the base is also normal , one I must add the case battery capacity is 350mAh",real,claude-draft
+88,26215,priceoye,Zero Storm Headphones,4,2026-04-06,"Its quality is also very good, and the playtime is also very long. The charging time is good, it gives a good backup, and it's very good in terms of sound.",real,claude-draft
+89,9345,priceoye,Xiaomi Poco C85,5,2026-09-20,Good price Timely Deliver Overall Good Service,real,claude-draft
+90,28303,friendshome,PANASONIC 1.5 TON INVERTER AC Model CS-UE18XKF-9,5,2024-08-15,PANASONIC 1.5 TON INVERTER AC Model CS-18XKF-9,fake,claude-draft: text is only the model name; same as #127
+91,26272,priceoye,Zero Wave Z-850 Earbuds,5,2024-04-01,Very Good product,real,claude-draft
+92,26422,priceoye,Sony Wireless Noise Cancelling Headphones WH-1000XM4,5,2022-12-26,"It's the best pair of headphones I own and I've wanted to buy it for a long time and now finally that I did I don't regret it one bit and the price is worth it, it may seem a little too much but it's worth it trust me",real,claude-draft
+93,10587,priceoye,Tecno Spark 50,5,2026-05-10,Original product Original company packed Best price in market. Order delivered next day of order,real,"claude-draft: same text as #121, likely a repeated scrape"
+94,27013,priceoye,Anker (A3959H11) Soundcore R50i NC,5,2026-04-24,"I'm always a fan of Anker soundcore series... And this earbuds are awesome the sound, beat and quality is topnotch and its ANC is really nice. I am very happy with this pirchase",real,claude-draft
+95,8984,priceoye,Realme Note 70,5,2025-10-17,بہت ہی زبردست موبائل ہے جیسا دیکھا تھا ویسا ہی ہے بالکل نیو ہے گارنٹی بھی پوری ہے مار پیٹ سے بھی بہت سستا ملا ڈلیوری بھی بہت فاسٹ جو ٹائم دیا تھا اس سے بھی پہلے مل گیا ایک دن پورا میں نے یوز کیا اس کے بعد ریو دے رہا ہوں,real,"claude-draft: same text as #3, likely a repeated scrape"
+96,9477,priceoye,Itel City 200,4,2026-06-22,Price was increased when too much when purchased on instalment. But device is good.,real,claude-draft
+97,8931,priceoye,SEGO NEO 20,4,2026-08-18,اس قیمت میں اور کیا چاہیے بہتا جا ہے,real,claude-draft
+98,10354,priceoye,Huawei Y9 Prime (2019),5,2020-03-23,I have been using this phone for a couple of days and I just can have enough of this beast,real,claude-draft
+99,9151,priceoye,Itel Muzik 400 pro,1,2026-02-11,Product is very Original,real,claude-draft
+100,26394,priceoye,Anker Soundcore P25i Earbuds,5,2026-06-02,Good price. The earbuds themselves are good. Lightweight and long battery life. Just wish that that they had more bass.,real,claude-draft
+101,10103,priceoye,Huawei Y7 2018,5,2019-06-13,This phone has potential. However there is very little space on the phone.,real,claude-draft
+102,27283,priceoye,Letscom TWS Earbuds T18,5,2024-02-01,Used these earbuds for a long time and they are working very well,real,claude-draft
+103,9879,priceoye,OnePlus 3,3,2019-04-15,phone very lagging,real,claude-draft
+104,9040,priceoye,Honor X6c,5,2025-10-29,"Absolutely Satisfied by service of Priceoye. Everything was good and the Phone arrived in very short time. Really good phone for the price. AI features work great. The camera is really amazing for this, and the selfie camera is nice in good lighting. Battery life is awesome, and the software feels smooth. The look and feel are really premium — I was honestly impressed. Best phone in this price range.",unsure,"claude-draft: polished all-aspects praise, possibly AI-written"
+105,27031,priceoye,Audionic Wireless Airbuds 425,5,2025-12-02,"Assalamu Alaikum, yes, it was completely original. This was completely new. Original paaked I am very happy with this atom of yours. Whatever you send, you send 100% of it. There is no double digit in it.",real,claude-draft
+106,13561,priceoye,Apple Iphone 17 Pro,5,2026-10-08,"Amazing service ♥️ We do not get to see such reliable services in Pakistan, but priceoye is genuinely trusted and has the most satisfactory customer service.",real,claude-draft
+107,28959,priceoye,Faywa Lite 4G,5,2026-11-07,Very fast delivery. Thanks priceoye,real,claude-draft
+108,10461,priceoye,AllCall Shine 12 Pro,5,2025-05-06,Very good product,real,claude-draft
+109,31326,priceoye,Anker Soundcore P40i Earbuds,5,2026-11-25,"100% original product at a very reasonable price compared to the local market. The rider was also very polite and delivered on time. Highly recommended!""",real,claude-draft
+110,32193,priceoye,Redmi Buds 8,5,2026-11-19,"100% satisfied with the product, would love to recommend to others.",real,claude-draft
+111,28296,friendshome,GREE 1.0 TON INVERTER AC Model GS-12PITH11G,4,2026-08-03,Quality product and good service.,real,claude-draft
+112,9987,priceoye,KXD Classic core A07,4,2025-02-09,"The product was original, New and also satisfied with price... #ThankU #PriceOye",real,claude-draft
+113,8935,priceoye,REMAXX R105,5,2022-11-10,ماشاءالله تمام بهترين پروڊڪٽ آ,real,claude-draft
+114,10013,priceoye,Huawei Enjoy 9,4,2019-07-02,dikhne me acha hai price kya iss ki?,unsure,claude-draft: not a review: question
+115,27410,priceoye,Ronin Wireless Mini POD (R-590),5,2023-02-14,The product is really good. Very impressed by the packaging by ronin. Timely delivered by priceoye. Loved the product 😍,real,claude-draft
+116,27437,priceoye,Ronin Gamers Earpods (R-860),5,2023-01-30,Ya mera Pehla Experience tha Price oye p but behtreen Service h 2 din ma hi order mil gya mere khayal se pakistan ma most trust service h q k Jo bhi order do tasli se milta h or Ronin R860 best quality bass aik dam jhakas 😁 zabardast 💙🥀 Thanks Price Oye,real,claude-draft
+117,30137,priceoye,BlackBerry Q10,2,2026-10-20,quality of display is very very poor,real,"claude-draft: same text as #19, likely a repeated scrape"
+118,9880,priceoye,OnePlus 3,3,2019-04-15,Battery backup is worst,real,claude-draft
+119,10023,priceoye,Huawei Nova 3,1,2019-04-15,"very very slow phone trust me, I had a very stupid experience using it",real,claude-draft
+120,31199,priceoye,Lenovo Lecoo EW322 TWS Wireless Earbuds,5,2026-11-25,Exactly the same product that I ordered the quality is really good the touch response of the buds is quiet impressive and the sound is also good and if there’s a problem I’ll let you guys know,real,claude-draft
+121,10586,priceoye,Tecno Spark 50,5,2026-06-24,Original product Original company packed Best price in market. Order delivered next day of order,real,"claude-draft: same text as #93, likely a repeated scrape"
+122,30753,priceoye,Zero Legacy Smartwatch,5,2026-11-28,that's a good one very good display also have a pretty sound original product,real,claude-draft
+123,32237,priceoye,GRESSO 4sim,5,2026-11-26,"Masha Allah, the service is great, the price is reasonable and the product is also very good, highly recommended.",real,claude-draft
+124,28652,priceoye,Xiaomi 17T,5,2026-11-05,"Received the product on time, and looks to be working fine. Posting the review only a few hours after having received the phone",real,claude-draft
+125,10441,priceoye,Honor X9d,5,2026-04-27,"Brand new, original product at an unbeatable price! Arrived well-packaged and exactly as described. Very satisfied with this purchase. Highly recommend!",unsure,"claude-draft: template-like praise, possibly AI-written"
+126,27222,priceoye,Baseus True Wireless Earphones WM01 Plus,5,2024-08-19,"Original product with cleanse package. The only problem is, it didn't arrive on required time",real,claude-draft
+127,28302,friendshome,PANASONIC 1.5 TON INVERTER AC Model CS-UE18XKF-9,5,2025-01-12,PANASONIC 1.5 TON INVERTER AC Model CS-18XKF-9,fake,claude-draft: text is only the model name; same as #90
+128,9392,priceoye,Xiaomi Redmi A5,5,2025-07-10,Zabardast product 100% original product PTA Approved product Amazing packaging Fast delivery Service i really like it excellent product original Xiaomi redmi A5 product,real,claude-draft
+129,27091,priceoye,Anker Soundcore A25i Wireless Earbuds,5,2025-05-31,The product is satisfactory. The sound quality is good. Mic also works fine.,real,claude-draft
+130,9722,priceoye,Vgo Tel Onyx 3,5,2026-10-02,Original product. Can handle daily task easily,real,claude-draft
+131,9251,priceoye,Calme 4g Sharp,5,2026-08-04,Product quality is very good and original products,real,claude-draft
+132,22423,priceoye,Dany Signature S8,5,2023-07-13,PTA approve required after three months good for students,real,claude-draft
+133,24547,priceoye,Zero Jewel Pro Smartwatch,5,2026-08-31,Wow what a great experience with priceoye. It's to amazing original quality and it's also cheaper than their own website,real,claude-draft
+134,10082,priceoye,Huawei P10 Plus,4,2019-04-15,the battery life is also great on this phone as it lasts for a day easily on extensive usage.,unsure,claude-draft: reads like an excerpt from a published review
+135,27235,priceoye,Faster True Wireless Noise Reduction Earbuds (E20),5,2022-09-26,I buy this product from priceoye.pk It's a good decision to buy the quality of product is very good and the performance of product is also good. Thankyou,real,claude-draft
+136,30907,priceoye,G-TiDE R1 Smart Watch,5,2022-12-01,"It was a nice experience, watch is so nice 🖤",real,claude-draft
+137,9832,priceoye,Philips Fun 100,5,2025-10-27,Good phone in this price Priceoye Good service Original product.,real,claude-draft
+138,27545,priceoye,Lenovo ThinkBook 16 G7 Ryzen 5-7533HS (16GB-512GB SSD),5,2026-01-18,"Alhamdulillah, I am happy that my parcel was received within the given time and I hope that it is an original product of the company. I'm satisfied.",real,claude-draft
+139,24509,priceoye,Tecno Watch 3 Active,5,2026-09-06,Assalam O Alaikum MASHAALLAH 🧿 Bht Behtreen Smartwatch Tecno Watch 3 Active Good Product Thank You Tecno & Thank You PriceOye Aur Ab Apki Courier Service Bht Behtreen Hai M&P Courier Thank You So Much 🙂👍🏻,real,"claude-draft: same text as #33, likely a repeated scrape"
+140,27029,priceoye,Audionic Wireless Airbuds 425,5,2024-02-23,"It was my first experience at Selection , i was totally confused but after receiving my parcel feeling so glad �Audionic Wireless Airbuds 425 is too good���",real,claude-draft
+141,9542,priceoye,Sony Xperia sola,4,2019-04-15,display works fine under sunlight condition,real,claude-draft
+142,9143,priceoye,Honor X7c,5,2026-02-20,Original product with special price,real,claude-draft
+143,9609,priceoye,Me Mobile Cammando,5,2026-04-01,Very nice ND well packed packing highly recommended end mobile is so good loud sound ...,real,claude-draft
+144,27042,priceoye,Mpow MX1 True Wireless Earbuds,5,2024-07-08,very nice product i order (1 more ) quality very good call quality is very nice also price reasonable also,real,claude-draft
+145,24611,priceoye,Huawei Band 10,5,2025-08-12,This band 10 is good. It's an original product. It's working really well.,real,claude-draft
+146,10317,priceoye,Huawei Y5 lite 2018,3,2019-06-18,2019 me ye phone mazak se kam nahi,real,claude-draft
+147,9867,priceoye,OnePlus 6T McLaren,5,2019-04-15,The display is quite bright and vivid resulting in immense viewing experience.,unsure,claude-draft: reads like an excerpt from a published review
+148,24827,priceoye,Zero Flex Smart Watch,4,2024-05-13,the product is good. the build quality is okay. the straps are good breathable material. the watch coupled with the app is perfect. the display is also good,real,claude-draft
+149,27567,priceoye,Apple MacBook Neo 13-inch,5,2026-08-11,Awesome. Too much satisfied with product quality authenticity level 💯,real,claude-draft
+150,31149,priceoye,Lenovo ThinkPlus LP51 Pro ANC TWS Wireless Bluetooth Earbuds,5,2026-11-25,Very good 👍 priceoy best platform earbuds bht achi ha original ha,real,claude-draft
