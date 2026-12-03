@@ -363,6 +363,7 @@ PRICEOYE_PRODUCT_HTML = """
     <li><a><div class="title"><div class="color-name">Torino Black</div></div></a></li>
   </ul>
 </div></div>
+<div class="rating-points">4.6</div><span> | </span><div class="rating-count">31 Reviews </div>
 <img class="main-product-img" src="/images/note-60-pro.webp" />
 <script>var variantData = {"product_availability":"Out Of Stock"};</script>
 </body></html>
@@ -413,10 +414,26 @@ def test_priceoye_prefers_its_own_structured_offer():
     assert item["brand"] == "Infinix"
 
 
-def test_priceoye_reads_the_structured_review_aggregate():
-    """Rating and review count come from the product page, not /reviews."""
+def test_priceoye_reads_the_rating_the_page_shows():
+    """The visible 4.6 wins over the structured block's rounded 5."""
 
     item = priceoye_item()
+
+    assert item["rating"] == 4.6
+    assert item["review_count"] == 31
+
+
+def test_priceoye_falls_back_to_the_structured_review_aggregate():
+    """Without the visible summary the structured aggregate is used."""
+
+    response = priceoye_product_response()
+    body = PRICEOYE_PRODUCT_HTML.replace(
+        '<div class="rating-points">4.6</div><span> | </span><div class="rating-count">31 Reviews </div>',
+        "",
+    )
+    response = response.replace(body=body.encode("utf-8"))
+    response.meta["item"] = {"platform": "PriceOye", "model": "Infinix Note 60 Pro (8GB-256GB)"}
+    item = list(PriceoyeSpider().parse_product(response))[0]
 
     assert item["rating"] == 5.0
     assert item["review_count"] == 38

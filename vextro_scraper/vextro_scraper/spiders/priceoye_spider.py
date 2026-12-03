@@ -525,8 +525,24 @@ class PriceoyeSpider(scrapy.Spider):
         return current_price, original_price
 
     @staticmethod
-    def extract_rating(product):
-        """Return ``(rating, review_count)`` from the structured aggregate."""
+    def extract_rating(product, response=None):
+        """Return ``(rating, review_count)`` as the product page shows them.
+
+        The visible summary ("4.8 | 56 Reviews") comes first: the
+        structured aggregate rounds the rating to a whole star (ratingValue
+        5 on a page that shows 4.8), which made almost every PriceOye
+        listing look perfect. The structured block is the fallback.
+        """
+
+        if response is not None:
+            shown_rating = parse_rating(
+                response.css('.rating-points::text').get()
+            )
+            shown_count = parse_count(
+                response.css('.rating-count::text').get()
+            )
+            if shown_rating is not None and shown_count:
+                return shown_rating, shown_count
 
         aggregate = (product or {}).get('aggregateRating')
 
@@ -637,7 +653,7 @@ class PriceoyeSpider(scrapy.Spider):
         item['original_price'] = original_price
 
         # 2. Review aggregate published alongside the offer.
-        rating, review_count = self.extract_rating(product)
+        rating, review_count = self.extract_rating(product, response)
         item['rating'] = rating
         item['review_count'] = review_count
 
