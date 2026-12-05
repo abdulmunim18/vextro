@@ -83,21 +83,24 @@ class PriceoyeSpider(scrapy.Spider):
         parts = urlparse(str(product_url or '')).path.strip('/').split('/')
         return len(parts) >= 2 and parts[1].lower() in self.unbranded_slugs
 
-    def __init__(self, product_urls=None, *args, **kwargs):
+    def __init__(self, product_urls=None, product_urls_file=None, *args, **kwargs):
         """Crawl the whole catalogue, or only the product pages given.
 
         ``-a product_urls=<url>[,<url>...]`` re-reads just those phones,
         which is how the backend refreshes one product when a shopper
-        opens it. Such a run never reaches the catalogue's end, so it can
-        never be mistaken for a full crawl.
+        opens it. ``-a product_urls_file=<path>`` reads one URL per line,
+        for lists too long for a command line. Such a run never reaches
+        the catalogue's end, so it can never be mistaken for a full crawl.
         """
 
         super().__init__(*args, **kwargs)
+        parts = str(product_urls or '').split(',')
+        if product_urls_file:
+            with open(product_urls_file, encoding='utf-8') as handle:
+                parts += handle.read().split()
         self.targeted_urls = [
             url
-            for url in (
-                part.strip() for part in str(product_urls or '').split(',')
-            )
+            for url in (part.strip() for part in parts)
             if url.startswith(self.PRODUCT_URL_PREFIX)
         ]
 
@@ -522,8 +525,24 @@ class PriceoyeSpider(scrapy.Spider):
         return current_price, original_price
 
     @staticmethod
-    def extract_rating(product):
-        """Return ``(rating, review_count)`` from the structured aggregate."""
+    def extract_rating(product, response=None):
+        """Return ``(rating, review_count)`` as the product page shows them.
+
+        The visible summary ("4.8 | 56 Reviews") comes first: the
+        structured aggregate rounds the rating to a whole star (ratingValue
+        5 on a page that shows 4.8), which made almost every PriceOye
+        listing look perfect. The structured block is the fallback.
+        """
+
+        if response is not None:
+            shown_rating = parse_rating(
+                response.css('.rating-points::text').get()
+            )
+            shown_count = parse_count(
+                response.css('.rating-count::text').get()
+            )
+            if shown_rating is not None and shown_count:
+                return shown_rating, shown_count
 
         aggregate = (product or {}).get('aggregateRating')
 
@@ -634,7 +653,7 @@ class PriceoyeSpider(scrapy.Spider):
         item['original_price'] = original_price
 
         # 2. Review aggregate published alongside the offer.
-        rating, review_count = self.extract_rating(product)
+        rating, review_count = self.extract_rating(product, response)
         item['rating'] = rating
         item['review_count'] = review_count
 
@@ -982,6 +1001,10 @@ class PriceoyeSpider(scrapy.Spider):
             f'Unsupported PriceOye review date: {normalized[:80]!r}'
         )
 
+    @staticmethod
+    def _joined_text(parts):
+        return ' '.join(part.strip() for part in parts if part.strip()) or None
+
     def parse_reviews(self, response, external_listing_id):
         review_boxes = response.css('.review-box')
         aggregate_text = ' '.join(
@@ -1005,14 +1028,31 @@ class PriceoyeSpider(scrapy.Spider):
             reviewer_name = ' '.join(
                 box.css('.user-reivew-name ::text').getall()
             ).strip() or None
-            rating = len(box.css('.rating-star img.average-stars'))
-            review_text = ' '.join(
-                part.strip()
-                for part in box.css(
-                    '.user-reivew-description ::text'
-                ).getall()
-                if part.strip()
-            ) or None
+            # Every review shows five star images: filled ones are
+            # stars.svg, empty ones lightstar.svg. Counting all five rated
+            # every review 5 until 3 Dec 2026.
+            rating = sum(
+                1
+                for source in (
+                    star.attrib.get('src', '')
+                    for star in box.css('.rating-star img.average-stars')
+                )
+                if 'lightstar' not in source.lower()
+            )
+            # PriceOye's reply to a review sits inside the same review box,
+            # in .review-reply-wrapper, and uses the same description class.
+            # Only the customer's own text is the review; the reply is kept
+            # apart so it never counts as review wording.
+            review_text = self._joined_text(box.xpath(
+                './/*[contains(concat(" ", normalize-space(@class), " "),'
+                ' " user-reivew-description ")]'
+                '[not(ancestor::*[contains(concat(" ",'
+                ' normalize-space(@class), " "), " review-reply-wrapper ")])]'
+                '//text()'
+            ).getall())
+            store_reply = self._joined_text(box.css(
+                '.review-reply-wrapper .user-reivew-description ::text'
+            ).getall())
             date_text = ' '.join(
                 box.css('.review-date ::text').getall()
             ).strip()
@@ -1043,6 +1083,14 @@ class PriceoyeSpider(scrapy.Spider):
                 'raw_metadata': {
                     'source_position': position,
                     'image_urls': review_image_urls,
+                    # Marks a rating read from filled stars only, so rows
+                    # stored before that fix can be told apart.
+                    'rating_source': 'filled_stars',
+                    **(
+                        {'store_reply': store_reply[:2000]}
+                        if store_reply
+                        else {}
+                    ),
                 },
             })
 

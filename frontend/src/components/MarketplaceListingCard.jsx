@@ -34,18 +34,18 @@ export function SellerTrustBadge({ trust }) {
 
     return (
       <span
-        className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-bold text-slate-500"
+        className="inline-block rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-bold text-slate-500"
         title={reason}
       >
         Seller trust:{" "}
-        {notCalculated ? "not calculated yet" : "not enough evidence"}
+        {notCalculated ? "not calculated yet" : "not enough reviews"}
       </span>
     );
   }
 
   return (
     <span
-      className={`rounded-full border px-2.5 py-0.5 text-[10px] font-black ${
+      className={`inline-block rounded-xl border px-2.5 py-0.5 text-[10px] font-black ${
         TRUST_STYLES[trust.trust_level] ?? TRUST_STYLES.moderate
       }`}
       title={[
@@ -60,11 +60,55 @@ export function SellerTrustBadge({ trust }) {
   );
 }
 
+const COMPONENT_LABELS = {
+  customer_rating: "customer rating",
+  review_integrity: "review integrity",
+  data_freshness: "data freshness",
+};
+
+// Store Trust Index of a store that sells the item itself (no separate
+// seller). It is VEXTRO's estimate, so the badge says so.
+export function StoreTrustBadge({ trust }) {
+  if (!trust) {
+    return null;
+  }
+
+  if (trust.trust_score === null) {
+    return (
+      <span
+        className="inline-block rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-bold text-slate-500"
+        title={trust.reasons?.[0] || "Not enough data for this store yet."}
+      >
+        Store trust: not enough data
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`inline-block rounded-xl border px-2.5 py-0.5 text-[10px] font-black ${
+        TRUST_STYLES[trust.trust_level] ?? TRUST_STYLES.moderate
+      }`}
+      title={[
+        trust.label,
+        ...Object.entries(trust.components ?? {}).map(
+          ([name, value]) => `${COMPONENT_LABELS[name] ?? name} ${value}/100`,
+        ),
+        ...(trust.reasons ?? []).slice(0, 1),
+      ].join(" · ")}
+    >
+      Store trust: {TRUST_LABELS[trust.trust_level] ?? trust.trust_level} ·{" "}
+      {trust.trust_score}/100
+    </span>
+  );
+}
+
 function MarketplaceListingCard({
   listing,
   productName,
   platformName,
   sellerTrust = null,
+  storeTrust = null,
   isLowest,
   showsMemory = true,
 }) {
@@ -253,6 +297,10 @@ function MarketplaceListingCard({
             ) : null}
 
             <SellerTrustBadge trust={sellerTrust} />
+
+            {listing.seller_id == null ? (
+              <StoreTrustBadge trust={storeTrust} />
+            ) : null}
 
             {/* Stars run from 1 to 5, so a zero means nobody has rated
                 the offer yet, not that it was rated badly. */}

@@ -69,7 +69,8 @@ function HomePage() {
             </h1>
 
             <p className="mt-5 max-w-2xl text-base leading-7 text-vextro-muted sm:text-lg sm:leading-8">
-              Search products across Daraz, PriceOye and Shophive, spot the lowest
+              Search products across Daraz, PriceOye, Shophive, Telemart, Jalal
+              Electronics and Friends Home, spot the lowest
               price and track the deals that matter to you.
             </p>
 

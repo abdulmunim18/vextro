@@ -10,7 +10,7 @@ import { getMarketplaceDestination } from "../utils/marketplaceDestination";
 import { formatWarranty } from "../utils/productDisplay";
 import { formatTimeAgo } from "../utils/smeDashboard";
 import MarketplaceMark from "./MarketplaceMark";
-import { SellerTrustBadge } from "./MarketplaceListingCard";
+import { SellerTrustBadge, StoreTrustBadge } from "./MarketplaceListingCard";
 import { SMEDialog, SMEInfo } from "./SMEDashboardParts";
 import SMEIcon from "./SMEIcon";
 
@@ -199,6 +199,7 @@ export default function OfferComparison({
   optionText,
   platforms,
   sellerTrust,
+  storeTrust = {},
   priceRefresh,
   unconfirmed,
 }) {
@@ -432,9 +433,16 @@ export default function OfferComparison({
                         ) : null}
                       </span>
                       {listing.seller_id === null ? (
-                        <span className="text-[11px] text-(--sme-muted)">
-                          Sold by the store
-                        </span>
+                        <>
+                          <span className="block text-[11px] text-(--sme-muted)">
+                            Sold by the store
+                          </span>
+                          <span className="mt-1 inline-block">
+                            <StoreTrustBadge
+                              trust={storeTrust[String(platform.code).toLowerCase()]}
+                            />
+                          </span>
+                        </>
                       ) : (
                         <span className="mt-1 inline-block">
                           <SellerTrustBadge

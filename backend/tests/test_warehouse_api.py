@@ -154,3 +154,20 @@ def test_warehouse_data_audit(admin: dict[str, str]):
     assert set(metrics["data_health"]).issuperset(
         {"health_score_percentage", "status"}
     )
+
+
+def test_health_score_counts_stale_listings_and_an_idle_scheduler():
+    from app.api.routes.warehouse import SCHEDULER_IDLE_PENALTY, compute_health_score
+
+    # 10 of 100 listings have a problem (stale counts as one), scheduler ran 2h ago.
+    assert compute_health_score(total_listings=100, issue_count=10, hours_since_scheduler_run=2) == 90.0
+    # Same data, but no scheduled crawl for two days, or never.
+    assert compute_health_score(total_listings=100, issue_count=10, hours_since_scheduler_run=48) == 90.0 - SCHEDULER_IDLE_PENALTY
+    assert compute_health_score(total_listings=100, issue_count=10, hours_since_scheduler_run=None) == 90.0 - SCHEDULER_IDLE_PENALTY
+    assert compute_health_score(total_listings=0, issue_count=0, hours_since_scheduler_run=1) == 100.0
+    assert compute_health_score(total_listings=10, issue_count=30, hours_since_scheduler_run=None) == 0.0
+
+
+def test_metrics_report_freshness(admin: dict[str, str]):
+    health = client.get("/api/v1/warehouse/metrics", headers=admin).json()["data_health"]
+    assert {"stale_available_listings_count", "hours_since_scheduler_run", "scheduler_idle"} <= set(health)

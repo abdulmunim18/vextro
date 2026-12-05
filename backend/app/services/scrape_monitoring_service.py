@@ -23,6 +23,28 @@ from app.schemas.scrape_monitoring import (
 
 logger = logging.getLogger(__name__)
 
+# A crawl that finds far fewer items than the same spider usually does has
+# most likely met a changed page layout (selectors no longer match).
+LAYOUT_BASELINE_RUNS = 5
+LAYOUT_MIN_BASELINE_RUNS = 3
+LAYOUT_DROP_SHARE = 0.3
+
+
+def layout_change_note(items_discovered: int, previous_counts: list[int], error_summary: str | None) -> str | None:
+    """Explain a sharp drop in items, unless the store rate-limited us."""
+
+    if len(previous_counts) < LAYOUT_MIN_BASELINE_RUNS:
+        return None
+    if error_summary and "rate_limited" in error_summary:
+        return None
+    usual = sorted(previous_counts)[len(previous_counts) // 2]
+    if items_discovered >= usual * LAYOUT_DROP_SHARE:
+        return None
+    return (
+        f"Possible layout change: found {items_discovered} items, "
+        f"usually about {usual}. Check the spider's selectors."
+    )
+
 
 class ScrapeMonitoringService:
     def __init__(
@@ -244,6 +266,25 @@ class ScrapeMonitoringService:
                 run_status = "partial"
             else:
                 run_status = "completed"
+
+            layout_suspect = False
+            # Only full catalogue crawls are compared: a run for a few
+            # product URLs finds few items by design.
+            if run_status != "failed" and run.trigger_type != "on_demand" and payload.full_crawl:
+                note = layout_change_note(
+                    payload.items_discovered,
+                    self.repository.recent_completed_item_counts(
+                        database_session,
+                        run,
+                        limit=LAYOUT_BASELINE_RUNS,
+                    ),
+                    error_summary,
+                )
+                if note:
+                    logger.warning("scrape.layout_change run_id=%s %s", run.id, note)
+                    run_status = "partial"
+                    layout_suspect = True
+                    error_summary = f"{note} {error_summary}" if error_summary else note
             self.repository.finalize_run(
                 run,
                 status=run_status,
@@ -259,7 +300,9 @@ class ScrapeMonitoringService:
                 reviews_added=payload.reviews_added,
                 error_summary=self._sanitize_text(error_summary),
             )
-            if payload.full_crawl and run_status != "failed":
+            # A run that probably misread the pages proves nothing about
+            # which listings are gone.
+            if payload.full_crawl and run_status != "failed" and not layout_suspect:
                 self._retire_unseen_listings(database_session, run)
             database_session.commit()
             database_session.refresh(run)

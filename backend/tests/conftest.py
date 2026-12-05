@@ -64,6 +64,12 @@ def stub_auth_email_delivery(monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep tests deterministic without contacting external services."""
 
     monkeypatch.setattr(settings, "assistant_ai_enabled", False)
+    # Review-risk scores must not depend on whether a local model file exists.
+    # Tests that need the text model replace this again.
+    monkeypatch.setattr(
+        "app.services.review_analysis_service.ReviewAnalysisService.score_texts",
+        staticmethod(lambda _texts: None),
+    )
 
     monkeypatch.setattr(
         "app.services.auth_service.generate_email_otp",

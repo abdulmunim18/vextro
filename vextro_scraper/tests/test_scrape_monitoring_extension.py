@@ -390,3 +390,22 @@ def test_a_failed_review_page_does_not_spoil_a_full_crawl():
     )
 
     assert payload['full_crawl'] is True
+
+
+def test_a_store_rate_limit_is_named_in_the_run_summary():
+    from scrapy.statscollectors import MemoryStatsCollector
+    from scrapy.utils.test import get_crawler
+
+    session = RecordingSession(
+        FakeResponse(201, {'id': 61, 'status': 'running'}),
+        FakeResponse(200, {'id': 61, 'status': 'failed'}),
+    )
+    extension = build_extension(session)
+    extension.stats = MemoryStatsCollector(get_crawler())
+    extension.stats.set_value('vextro/rate_limited/gave_up', 2)
+    spider = SimpleNamespace(name='jalal_acs', platform_code='jalal', parser_version='shopify-v1')
+
+    extension.spider_opened(spider)
+    extension.spider_closed(spider, reason='finished')
+
+    assert session.calls[1][2]['json']['error_summary'] == 'rate_limited=2'

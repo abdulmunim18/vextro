@@ -1,0 +1,218 @@
+{
+  "model_version": "fake-review-text-v1",
+  "trained_at": "2026-12-02T16:17:57+00:00",
+  "dataset_counts": {
+    "raw_rows": 40432,
+    "after_label_and_length_filter": 40430,
+    "conflicting_label_texts_removed": 0,
+    "duplicate_texts_removed": 31,
+    "final_rows": 40399,
+    "computer_generated": 20184,
+    "original": 20215
+  },
+  "split": {
+    "train": 28279,
+    "validation": 6060,
+    "test": 6060,
+    "seed": 42
+  },
+  "validation": {
+    "reviews": 6060,
+    "threshold": 0.41,
+    "accuracy": 0.937,
+    "precision": 0.9251,
+    "recall": 0.9508,
+    "f1": 0.9378,
+    "roc_auc": 0.9858,
+    "brier_score": 0.0453,
+    "confusion_matrix": {
+      "true_negative": 2800,
+      "false_positive": 233,
+      "false_negative": 149,
+      "true_positive": 2878
+    },
+    "calibration": [
+      {
+        "bin": "0.0-0.1",
+        "reviews": 2424,
+        "mean_predicted": 0.0173,
+        "actual_fake_rate": 0.0132
+      },
+      {
+        "bin": "0.1-0.2",
+        "reviews": 264,
+        "mean_predicted": 0.1434,
+        "actual_fake_rate": 0.1439
+      },
+      {
+        "bin": "0.2-0.3",
+        "reviews": 141,
+        "mean_predicted": 0.2458,
+        "actual_fake_rate": 0.2482
+      },
+      {
+        "bin": "0.3-0.4",
+        "reviews": 104,
+        "mean_predicted": 0.3503,
+        "actual_fake_rate": 0.375
+      },
+      {
+        "bin": "0.4-0.5",
+        "reviews": 104,
+        "mean_predicted": 0.4469,
+        "actual_fake_rate": 0.4615
+      },
+      {
+        "bin": "0.5-0.6",
+        "reviews": 112,
+        "mean_predicted": 0.5501,
+        "actual_fake_rate": 0.5625
+      },
+      {
+        "bin": "0.6-0.7",
+        "reviews": 106,
+        "mean_predicted": 0.6493,
+        "actual_fake_rate": 0.5943
+      },
+      {
+        "bin": "0.7-0.8",
+        "reviews": 132,
+        "mean_predicted": 0.7528,
+        "actual_fake_rate": 0.7803
+      },
+      {
+        "bin": "0.8-0.9",
+        "reviews": 201,
+        "mean_predicted": 0.8564,
+        "actual_fake_rate": 0.8308
+      },
+      {
+        "bin": "0.9-1.0",
+        "reviews": 2472,
+        "mean_predicted": 0.9851,
+        "actual_fake_rate": 0.9867
+      }
+    ]
+  },
+  "test": {
+    "reviews": 6060,
+    "threshold": 0.41,
+    "accuracy": 0.9442,
+    "precision": 0.9364,
+    "recall": 0.9531,
+    "f1": 0.9447,
+    "roc_auc": 0.9883,
+    "brier_score": 0.0401,
+    "confusion_matrix": {
+      "true_negative": 2837,
+      "false_positive": 196,
+      "false_negative": 142,
+      "true_positive": 2885
+    },
+    "calibration": [
+      {
+        "bin": "0.0-0.1",
+        "reviews": 2430,
+        "mean_predicted": 0.0173,
+        "actual_fake_rate": 0.0123
+      },
+      {
+        "bin": "0.1-0.2",
+        "reviews": 261,
+        "mean_predicted": 0.1446,
+        "actual_fake_rate": 0.1188
+      },
+      {
+        "bin": "0.2-0.3",
+        "reviews": 160,
+        "mean_predicted": 0.2414,
+        "actual_fake_rate": 0.2188
+      },
+      {
+        "bin": "0.3-0.4",
+        "reviews": 117,
+        "mean_predicted": 0.3543,
+        "actual_fake_rate": 0.359
+      },
+      {
+        "bin": "0.4-0.5",
+        "reviews": 108,
+        "mean_predicted": 0.4465,
+        "actual_fake_rate": 0.4537
+      },
+      {
+        "bin": "0.5-0.6",
+        "reviews": 90,
+        "mean_predicted": 0.5548,
+        "actual_fake_rate": 0.5111
+      },
+      {
+        "bin": "0.6-0.7",
+        "reviews": 97,
+        "mean_predicted": 0.6528,
+        "actual_fake_rate": 0.6495
+      },
+      {
+        "bin": "0.7-0.8",
+        "reviews": 128,
+        "mean_predicted": 0.7529,
+        "actual_fake_rate": 0.8359
+      },
+      {
+        "bin": "0.8-0.9",
+        "reviews": 217,
+        "mean_predicted": 0.8522,
+        "actual_fake_rate": 0.9078
+      },
+      {
+        "bin": "0.9-1.0",
+        "reviews": 2452,
+        "mean_predicted": 0.9862,
+        "actual_fake_rate": 0.9898
+      }
+    ]
+  },
+  "test_by_category": {
+    "Books_5": {
+      "reviews": 656,
+      "f1": 0.9453
+    },
+    "Clothing_Shoes_and_Jewelry_5": {
+      "reviews": 576,
+      "f1": 0.9376
+    },
+    "Electronics_5": {
+      "reviews": 598,
+      "f1": 0.9599
+    },
+    "Home_and_Kitchen_5": {
+      "reviews": 608,
+      "f1": 0.9545
+    },
+    "Kindle_Store_5": {
+      "reviews": 709,
+      "f1": 0.9455
+    },
+    "Movies_and_TV_5": {
+      "reviews": 537,
+      "f1": 0.9311
+    },
+    "Pet_Supplies_5": {
+      "reviews": 638,
+      "f1": 0.9401
+    },
+    "Sports_and_Outdoors_5": {
+      "reviews": 591,
+      "f1": 0.9459
+    },
+    "Tools_and_Home_Improvement_5": {
+      "reviews": 579,
+      "f1": 0.9393
+    },
+    "Toys_and_Games_5": {
+      "reviews": 568,
+      "f1": 0.9457
+    }
+  },
+  "baseline_most_frequent_test_accuracy": 0.5005
+}

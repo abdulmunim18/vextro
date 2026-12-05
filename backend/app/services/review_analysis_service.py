@@ -11,16 +11,36 @@ from app.repositories.review_analysis_repository import ReviewAnalysisRepository
 from app.repositories.review_repository import ReviewRepository
 from app.schemas.review_analysis import ProductReviewAnalysisResponse, ReviewAnalysisResponse
 from app.services.review_risk_engine import VERSION, analyze_review
+from app.services.review_text_model import TextModelScores, score_texts
 
 
 class ReviewAnalysisService:
     def __init__(self) -> None:
         self.repository = ReviewAnalysisRepository()
 
+    # Replaced in tests so scores do not depend on a local model file.
+    score_texts = staticmethod(score_texts)
+
+    def _analyze(self, session: Session, reviews: list[RawReview], peers: list[RawReview]) -> None:
+        scores: TextModelScores | None = self.score_texts([review.review_text for review in reviews])
+        history = self.repository.reviewer_history(session, reviews)
+        for index, review in enumerate(reviews):
+            self.repository.upsert(
+                session,
+                review.id,
+                analyze_review(
+                    review,
+                    peers,
+                    text_probability=scores.probabilities[index] if scores else None,
+                    text_threshold=scores.threshold if scores else None,
+                    text_model_version=scores.model_version if scores else None,
+                    reviewer_history=history.get(review.reviewer_external_id or "", []),
+                ),
+            )
+
     def analyze_listing(self, session: Session, listing_id: int) -> int:
         reviews = self.repository.listing_reviews(session, listing_id)
-        for review in reviews:
-            self.repository.upsert(session, review.id, analyze_review(review, reviews))
+        self._analyze(session, reviews, reviews)
         return len(reviews)
 
     def analyze_one(self, session: Session, review_id: int) -> ReviewAnalysis:
@@ -28,7 +48,7 @@ class ReviewAnalysisService:
         if review is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review not found")
         peers = self.repository.listing_reviews(session, review.product_listing_id)
-        self.repository.upsert(session, review_id, analyze_review(review, peers))
+        self._analyze(session, [review], peers)
         session.flush()
         result = self.repository.review_result(session, review_id, VERSION)
         assert result is not None

@@ -35,9 +35,13 @@ class SellerTrustService:
         if seller is None:
             raise HTTPException(status_code=404, detail="Seller not found")
         analysis = self.repository.result(session, seller_id, VERSION)
-        if analysis is None:
-            return self.unavailable(seller, "Seller trust analysis has not been run for this version.")
         current_rows = self.repository.review_evidence(session, seller_id, REVIEW_VERSION)
+        if analysis is None:
+            # Most Daraz sellers have no stored review text: Daraz's review API
+            # is disallowed by robots.txt, so their reviews are never collected.
+            if not current_rows:
+                return self.unavailable(seller, "No review text has been collected for this seller yet.")
+            return self.unavailable(seller, "Seller trust analysis has not been run for this version.")
         current_listings = self.repository.listing_count(session, seller_id)
         current_analyzed = sum(result is not None for _, result in current_rows)
         if (

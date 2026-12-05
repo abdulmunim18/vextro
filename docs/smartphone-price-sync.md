@@ -154,6 +154,31 @@ spell out its configuration; the ranking prefers the variant whose RAM,
 storage and colour were confirmed. Treating that as dangerous ambiguity is
 what rejected refreshes of listings VEXTRO already held.
 
+### Measured accuracy (golden set, draft labels)
+
+`backend/scripts/matching_golden_set.py` exports 100 listing-to-variant pairs
+(10 per category: VEXTRO's own matches plus the most similar other product of
+the same brand) to `ml/datasets/matching/matching_labelling_sheet.csv`.
+
+**The current labels are drafts by Claude, not human labels.** Claude filled
+the `label` column from the titles, variants and prices, without the key
+file; every note starts with `claude-draft`. Junaid still has to review them,
+and `label_2` (the second rater, for Cohen's kappa) is still empty. Do not
+present these numbers as human-labelled ground truth until both are done.
+
+Results on 3 Dec 2026 (56 same, 37 different, 7 unsure left out):
+
+| Pairs | TP | FP | FN | TN | Precision | Recall | F1 | Kappa |
+|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 93 | 55 | 0 | 1 | 37 | 1.000 | 0.982 | 0.991 | not yet (label_2 empty) |
+
+The one disagreement is pair 80 (EcoStar ES-12DU01BC against ES-12DU01GC):
+VEXTRO kept them apart, and the draft calls them the same because the
+suffix looks like a colour code. That is a guess, so check it during the
+review. Recall covers these hard pairs only, not every pair in the
+catalogue. Full result: `ml/artifacts/matching/golden_evaluation.json`
+(rerun `python -m scripts.matching_golden_set evaluate` after the review).
+
 ---
 
 ## 5. New product discovery

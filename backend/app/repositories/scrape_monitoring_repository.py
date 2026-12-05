@@ -54,6 +54,30 @@ class ScrapeMonitoringRepository:
         return database_session.scalar(statement)
 
     @staticmethod
+    def recent_completed_item_counts(
+        database_session: Session,
+        run: ScrapeRun,
+        *,
+        limit: int,
+    ) -> list[int]:
+        """Items found by the same spider's last completed full runs."""
+
+        return list(
+            database_session.scalars(
+                select(ScrapeRun.items_discovered)
+                .where(
+                    ScrapeRun.id != run.id,
+                    ScrapeRun.spider_name == run.spider_name,
+                    ScrapeRun.status == "completed",
+                    ScrapeRun.trigger_type.in_(("scheduler", "manual")),
+                    ScrapeRun.items_discovered > 0,
+                )
+                .order_by(ScrapeRun.started_at.desc())
+                .limit(limit)
+            )
+        )
+
+    @staticmethod
     def list_stale_running_runs(
         database_session: Session,
         *,

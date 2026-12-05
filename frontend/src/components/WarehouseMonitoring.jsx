@@ -83,7 +83,7 @@ export default function WarehouseMonitoring() {
             {metrics?.product_listings_count || 0}
           </div>
           <div className="text-xs text-blue-400 mt-1">
-            All stored offers across Daraz, PriceOye & Shophive
+            All stored offers across all six stores
           </div>
         </div>
 
@@ -104,11 +104,21 @@ export default function WarehouseMonitoring() {
             Warehouse Health Score
           </div>
           <div className={`text-3xl font-extrabold mt-2 ${healthIsGood ? "text-emerald-400" : "text-amber-400"}`}>
-            {metrics?.data_health?.health_score_percentage || 100}%
+            {metrics?.data_health?.health_score_percentage ?? "–"}%
           </div>
           <div className="text-xs text-slate-400 mt-1">
             Status: <span className={`font-semibold ${healthIsGood ? "text-emerald-300" : "text-amber-300"}`}>{healthStatus}</span>
           </div>
+          {metrics?.data_health?.stale_available_listings_count != null && (
+            <div className="text-xs text-slate-400 mt-1">
+              {metrics.data_health.stale_available_listings_count.toLocaleString()} listings not seen for{" "}
+              {metrics.data_health.stale_after_days}+ days
+              {" · "}
+              {metrics.data_health.hours_since_scheduler_run == null
+                ? "scheduler never ran"
+                : `scheduler ran ${Math.round(metrics.data_health.hours_since_scheduler_run)}h ago`}
+            </div>
+          )}
         </div>
       </div>
 

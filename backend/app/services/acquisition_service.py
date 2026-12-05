@@ -22,6 +22,10 @@ from app.schemas.acquisition import (
 from app.services.price_alert_service import (
     evaluate_price_alerts_for_capture,
 )
+from app.services.currency_service import (
+    BASE_CURRENCY,
+    to_pkr,
+)
 from app.services.competitor_alert_service import (
     evaluate_competitor_risk_alerts,
 )
@@ -100,10 +104,10 @@ class AcquisitionService:
                 ),
             )
 
-        if payload.currency != "PKR":
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Only PKR currency is currently supported.",
+        if payload.currency != BASE_CURRENCY:
+            payload = self._converted_to_pkr(
+                database_session,
+                payload,
             )
 
         existing_listing = (
@@ -438,6 +442,48 @@ class AcquisitionService:
         )
 
         return price_history, True
+
+    @staticmethod
+    def _converted_to_pkr(
+        database_session: Session,
+        payload: AcquisitionListingInput,
+    ) -> AcquisitionListingInput:
+        """Store a foreign price in PKR; keep the original in raw_payload.
+
+        Every comparison, alert and history row works in PKR, so a listing
+        is only accepted when a fresh stored rate exists. No rate, no
+        guess: the capture is rejected as an unsupported currency.
+        """
+
+        on = payload.scraped_at.date()
+        current = to_pkr(database_session, payload.current_price, payload.currency, on)
+
+        if current is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=(
+                    f"No {payload.currency} to PKR rate from the last "
+                    "7 days is stored, so this currency cannot be compared."
+                ),
+            )
+
+        original = (
+            to_pkr(database_session, payload.original_price, payload.currency, on)
+            if payload.original_price is not None
+            else None
+        )
+        conversion = current.as_metadata()
+        if payload.original_price is not None:
+            conversion["source_original_amount"] = str(payload.original_price)
+
+        return payload.model_copy(
+            update={
+                "current_price": current.amount_pkr,
+                "original_price": original.amount_pkr if original else None,
+                "currency": BASE_CURRENCY,
+                "raw_payload": {**payload.raw_payload, "currency_conversion": conversion},
+            },
+        )
 
     @staticmethod
     def _dispatch_queued_notifications(

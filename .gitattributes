@@ -4,3 +4,5 @@
 *.pt binary
 *.parquet binary
 ml/github_parts/parts/** binary
+*.joblib binary
+ml/datasets/fake_reviews/fake_reviews_dataset.csv -text

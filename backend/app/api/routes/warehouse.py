@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -27,7 +27,7 @@ router = APIRouter(
 # --- Schemas ---
 
 class ScrapeRunStartPayload(BaseModel):
-    platform: str = Field(..., description="Marketplace name: Daraz, PriceOye or Shophive")
+    platform: str = Field(..., description="Marketplace name: Daraz, PriceOye, Shophive, Friends Home, Jalal or Telemart")
     triggered_by: str = Field(default="MANUAL", description="SCHEDULED, MANUAL, ON_DEMAND, or PIPELINE")
 
 
@@ -67,6 +67,8 @@ class AuditReportResponse(BaseModel):
     unlinked_listings_count: int
     missing_image_listings_count: int
     listings_without_price_history_count: int
+    stale_available_listings_count: int
+    hours_since_scheduler_run: float | None
     health_score_percentage: float
     status: str
 
@@ -207,6 +209,60 @@ def list_scrape_runs(
     ]
 
 
+STALE_AFTER_DAYS = 3
+SCHEDULER_IDLE_HOURS = 24
+SCHEDULER_IDLE_PENALTY = 10.0
+
+
+def compute_health_score(
+    *,
+    total_listings: int,
+    issue_count: int,
+    hours_since_scheduler_run: float | None,
+) -> float:
+    """Share of listings without a problem, minus a fixed penalty when the
+    scheduler has not started a crawl for SCHEDULER_IDLE_HOURS (or never).
+
+    Problems counted per listing: no image, no price history, no variant
+    link, and (for listings still shown as available) not seen by any crawl
+    for STALE_AFTER_DAYS. Data that is complete but old is not healthy.
+    """
+
+    score = 100.0 - (issue_count / max(total_listings, 1) * 100.0)
+
+    if hours_since_scheduler_run is None or hours_since_scheduler_run > SCHEDULER_IDLE_HOURS:
+        score -= SCHEDULER_IDLE_PENALTY
+
+    return round(min(100.0, max(0.0, score)), 1)
+
+
+def freshness_snapshot(db: Session, now: datetime | None = None) -> dict[str, Any]:
+    """Stale available listings and the age of the last scheduled crawl."""
+
+    now = now or datetime.now(timezone.utc)
+    stale = db.scalar(
+        select(func.count(ProductListing.id)).where(
+            ProductListing.is_available.is_(True),
+            ProductListing.last_seen_at < now - timedelta(days=STALE_AFTER_DAYS),
+        )
+    ) or 0
+    last_scheduled = db.scalar(
+        select(func.max(ScrapeRun.started_at)).where(ScrapeRun.trigger_type == "scheduler")
+    )
+    hours = (
+        round((now - last_scheduled).total_seconds() / 3600, 1)
+        if last_scheduled is not None
+        else None
+    )
+    return {
+        "stale_available_listings_count": stale,
+        "stale_after_days": STALE_AFTER_DAYS,
+        "last_scheduler_run_at": last_scheduled.isoformat() if last_scheduled else None,
+        "hours_since_scheduler_run": hours,
+        "scheduler_idle": hours is None or hours > SCHEDULER_IDLE_HOURS,
+    }
+
+
 def health_status(health_score: float) -> str:
     """Return the one status vocabulary both warehouse views report.
 
@@ -286,8 +342,16 @@ def get_warehouse_metrics(
         .where(PriceHistory.id.is_(None))
     ) or 0
 
-    total_items = max(listing_count, 1)
-    health_score = round(max(0.0, 100.0 - ((missing_images_count + listings_no_history) / total_items * 100.0)), 1)
+    freshness = freshness_snapshot(db)
+    health_score = compute_health_score(
+        total_listings=listing_count,
+        issue_count=(
+            missing_images_count
+            + listings_no_history
+            + freshness["stale_available_listings_count"]
+        ),
+        hours_since_scheduler_run=freshness["hours_since_scheduler_run"],
+    )
 
     return {
         "canonical_products_count": canonical_count,
@@ -300,6 +364,7 @@ def get_warehouse_metrics(
             "health_score_percentage": health_score,
             "missing_images_count": missing_images_count,
             "listings_without_price_history_count": listings_no_history,
+            **freshness,
             "status": health_status(health_score),
         },
     }
@@ -334,9 +399,17 @@ def run_warehouse_data_audit(
         .where(PriceHistory.id.is_(None))
     ) or 0
 
-    total_denom = max(total_listings, 1)
-    issues_count = unlinked_listings + missing_images + no_history
-    health_score = max(0.0, round(100.0 - (issues_count / total_denom * 100.0), 1))
+    freshness = freshness_snapshot(db)
+    health_score = compute_health_score(
+        total_listings=total_listings,
+        issue_count=(
+            unlinked_listings
+            + missing_images
+            + no_history
+            + freshness["stale_available_listings_count"]
+        ),
+        hours_since_scheduler_run=freshness["hours_since_scheduler_run"],
+    )
 
     return {
         "audit_timestamp": datetime.now(timezone.utc),
@@ -345,6 +418,8 @@ def run_warehouse_data_audit(
         "unlinked_listings_count": unlinked_listings,
         "missing_image_listings_count": missing_images,
         "listings_without_price_history_count": no_history,
+        "stale_available_listings_count": freshness["stale_available_listings_count"],
+        "hours_since_scheduler_run": freshness["hours_since_scheduler_run"],
         "health_score_percentage": health_score,
         "status": health_status(health_score),
     }

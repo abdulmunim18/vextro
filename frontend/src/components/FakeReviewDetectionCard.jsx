@@ -85,9 +85,11 @@ function FakeReviewDetectionCard({ productId }) {
         Reviews the risk check flagged
       </h2>
       <p className="mt-3 max-w-2xl text-sm leading-7 text-vextro-muted">
-        Each stored review is scored for copied text, a burst of similar
-        reviews, and the same reviewer posting the same wording. A high
-        score is evidence to inspect. It is not proof that the review is fake.
+        Each stored review is scored by a trained text model that spots
+        generated or templated wording (reviews of 13+ words), plus checks for
+        copied text, review bursts and the same reviewer across listings. A
+        high score is evidence to inspect. It is not proof that the review is
+        fake.
       </p>
 
       {isLoading ? (

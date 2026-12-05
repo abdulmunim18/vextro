@@ -36,6 +36,7 @@ import {
   getProducts,
   getProductById,
   getListingSellerTrust,
+  getStoreTrust,
   getProductListings,
   getProductPriceHistory,
   refreshProductOffers,
@@ -435,6 +436,30 @@ function ProductDetailPage() {
     };
   }, [product?.id, trustRequests]);
 
+  // Store Trust Index, one request for every store, keyed by store code.
+  // Extra information: the offers show without it.
+  const [storeTrust, setStoreTrust] = useState({});
+  useEffect(() => {
+    let isMounted = true;
+    getStoreTrust()
+      .then((data) => {
+        if (isMounted) {
+          setStoreTrust(
+            Object.fromEntries(
+              (data?.stores ?? []).map((store) => [
+                String(store.platform_code).toLowerCase(),
+                store,
+              ]),
+            ),
+          );
+        }
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const platformNames = useMemo(
     () =>
       new Map(
@@ -664,6 +689,7 @@ function ProductDetailPage() {
         selectedFields={selection.fields}
         showsMemory={statesMemory(categorySlug)}
         sellerTrust={sellerTrust}
+        storeTrust={storeTrust}
         priceRefresh={priceRefresh}
       />,
     ],
@@ -889,6 +915,7 @@ function ProductDetailPage() {
           platforms={platforms}
           priceRefresh={priceRefresh}
           sellerTrust={sellerTrust}
+          storeTrust={storeTrust}
           unconfirmed={selection.unconfirmed}
         />
       </div>

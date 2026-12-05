@@ -23,3 +23,17 @@ Windows and the next spider is attempted. Interrupted runs may remain marked
 running in acquisition history; do not interpret them as complete catalogues.
 Spider process exit success alone also does not prove every item was ingested;
 check acquisition run counters and errors.
+
+## Layout-change alert
+
+When a full catalogue crawl finds fewer than 30% of the items the same spider
+found in its usual completed run (median of the last 5, at least 3 needed),
+the run is marked `partial` and its error summary starts with
+"Possible layout change: found N items, usually about M". The admin
+warehouse cards show it as the platform's last scrape error. Such a run does
+not retire unseen listings. A run the store rate-limited (`rate_limited` in
+the summary) is not flagged, because the cause is known. Runs for a few
+product URLs and on-demand lookups are never compared. Daraz spiders do not
+report full catalogue crawls yet, so they are not covered.
+
+Code: `layout_change_note` in `backend/app/services/scrape_monitoring_service.py`.
