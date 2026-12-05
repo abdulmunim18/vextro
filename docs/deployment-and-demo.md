@@ -125,6 +125,15 @@ python ..\scripts\restore_drill.py
   the whole-star structured rating). The first full PriceOye crawl by the
   scheduler replaces them with the rating the store shows (for example 4.8),
   so make sure it has finished before the demo.
+- Review sentiment (Module 6.5, Kashif's) works only when all three hold:
+  (a) the fine-tuned weights
+  `ml/artifacts/sentiment_bert/fine_tuned/model.safetensors` are copied from
+  Kashif (the file is gitignored, so `git pull` does not bring it);
+  (b) `torch` (CPU build) and `transformers==4.46.3` are installed in
+  `backend\.venv`; (c) the laptop has internet the first time, because the
+  summariser downloads `sshleifer/distilbart-cnn-12-6` (about 1.2 GB).
+  Without these the product page shows "The sentiment packages are not
+  installed".
 
 ## Demo fallback modes
 
