@@ -38,7 +38,7 @@ export function SellerTrustBadge({ trust }) {
         title={reason}
       >
         Seller trust:{" "}
-        {notCalculated ? "not calculated yet" : "not enough evidence"}
+        {notCalculated ? "not calculated yet" : "not enough reviews"}
       </span>
     );
   }

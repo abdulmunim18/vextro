@@ -131,8 +131,8 @@ def update_admin_product_status(
     response_model=AdminListingListResponse,
     summary="List Admin Marketplace Listings",
     description=(
-        "Monitor Daraz, PriceOye and Shophive marketplace "
-        "listings, sellers, prices and availability."
+        "Monitor Daraz, PriceOye, Shophive, Telemart, Jalal Electronics "
+        "and Friends Home listings, sellers, prices and availability."
     ),
 )
 def read_admin_listings(

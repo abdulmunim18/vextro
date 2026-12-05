@@ -83,7 +83,7 @@ export default function WarehouseMonitoring() {
             {metrics?.product_listings_count || 0}
           </div>
           <div className="text-xs text-blue-400 mt-1">
-            All stored offers across Daraz, PriceOye & Shophive
+            All stored offers across all six stores
           </div>
         </div>
 

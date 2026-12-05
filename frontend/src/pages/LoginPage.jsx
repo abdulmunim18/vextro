@@ -104,7 +104,7 @@ function LoginPage() {
                   <span className="grid size-7 shrink-0 place-items-center rounded-full bg-emerald-400/20 text-emerald-200">
                     ✓
                   </span>
-                  Compare Daraz, PriceOye and Shophive listings
+                  Compare listings from Daraz, PriceOye, Shophive, Telemart, Jalal Electronics and Friends Home
                 </div>
 
                 <div className="flex items-center gap-3">

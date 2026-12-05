@@ -1331,7 +1331,7 @@ function AdminPage() {
 
                 <p className="mt-3 max-w-2xl text-sm leading-7 text-vextro-muted">
                   User access, canonical products and
-                  Daraz, PriceOye or Shophive listings can now
+                  listings from all six stores can now
                   be reviewed through role-protected
                   administrator APIs.
                 </p>
@@ -2140,14 +2140,15 @@ function AdminPage() {
                   </span>
 
                   <h2 className="mt-2 text-3xl font-black tracking-tight text-vextro-ink">
-                    Daraz, PriceOye and Shophive listings
+                    Listings from all six stores
                   </h2>
 
                   <p className="mt-3 text-sm leading-7 text-vextro-muted">
                     Monitor seller, pricing,
                     availability, rating and last-seen
-                    information across supported
-                    platforms.
+                    information across Daraz, PriceOye,
+                    Shophive, Telemart, Jalal Electronics
+                    and Friends Home.
                   </p>
                 </div>
 

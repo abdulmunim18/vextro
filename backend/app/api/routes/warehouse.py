@@ -27,7 +27,7 @@ router = APIRouter(
 # --- Schemas ---
 
 class ScrapeRunStartPayload(BaseModel):
-    platform: str = Field(..., description="Marketplace name: Daraz, PriceOye or Shophive")
+    platform: str = Field(..., description="Marketplace name: Daraz, PriceOye, Shophive, Friends Home, Jalal or Telemart")
     triggered_by: str = Field(default="MANUAL", description="SCHEDULED, MANUAL, ON_DEMAND, or PIPELINE")
 
 
