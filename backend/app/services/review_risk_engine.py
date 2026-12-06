@@ -9,6 +9,13 @@ v2 adds three signals to the v1 rules:
   not times, so a day is the smallest window the evidence supports);
 * one reviewer posting on several listings of the same store on one day.
 No single signal can reach the "high" level on its own.
+
+v3 handles text that is not a review of the product at all:
+* a phone number, or a sale/exchange offer with a contact detail, reads like
+  an advertisement (+40, so "medium" alone, never "high");
+* a question on its own, or text that only repeats the listing title, is
+  recorded as "not a review" with no weight, and the text model is not
+  applied to it (its training data holds no such texts).
 """
 
 from __future__ import annotations
@@ -21,8 +28,9 @@ import unicodedata
 from app.models.raw_review import RawReview
 
 
-VERSION = "review-risk-v2"
+VERSION = "review-risk-v3"
 WEIGHTS = {
+    "advertisement": 40,
     "exact_duplicate": 40,
     "strong_near_duplicate": 25,
     "moderate_similarity": 12,
@@ -50,6 +58,24 @@ REVIEWER_SAME_DAY_MIN_LISTINGS = 3
 POSITIVE_WORDS = frozenset({"excellent", "amazing", "perfect", "fantastic", "great", "wonderful", "superb"})
 NEGATIVE_WORDS = frozenset({"terrible", "awful", "useless", "broken", "horrible", "worst", "defective"})
 NEGATIONS = frozenset({"not", "never", "no"})
+QUESTION_MAX_WORDS = 30
+ADVERT_MAX_WORDS = 60
+PRODUCT_NAME_SIMILARITY = 0.90
+
+# A Pakistani mobile number however its digits are spaced or punctuated:
+# 03xx-xxxxxxx, 0321 8384103, +92 321 8384103, 92-321-8384103.
+MOBILE_NUMBER = re.compile(r"(?:(?<!\d)\+?92|(?<!\d)0)[\s._/-]{0,3}3(?:[\s._/-]{0,3}\d){9}(?!\d)")
+# Selling or swapping a handset, in the English and Roman Urdu people use.
+SALE_OFFER = re.compile(
+    r"\b(?:for\s*sale|i\s+am\s+selling|sell(?:ing)?\s+(?:in|my|it|this)|want\s+t[ou]\s+(?:sell|sale|exchange|replace)"
+    r"|exchange\s+(?:with|offer)|final\s+price|sale\s+k[ae]?rn[aiey])\b",
+    re.IGNORECASE,
+)
+CONTACT_DETAIL = re.compile(
+    r"[\w.+-]+@[\w-]+\.[\w.]+|\bwh?ats?\s*'?app\b|\bcontact\s+(?:me|kr|kar|karo|karen)\b|\binbox\s+me\b",
+    re.IGNORECASE,
+)
+SENTENCE = re.compile(r"[^.!?\n]+[.!?]*")
 
 
 def normalize_comparison_text(value: str | None) -> str:
@@ -109,6 +135,41 @@ def formatting_anomaly(text: str | None) -> bool:
     return (len(letters) >= 12 and upper_ratio >= 0.8 and repeated_punctuation) or repeated_word
 
 
+def advertisement(text: str | None) -> bool:
+    """A phone number, or a sale/exchange offer with another contact detail.
+
+    A long review that quotes a number (a complaint number, the store's own
+    helpline in a pasted reply) is a review, so past ``ADVERT_MAX_WORDS`` a
+    number counts only beside a sale offer.
+    """
+    if not text:
+        return False
+    offer = bool(SALE_OFFER.search(text))
+    if MOBILE_NUMBER.search(text) and (len(text.split()) <= ADVERT_MAX_WORDS or offer):
+        return True
+    return offer and bool(CONTACT_DETAIL.search(text))
+
+
+def question_only(text: str | None) -> bool:
+    """A short text whose every sentence is a question.
+
+    "Great phone. Does it support 5G?" gives an opinion first, so it is a
+    review that also asks something, not a question.
+    """
+    if not text or len(text.split()) > QUESTION_MAX_WORDS:
+        return False
+    sentences = [part.strip() for part in SENTENCE.findall(text.strip()) if re.search(r"\w", part)]
+    return bool(sentences) and text.rstrip().endswith("?") and all(part.endswith("?") for part in sentences)
+
+
+def product_name_only(text: str | None, listing_title: str | None) -> bool:
+    """The text only repeats the listing's title (some review widgets store that)."""
+    review, title = similarity_text(text), similarity_text(listing_title)
+    if not review or not title:
+        return False
+    return review == title or text_similarity(text, listing_title) >= PRODUCT_NAME_SIMILARITY
+
+
 def review_day(review: RawReview) -> date | None:
     return review.reviewed_at.date() if review.reviewed_at is not None else None
 
@@ -121,13 +182,22 @@ def analyze_review(
     text_threshold: float | None = None,
     text_model_version: str | None = None,
     reviewer_history: list[RawReview] | None = None,
+    listing_title: str | None = None,
 ) -> dict[str, object]:
     """Analyze one review against reviews from its own marketplace listing.
 
     ``text_probability`` comes from the trained text classifier (None when the
     model is unavailable or the text is too short). ``reviewer_history`` holds
     the same reviewer's reviews on other listings of the same store.
+    ``listing_title`` is the listing's own title, to notice text that only
+    repeats it.
     """
+    is_advert = advertisement(review.review_text)
+    not_a_review = (
+        "question" if question_only(review.review_text)
+        else "product_name_only" if product_name_only(review.review_text, listing_title)
+        else None
+    )
     normalized = normalize_comparison_text(review.review_text)
     words = normalized.split()
     comparisons: list[tuple[RawReview, float, bool]] = []
@@ -168,6 +238,13 @@ def analyze_review(
 
     weighted: dict[str, int] = {}
     reasons: list[str] = []
+    if is_advert:
+        weighted["advertisement"] = WEIGHTS["advertisement"]
+        reasons.append("Contains a phone number or sale offer; reads like an advertisement, not a review.")
+    if not_a_review == "question":
+        reasons.append("Looks like a question, not a review.")
+    elif not_a_review == "product_name_only":
+        reasons.append("The text only repeats the product name; it is not a review.")
     if exact_count:
         weighted["exact_duplicate"] = WEIGHTS["exact_duplicate"]
         reasons.append(f"Normalized review text exactly matches {exact_count} other listing review(s).")
@@ -195,7 +272,7 @@ def analyze_review(
     if extreme_context:
         weighted["extreme_rating_context"] = WEIGHTS["extreme_rating_context"]
         reasons.append("Listing rating distribution is highly concentrated alongside similar wording (weak context).")
-    if text_probability is not None and text_threshold is not None:
+    if text_probability is not None and text_threshold is not None and not_a_review is None:
         if text_probability >= TEXT_MODEL_STRONG:
             weighted["text_model_strong"] = WEIGHTS["text_model_strong"]
             reasons.append(f"The trained text model rates the wording {round(text_probability * 100)}% likely to be generated or templated.")
@@ -233,7 +310,8 @@ def analyze_review(
         "suspicion_level": level,
         "duplicate_similarity_score": round(maximum_similarity * 100),
         "text_anomaly_score": weighted.get("short_extreme_rating", 0) + weighted.get("excessive_formatting", 0)
-        + weighted.get("text_model_strong", 0) + weighted.get("text_model_flag", 0),
+        + weighted.get("text_model_strong", 0) + weighted.get("text_model_flag", 0)
+        + weighted.get("advertisement", 0),
         "rating_anomaly_score": weighted.get("rating_text_conflict", 0) + weighted.get("extreme_rating_context", 0),
         "temporal_anomaly_score": weighted.get("similar_review_burst", 0) + weighted.get("same_day_review_burst", 0),
         "reviewer_anomaly_score": weighted.get("repeated_reviewer_wording", 0) + weighted.get("reviewer_same_day_activity", 0),
@@ -250,6 +328,8 @@ def analyze_review(
             "text_model_version": text_model_version,
             "same_day_review_count": same_day_count,
             "reviewer_same_day_listing_count": reviewer_listings,
+            "advertisement": is_advert,
+            "not_a_review": not_a_review,
             "applied_weights": weighted,
         },
         "reasons": reasons,

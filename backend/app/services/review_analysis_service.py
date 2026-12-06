@@ -5,6 +5,7 @@ from math import ceil
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.models.product_listing import ProductListing
 from app.models.raw_review import RawReview
 from app.models.review_analysis import ReviewAnalysis
 from app.repositories.review_analysis_repository import ReviewAnalysisRepository
@@ -24,7 +25,11 @@ class ReviewAnalysisService:
     def _analyze(self, session: Session, reviews: list[RawReview], peers: list[RawReview]) -> None:
         scores: TextModelScores | None = self.score_texts([review.review_text for review in reviews])
         history = self.repository.reviewer_history(session, reviews)
+        titles: dict[int, str | None] = {}
         for index, review in enumerate(reviews):
+            if review.product_listing_id not in titles:
+                listing = session.get(ProductListing, review.product_listing_id)
+                titles[review.product_listing_id] = listing.title if listing else None
             self.repository.upsert(
                 session,
                 review.id,
@@ -35,6 +40,7 @@ class ReviewAnalysisService:
                     text_threshold=scores.threshold if scores else None,
                     text_model_version=scores.model_version if scores else None,
                     reviewer_history=history.get(review.reviewer_external_id or "", []),
+                    listing_title=titles[review.product_listing_id],
                 ),
             )
 

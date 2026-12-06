@@ -158,7 +158,7 @@ def test_three_listing_ingestion_auto_analysis_persistence_api_and_staleness(cli
     assert saved.confidence_score == 60
     assert saved.confidence_level == "low"
     assert saved.created_at and saved.updated_at and saved.analyzed_at
-    assert saved.signals["review_analysis_version"] == "review-risk-v2"
+    assert saved.signals["review_analysis_version"] == "review-risk-v3"
     assert saved.reasons
 
     read = client.get(trust_url, headers=auth)

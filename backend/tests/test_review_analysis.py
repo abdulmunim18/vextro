@@ -258,3 +258,57 @@ def test_ingestion_stores_text_model_evidence(client: TestClient, database_sessi
     assert flagged["suspicion_level"] == "medium"
     assert any("trained text model" in reason for reason in flagged["reasons"])
     assert by_text[None]["text_anomaly_score"] in (0, 3)
+
+
+def test_phone_number_or_sale_offer_reads_as_advertisement_medium_never_high() -> None:
+    advert = evidence(1, "i have google pixel 2 XL 4GB RAM AND 64 / SELL IN KARACHI 03218384103 condition 10 /10")
+    result = analyze_review(advert, [advert])
+    assert result["signals"]["advertisement"] is True
+    assert result["signals"]["applied_weights"] == {"advertisement": 40}
+    assert result["suspicion_level"] == "medium"
+    assert "reads like an advertisement" in result["reasons"][0]
+    for text in ("Contact +92 321 8384103 for this phone", "call 0321-838-4103", "for sale, whatsapp me please"):
+        assert analyze_review(evidence(2, text), [])["signals"]["advertisement"] is True
+    # Only a second signal, such as a strong text-model score, takes it to high.
+    strong = analyze_review(advert, [advert], text_probability=0.99, text_threshold=0.41, text_model_version="m")
+    assert strong["suspicion_score"] == 75 and strong["suspicion_level"] == "high"
+    assert set(strong["signals"]["applied_weights"]) == {"advertisement", "text_model_strong"}
+
+
+def test_advertisement_guard_ignores_specs_imei_and_pta_without_a_number() -> None:
+    for text in (
+        "PTA approved, original box, 10/10 condition. Very happy with it.",
+        "IMEI 356938035643809 checked on the PTA site, original product.",
+        "Price was 32,999 for the 8/256 model, good value.",
+        # A long complaint quoting a helpline, and one that says the brand keeps selling faulty sets.
+        "The watch never powered on. " * 12 + "I called their helpline 0300-6980729 and nobody answered.",
+        "Worst mobile ever. They know these sets are faulty, yet they continue selling them. WhatsApp gets restricted too.",
+    ):
+        result = analyze_review(evidence(1, text), [])
+        assert result["signals"]["advertisement"] is False
+        assert "advertisement" not in result["signals"]["applied_weights"]
+
+
+def test_question_only_and_product_name_only_add_no_weight_and_skip_text_model() -> None:
+    model = {"text_probability": 0.99, "text_threshold": 0.41, "text_model_version": "m"}
+    question = analyze_review(evidence(1, "dose it support video record slowmotion 1080@240fps or 720p@240fp?"), [], **model)
+    assert question["signals"]["not_a_review"] == "question"
+    assert question["suspicion_score"] == 0 and question["signals"]["applied_weights"] == {}
+    assert "Looks like a question, not a review." in question["reasons"]
+    title = "PANASONIC 1.5 TON INVERTER AC Model CS-UE18XKF-9"
+    name = analyze_review(evidence(2, "PANASONIC 1.5 TON INVERTER AC Model CS-18XKF-9"), [], listing_title=title, **model)
+    assert name["signals"]["not_a_review"] == "product_name_only"
+    assert name["suspicion_score"] == 0
+
+
+def test_not_a_review_guard_keeps_reviews_that_ask_or_name_the_product() -> None:
+    asks = evidence(1, "Great phone, the battery is excellent and the camera is sharp. Does it support 5G?")
+    assert analyze_review(asks, [])["signals"]["not_a_review"] is None
+    long_question = evidence(2, " ".join(["word"] * 31) + "?")
+    assert analyze_review(long_question, [])["signals"]["not_a_review"] is None
+    named = evidence(3, "Panasonic 1.5 ton inverter AC is very good, cooling is fast and quiet")
+    result = analyze_review(named, [], listing_title="PANASONIC 1.5 TON INVERTER AC Model CS-UE18XKF-9")
+    assert result["signals"]["not_a_review"] is None
+    # The text model still applies to an ordinary review.
+    flagged = analyze_review(named, [], text_probability=0.95, text_threshold=0.41, text_model_version="m")
+    assert "text_model_strong" in flagged["signals"]["applied_weights"]
