@@ -18,7 +18,7 @@ covered them.
 | Part | Weight | Score 0-100 | Needs |
 |---|---:|---|---|
 | Customer rating | 0.5 | `(B - 1) / 4 × 100`, B = Bayesian average rating | at least 30 ratings |
-| Review integrity | 0.3 | share of the store's analysed reviews that `review-risk-v2` did **not** flag medium or high | at least 30 analysed reviews |
+| Review integrity | 0.3 | share of the store's analysed reviews that `review-risk-v3` did **not** flag medium or high | at least 30 analysed reviews |
 | Data freshness | 0.2 | share of the store's available listings VEXTRO checked in the last 7 days | at least one available listing |
 
 Bayesian average: `B = (30 × m + Σ rating × count) / (30 + Σ count)`, where
@@ -46,7 +46,7 @@ crawl, review-risk and freshness state.
 - Listing ratings come from each store's own page (Daraz, PriceOye) or its
   review widget (Friends Home); stores that publish no ratings (Shophive,
   Jalal, Telemart today) stay at "not enough data".
-- Review integrity inherits the limits of review-risk-v2
+- Review integrity inherits the limits of review-risk-v3
   (`docs/review-risk-analysis.md`). It covers only stores whose review text
   VEXTRO may collect; Daraz review text is excluded by its robots.txt.
 - Freshness measures VEXTRO's own crawl, not the store's behaviour. A store

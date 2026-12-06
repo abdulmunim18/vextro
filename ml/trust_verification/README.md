@@ -2,7 +2,7 @@
 
 Module 6.10. This package trains and serves the machine-learning part of
 review-risk analysis. The backend combines its score with rule and behaviour
-signals in `review-risk-v2` (`backend/app/services/review_risk_engine.py`,
+signals in `review-risk-v3` (`backend/app/services/review_risk_engine.py`,
 documented in `docs/review-risk-analysis.md`). Seller trust is computed from
 those results (`docs/seller-trust-analysis.md`).
 
@@ -75,9 +75,10 @@ calibration bins, are in `ml/artifacts/fake_review_classifier/evaluation.json`.
    of the model and of review-risk per sampling group. The result is written
    to `ml/artifacts/fake_review_classifier/local_evaluation.json`.
    See "Local check results (partly checked labels)" below.
-4. **One signal of several.** In review-risk-v2 the model adds +20 (above the
-   threshold) or +35 (0.90 or more). Alone it can reach "medium", never
-   "high".
+4. **One signal of several.** In review-risk-v2 and v3 the model adds +20
+   (above the threshold) or +35 (0.90 or more). Alone it can reach "medium",
+   never "high". From v3 it is not applied to texts that are not reviews (a
+   question on its own, or only the product name).
 5. If the model file or ML packages are missing, the backend logs it and
    scores with the rules only.
 
@@ -103,8 +104,14 @@ unsure, so the 7 non-reviews are stored as unsure and left out. That gives
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Text model above threshold | 0 | 48 | 1 | 91 | 0.000 | 0.000 | n/a |
 | Review risk medium or high | 0 | 11 | 1 | 128 | 0.000 | 0.000 | n/a |
+| Review risk medium or high, `review-risk-v3` | 1 | 11 | 0 | 128 | 0.083 | 1.000 | 0.154 |
 
-The one fake is in the random group, and both signals missed it. The text
+The v3 row is from the same labels after the v3 rules were added (6 Dec
+2026): its advertisement signal rates the one fake (#52, a phone sale ad)
+medium. One hit is not evidence that v3 finds fake reviews in general; it
+shows only that the new rule does what it was written for.
+
+The one fake is in the random group, and under v2 both signals missed it. The text
 model passed the threshold on all 48 "model top" reviews, and none of them
 is labelled fake; at least 38 of those 48 labels are still Claude drafts.
 Review risk rated all 10 rule-flagged reviews medium or high, and none of
@@ -116,7 +123,8 @@ data. What it does show is that the reviews the text model scores highest
 read as ordinary, often generic praise, which fits limit 1 above (Amazon and
 GPT-2 training data, not Pakistani store reviews). The check also found that
 several flagged texts are not reviews at all (questions, ads), which is a
-different problem from fake reviews.
+different problem from fake reviews; `review-risk-v3` handles those (see
+`docs/review-risk-analysis.md`).
 
 (First run on 3 Dec 2026, on Claude's drafts only: 5 fake, 130 real, 15
 unsure; text model precision 0.021, recall 0.200; review risk precision
