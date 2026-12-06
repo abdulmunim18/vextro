@@ -74,42 +74,55 @@ calibration bins, are in `ml/artifacts/fake_review_classifier/evaluation.json`.
    scores, 30 rule-flagged, 70 random), then reports precision, recall and F1
    of the model and of review-risk per sampling group. The result is written
    to `ml/artifacts/fake_review_classifier/local_evaluation.json`.
-   First run on 3 Dec 2026, see "Local check results (draft labels)" below.
+   See "Local check results (partly checked labels)" below.
 4. **One signal of several.** In review-risk-v2 the model adds +20 (above the
    threshold) or +35 (0.90 or more). Alone it can reach "medium", never
    "high".
 5. If the model file or ML packages are missing, the backend logs it and
    scores with the rules only.
 
-## Local check results (draft labels)
+## Local check results (partly checked labels)
 
-**These labels are drafts by Claude, not human labels.** Claude labelled the
-150 reviews in `ml/datasets/fake_reviews/vextro_labelling_sheet.csv` from the
-review text alone, without the key file or any score; every note starts with
-`claude-draft`. Junaid still has to review them, and the numbers below must
-not be presented as human-labelled ground truth until he has. Rerun
-`python -m scripts.review_labelling evaluate` after the review.
+**Most of these labels are still drafts by Claude, not human labels.** Claude
+first labelled all 150 reviews in
+`ml/datasets/fake_reviews/vextro_labelling_sheet.csv` from the review text
+alone, without the key file or any score. Junaid then checked the 20 reviews
+that were drafted fake or unsure (notes start with `junaid-checked`). The 130
+reviews drafted real are still Claude drafts (notes start with
+`claude-draft`) and have not been checked by a person. Do not present these
+numbers as human-labelled ground truth.
 
-Draft labels: 5 fake, 130 real, 15 unsure (left out). Results on 3 Dec 2026
-(text model `fake-review-text-v1`, threshold 0.41; `review-risk-v2`):
+Of the 20 checked reviews, 1 is fake (#52, a phone sale ad), 9 are real, 3
+are unsure, and 7 are not reviews at all (questions, ads, a support request,
+text that is only the product name). The script accepts only fake, real and
+unsure, so the 7 non-reviews are stored as unsure and left out. That gives
+1 fake, 139 real and 10 unsure. Results on 6 Dec 2026 (text model
+`fake-review-text-v1`, threshold 0.41; `review-risk-v2`):
 
-| Signal (135 reviews) | TP | FP | FN | TN | Precision | Recall | F1 |
+| Signal (140 reviews) | TP | FP | FN | TN | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Text model above threshold | 1 | 47 | 4 | 83 | 0.021 | 0.200 | 0.038 |
-| Review risk medium or high | 2 | 11 | 3 | 119 | 0.154 | 0.400 | 0.222 |
+| Text model above threshold | 0 | 48 | 1 | 91 | 0.000 | 0.000 | n/a |
+| Review risk medium or high | 0 | 11 | 1 | 128 | 0.000 | 0.000 | n/a |
 
-By sampling group: the text model passed the threshold on all 48 labelled
-"model top" reviews, and only 1 of them was drafted as fake. In the random
-group (75 reviews) neither signal flagged anything, and the 2 drafted fakes
-there were missed by both.
+The one fake is in the random group, and both signals missed it. The text
+model passed the threshold on all 48 "model top" reviews, and none of them
+is labelled fake; at least 38 of those 48 labels are still Claude drafts.
+Review risk rated all 10 rule-flagged reviews medium or high, and none of
+them is labelled fake.
 
-Reading: with only 5 drafted fakes the recall figures rest on very few
-reviews. The precision gap is clearer: most reviews the text model scores
-high read as ordinary, often generic praise. That fits limit 1 above (Amazon
-and GPT-2 training data, not Pakistani store reviews). It may also partly
-come from the draft labels, which mark generic praise as real unless the
-text shows a clear sign (an ad, a phone number, a pasted comparison, text
-that is only a model name); 15 borderline cases were left unsure.
+Reading: with a single fake in the sample, recall and F1 mean nothing, so
+this check cannot show whether either signal finds fake reviews on VEXTRO
+data. What it does show is that the reviews the text model scores highest
+read as ordinary, often generic praise, which fits limit 1 above (Amazon and
+GPT-2 training data, not Pakistani store reviews). The check also found that
+several flagged texts are not reviews at all (questions, ads), which is a
+different problem from fake reviews.
+
+(First run on 3 Dec 2026, on Claude's drafts only: 5 fake, 130 real, 15
+unsure; text model precision 0.021, recall 0.200; review risk precision
+0.154, recall 0.400. Junaid's check kept 1 of the 5 drafted fakes and moved
+the other 4 to unsure, 3 of them because they are not reviews; that is why
+the numbers dropped.)
 
 ## Files
 
