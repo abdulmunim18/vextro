@@ -89,6 +89,30 @@ class InvalidMarketplacePriceError(DropItem):
         self.raw_value = raw_value
 
 
+class ImplausiblePriceError(InvalidMarketplacePriceError):
+    """Reject a price far outside what its category ever costs."""
+
+    error_type = 'implausible_price'
+    outcome = 'rejected'
+
+
+# Rupee bounds per category, wide on purpose: they catch placeholders and
+# spare parts, not unusual but real offers. Checked on 3 Dec 2026 against
+# every stored listing (a 115-inch TV at Rs. 7.7 million stays in).
+CATEGORY_PRICE_RANGES = {
+    'mobile-phones': (1_000, 1_500_000),
+    'tablets': (3_000, 1_500_000),
+    'smart-watches': (1_000, 1_000_000),
+    'audio-and-earbuds': (300, 1_000_000),
+    'laptops': (10_000, 3_000_000),
+    'televisions': (10_000, 10_000_000),
+    'refrigerators': (15_000, 3_000_000),
+    'washing-machines': (8_000, 1_500_000),
+    'air-conditioners': (30_000, 1_500_000),
+    'microwave-ovens': (5_000, 500_000),
+}
+
+
 def normalize_marketplace_price(raw_price):
     """Parse one finite, positive Daraz/PriceOye price as a float."""
 
@@ -745,6 +769,29 @@ class VextroCleaningPipeline:
             self.turn_away(adapter, NonSmartphoneItemError(
                 f'Marketplace item is not sold as {category} '
                 f'(platform={platform} external_id={external_id}).'
+            ))
+
+        # 2b. A price far outside what the category ever costs is a test
+        # listing, a spare part or a placeholder, not an offer (Rs. 49 for a
+        # Daraz "#TEST TITLE#", Rs. 32,493,349 for a QMobile).
+        price_range = CATEGORY_PRICE_RANGES.get(category)
+        if price_range and not price_range[0] <= adapter['price'] <= price_range[1]:
+            platform = str(adapter.get('platform') or 'unknown').lower()
+            external_id = str(adapter.get('external_id') or 'unknown')
+            logging.info(
+                'Dropped marketplace item with an implausible price: '
+                'platform=%s external_id=%s category=%s price=%s title=%r',
+                platform,
+                external_id,
+                category,
+                adapter['price'],
+                cleaned_title[:200],
+            )
+            self.turn_away(adapter, ImplausiblePriceError(
+                f'Price Rs. {adapter["price"]:,.0f} is outside the {category} '
+                f'range Rs. {price_range[0]:,}-{price_range[1]:,} '
+                f'(platform={platform} external_id={external_id}).',
+                raw_value=str(adapter['price']),
             ))
 
         # 3. Clean Availability: Convert 'In Stock' to Boolean (True/False)

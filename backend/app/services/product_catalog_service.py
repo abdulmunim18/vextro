@@ -8,6 +8,7 @@ from app.repositories.product_catalog_repository import (
     list_product_listings,
     list_products,
     get_product_listing_summaries,
+    primary_image_urls,
 )
 from app.schemas.product_catalog import (
     ProductDetailResponse,
@@ -57,32 +58,18 @@ def get_products(
         [product.id for product in products],
     )
 
+    image_urls = primary_image_urls(
+        database_session,
+        [product.id for product in products],
+    )
+
     total_pages = ceil(total / page_size) if total > 0 else 0
 
     items: list[ProductListItemResponse] = []
 
     for product in products:
         summary = summaries.get(product.id, {}).copy()
-        primary_image = next(
-            (
-                image
-                for image in product.images
-                if image.is_primary
-            ),
-            None,
-        )
-
-        if primary_image is None and product.images:
-            primary_image = min(
-                product.images,
-                key=lambda image: (image.sort_order, image.id),
-            )
-
-        summary["primary_image_url"] = (
-            primary_image.image_url
-            if primary_image is not None
-            else None
-        )
+        summary["primary_image_url"] = image_urls.get(product.id)
         base_product = ProductListItemResponse.model_validate(product)
         items.append(
             ProductListItemResponse.model_validate(

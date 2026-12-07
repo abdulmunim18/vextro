@@ -1,0 +1,101 @@
+﻿pair_id,category,store,listing_title,listing_price,catalogue_product,catalogue_variant,catalogue_typical_price,label,label_2,note
+1,mobile-phones,PriceOye,Xiaomi Redmi Note 14 Pro,"86,495",Xiaomi Redmi Note 14 Pro,"12GB RAM, 512GB storage, Ocean Blue","93,999",unsure,same,claude-draft: listing gives no RAM/storage; price 8% below the 12/512 variant
+2,air-conditioners,Friends Home,HAIER 1.5 TON T3 INVERTER AC Model HSU-19HFN-WT3,"149,999",Haier 1.5 Ton T3 Inverter AC Model HSU-19HFN-WT3,no options stated,"149,999",same,,claude-draft
+3,air-conditioners,Friends Home,HAIER 1.0 TON T3 INVERTER AC Model HSU-13HFS SILVER,"128,000",Haier 1.0 Ton T3 Inverter AC Model HSU-13HFS,Silver,"135,500",same,same,claude-draft
+4,audio-and-earbuds,Shophive,Audio Technica ATH-M20x BT Wireless Bluetooth,"32,999",Audio Technica ATH-M20x BT,Black,"32,999",same,same,claude-draft
+5,tablets,Shophive,Apple iPad Mini 7 8.3'' Wifi (2024),"224,999",Apple iPad Mini 7th Gen,"8GB RAM, 256GB storage, Space Gray","224,999",same,,claude-draft: RAM/storage not in title; inferred from matching price
+6,air-conditioners,Telemart,Midea MSEZ1B-12HRFN1-QC2 Titan 1 Ton DC Inverter With Official Warranty,"154,999",Midea MCD1-48HRFN1-GA 4 Ton Super Slim Eiling DC Inverter Cassette,no options stated,"710,000",different,different,claude-draft
+7,laptops,PriceOye,HP OmniBook Ultra Flip 14-FH0030CA Core Ultra 7 256V (16GB 1TB SSD),"452,999",HP OmniBook Ultra Flip 14,"16GB RAM, 16GB storage, Dark Grey","452,999",unsure,same,"claude-draft: catalogue variant says 16GB storage, listing 1TB; catalogue looks mis-parsed"
+8,tablets,Shophive,"Apple iPad Air M3 2025 7th Gen 13"" Wi-Fi","324,999",Apple iPad Air 8th Gen M4,"12GB RAM, 128GB storage, Gray","224,999",different,different,claude-draft
+9,mobile-phones,Daraz,LG V60 ThinQ 5G - 128GB Storage - 8GB RAM - Snapdragon 865 | 5000 mAh Battery - 64MP Camera Triple Camera | Official PTA Approved,"65,500",LG V60 ThinQ 5G,"8GB RAM, 128GB storage","61,961",same,,claude-draft
+10,microwave-ovens,Daraz,Haier 23L - HMW-23200 - Digital Grill Microwave Oven ( Defrost Function - Multi Cooking Function - Cooking end signal ) - Brand Warranty,"35,999",Haier Digital Solo Microwave Oven Model HMW-20DSS,no options stated,"23,199",different,,claude-draft
+11,refrigerators,Jalal Electronics,Haier HR-538TIDBA Twin Inverter,"124,000",Haier HR-538TIDBA Twin Inverter,no options stated,"124,000",same,same,claude-draft
+12,televisions,PriceOye,Sony 49 Inch 4K Smart LED TV (49X7500F),"99,999",Sony 4K Smart LED TV (X7000F),Black,"92,999",different,,claude-draft
+13,mobile-phones,Daraz,"Vivo Y20s (G) - 6.51 HD+ Display - Dual Sim Official PTA Approved - 8GB RAM - 256GB ROM (128GB Usable, 128GB System Reserved) - 13/2/2 + 8MP Camera (Phone with Box (Imported Box), Charger Included - Multi Color)","21,999",Vivo Y20s,"8GB RAM, 256GB storage","26,499",same,same,claude-draft
+14,washing-machines,Friends Home,DAWLANCE 8KG TWIN TUB WASHING MACHINE Model DW6570 GB,"32,600",Dawlance 8KG Twin Tub Washing Machine Model DW6570 Gb,no options stated,"37,000",same,same,claude-draft
+15,televisions,Daraz,"TCL 32S51K QLED Android google TV LED TV 32"" With 2 Years Brand Warranty","58,499",TCL Smart QLED TV Model S51K,no options stated,"53,499",same,same,claude-draft: catalogue entry has no screen size
+16,laptops,Shophive,Lenovo LOQ 15 Essential AMD Ryzen 7 170 RAM 512GB SSD RTX5050 8GB Gaming Laptop,"345,999",Lenovo LOQ 15 Essential,"16GB RAM, 512GB storage","345,999",same,,claude-draft
+17,tablets,Daraz,"Tab - Lenovo Tab 6 10.3' Inch Tablet | 100% INSPECTED | 4GB RAM | 64GB ROM(STORAGE) | 7500mAh Battery | Back Glass | Snapdragon Processor | BEST FOR ADULT AND KIDS BOTH | Just Like New Condition | With Box, Charger, Cable & FREE SURPRISE GIFT","38,999",Lenovo Tab M10 HD 2nd Gen,"4GB RAM, 64GB storage","76,999",different,,claude-draft
+18,air-conditioners,Friends Home,GREE 1.0 TON INVERTER AC Model GS-12PITH11G,"132,900",Gree 1.0 Ton Inverter AC Model GS-12PITH11G,no options stated,"137,000",same,,claude-draft
+19,audio-and-earbuds,PriceOye,Toocki TQ-EJ21 Wireless Bluetooth Earbuds,"2,999",Toocki TQ-EJ21,White,"2,999",same,,claude-draft
+20,washing-machines,Friends Home,KENWOOD 11KG TWIN TUB WASHING MACHINE Model KWM-21159SAG GF,"36,000",Kenwood 11KG Twin Tub Washing Machine Model KWM-21159SAG Gf,no options stated,"40,999",same,,claude-draft
+21,refrigerators,Telemart,Dawlance 9193 Acce Pro Inverter GD Refrigerator 18 Cubic Feet Capacity With Official Warranty Green,"116,499",Dawlance Double Door Inverter Refrigerator Model 9173 Graze+ Gem,Black,"95,000",different,unsure,claude-draft
+22,audio-and-earbuds,PriceOye,Redmi Buds 8,"10,795",Xiaomi Redmi Buds 6,White,"10,999",different,,claude-draft
+23,laptops,Shophive,Asus Zenbook S16 OLED UM5606GA AMD Ryzen AI 9 465 RAM 2TB SSD Laptop,"813,999",Asus Zenbook S16,32GB storage,"813,999",unsure,same,"claude-draft: catalogue variant says 32GB storage, listing 2TB; catalogue looks mis-parsed"
+24,refrigerators,Friends Home,DAWLANCE BEDROOM NON INVERTER REFRIGERATOR Model 9101 WHITE,"44,500",Dawlance Bedroom Non Inverter Refrigerator Model 9101,White,"48,899",same,same,claude-draft
+25,tablets,Shophive,"Apple iPad Air M3 2025 7th Gen 11"" Wi-Fi","249,999",Apple iPad Air 8th Gen M4,"12GB RAM, 128GB storage, Gray","224,999",different,,claude-draft
+26,refrigerators,Telemart,Haier HRF-316 IPRA / IPGA Smart Inverter 11 Cubic Feet Double Door Refrigerator With Official Warranty,"92,999",Haier Two Door Inverter Refrigerator Model HRF-316 Ippa,no options stated,"97,450",same,same,claude-draft: suffix looks like a colour code
+27,washing-machines,Daraz,Super Asia Washing Machine Twin Tub Easy Wash (SA-245) 8 kg Shock & rust proof plastic body Scrub board with double storm pulsator Heavy gear technology Bramd Warranty,"43,999",Super Asia 8KG Easy Wash Twin Tub Washing Machine Model SA-245,no options stated,"37,300",same,same,claude-draft
+28,televisions,Daraz,"TCL 32"" L5A Smart Android TV","55,999",TCL P635 UHD 4K Smart LED Android TV,no options stated,"133,999",different,different,claude-draft
+29,televisions,Jalal Electronics,"SAMSUNG LED 55"" UA55U8000FUSMM 4K UHD SMART TV C/O","154,000",Samsung LED DU9000 4K UHD Smart TV C/O,no options stated,"1,099,000",different,,claude-draft
+30,televisions,Telemart,Philips 55PQT8169/98 8100 Series 55 4K UHD QLED Google TV With 1 Year Warranty,"174,999",Philips 8100 Series 4K UHD QLED TV PQT8169,no options stated,"186,999",same,,claude-draft
+31,televisions,Daraz,TCL LED 65P6L 4K UHD Google TV65Inch,"210,000",TCL Smart 4K Google TV Model P6L,no options stated,"187,499",same,same,claude-draft: catalogue entry has no screen size
+32,audio-and-earbuds,Shophive,HOCO W56 Earl BT V5.4 Headphones,"4,699",Hoco W56 Earl BT,Black,"3,749",same,,claude-draft
+33,refrigerators,Telemart,Dawlance DTM 7650 Inox Inverter No Frost Double Door Refrigerator with Official Warranty,"189,999",Dawlance Bedroom Non Inverter Refrigerator Model 9101,White,"47,999",different,,claude-draft
+34,microwave-ovens,Daraz,Dawlance Microwave Oven Cooking Series DW 297 GSS,"25,735",Dawlance Grill Microwave Oven 20 Liter Model Dw 297 Gss,no options stated,"28,500",same,,claude-draft
+35,smart-watches,PriceOye,Huawei GT7 Pro Smart Watch 46mm,"85,995",Huawei Watch GT7 Pro,Yellow,"93,999",same,,claude-draft
+36,laptops,Shophive,"Apple Macbook Neo 2026 13"" A18 Pro Chip SSD","274,999",Apple MacBook Neo,"8GB RAM, 512GB storage, Blush","274,999",same,,claude-draft: RAM/storage not in title; inferred from matching price
+37,tablets,PriceOye,Apple iPad 11 (A16),"173,495",Apple iPad 11th Gen A16,"256GB storage, Blue","174,999",same,,claude-draft: RAM/storage not in title; inferred from matching price
+38,microwave-ovens,Telemart,Dawlance DW 393 GSS Grilling Microwave Oven 23L with Official Warranty,"31,999",Dawlance Microwave 393 Gss,no options stated,"36,999",same,,claude-draft
+39,washing-machines,Friends Home,HOMAGE 10KG TWIN TUB WASHING MACHINE Model HWE-49102SAG BB,"36,900",Homage 10KG Twin Tub Washing Machine Model HWE-49102SAG Bb,no options stated,"36,900",same,,claude-draft
+40,washing-machines,Friends Home,DAWLANCE 9KG AUTOMATIC TOP LOAD WASHING MACHINE Model DWT 9060 EZ,"55,000",Dawlance 9KG Automatic Top Load Washing Machine Model Dwt 9060 Ez,no options stated,"67,000",same,,claude-draft
+41,tablets,PriceOye,Xiaomi REDMI Pad 2 Pro Wifi,"101,999",Xiaomi Redmi Pad Pro,"8GB RAM, 256GB storage, Mint Green","109,999",different,,claude-draft
+42,audio-and-earbuds,Shophive,JBL Tune 530BT Bluetooth Wireless Headphones,"15,999",JBL Tune 730 BT,Black,"18,499",different,different,claude-draft
+43,televisions,Telemart,TCL P6L 4K Google TV With Official Warranty 65 Inch,"183,999",TCL Smart 4K Google TV Model P6L,no options stated,"189,750",same,,claude-draft
+44,laptops,Daraz,"HP Victus 16-D0023DX Gaming Laptop 11th Gen Core i5-11400H, 8GB DDR4, 256GB SSD, NVIDIA RTX3050 4GB, 16.1"" FHD IPS, Windows 11 Home","260,000",HP Victus 15 R7,"16GB RAM, 512GB storage, Black","325,999",different,,claude-draft
+45,air-conditioners,Jalal Electronics,HAIER SPLIT AC 1.1 TON INVERTER HSU-13HFS/013WDC(G)-T3 PRO GOLDEN HEAT/COOL,"128,000",Haier Split AC Inverter 1.5 Ton HSU-18HFMCC/013WUSD Heat/Cool,no options stated,"148,000",different,different,claude-draft
+46,washing-machines,Friends Home,HAIER 10KG TWIN TUB WASHING MACHINE Model HTW100-196G,"34,499",Haier 10KG Twin Tub Washing Machine Model HTW100-196E,no options stated,"33,249",unsure,same,claude-draft: model suffix differs (196G vs 196E)
+47,televisions,Shophive,LG 86 Inch UA84 UHD AI 4k Smart TV 2025 86UA8450PSA,"549,999",LG UA84 HDR10 UHD Ai 4K TV 2025 75UA8450PSA,no options stated,"449,999",different,,claude-draft
+48,refrigerators,Daraz,Haier 11 Cu Ft / E-Star Series / HRF-316 EPR ( Deepest Freeze + Direct Cool + 1 Hour Icing Technology + Wide Voltage + Glass Door) Red Colour / Refrigerator / 10 Years Warranty,"89,999",Haier Single Door Bedroom Refrigerator Model HR-136B,no options stated,"47,000",different,,claude-draft
+49,microwave-ovens,Daraz,Haier 20 Liters Manual High End Solo Series HMW-20MHES,"23,999",Haier Microwave HMW-20MHES 20LTR,no options stated,"23,999",same,same,claude-draft
+50,smart-watches,PriceOye,Aurafit NEXA 6 UB6 MINI Smartwatch,"9,499",Aurafit Nexa 6 UB6 Mini Watch,Green,"9,499",same,,claude-draft
+51,smart-watches,PriceOye,Zentality Ultra Smart Smartwatch,"3,449",Zentality Ultra Smart Watch,Silver,"3,449",same,,claude-draft
+52,smart-watches,PriceOye,Apple Watch Series 11 46mm,"115,999",Apple Watch Series 12,Black,"122,599",different,,claude-draft
+53,washing-machines,Jalal Electronics,LG F4J3TMG5P FRONT LOAD WASHING MACHINE 8/5KG WITH DRYER,"229,900",LG F4J3TMG5P Front Load Washing Machine 8/5KG,no options stated,"229,900",same,,claude-draft
+54,air-conditioners,Jalal Electronics,AMERICAN GENERAL SPLIT INVERTER 1 TON 12K GOLD STAR EAMART HEAT & COOL,"134,900",American General Split Inverter 1.5 Ton 18K Star Esmart Heat/Cool,Gold,"146,900",different,different,claude-draft
+55,smart-watches,Shophive,Mibro Watch C4 with 2.01″ HD Screen & Bluetooth Calling Smart Watch,"7,899",Mibro Watch C4,Black,"7,899",same,,claude-draft
+56,washing-machines,Jalal Electronics,HAIER HWM130-1217GB WASHING MACHINE 13KG SINGLE TUB GRAY,"27,000",Haier HWM-80-1217WB Washing Machine 8 Kg Single Tub,no options stated,"21,000",different,,claude-draft
+57,microwave-ovens,Daraz,Dawlance Microwave Oven DW 393 GSS / Grill Cooking / Auto Cook Menu / 23 Litres / Micro wave,"40,999",Dawlance Microwave 393 Gss,no options stated,"33,499",same,,claude-draft
+58,audio-and-earbuds,PriceOye,Oppo Enco Air 2I Wireless TWS Earbuds,"5,049",Oppo Enco W51,no options stated,"14,999",different,,claude-draft
+59,microwave-ovens,Daraz,Haier 20L / Solo / HMW-20MXP3 ( Alarm Signal + Halogen Interior Light + Mechanical Rotary Control ) / Microwave Oven / Brand Warranty,"19,499",Haier Grill Microwave Oven 45 Litre Model HMW-45DGM,no options stated,"43,499",different,,claude-draft
+60,refrigerators,Jalal Electronics,Haier Ref HRF-518WIFFBGU1,"244,000",Haier Ref HRF-518WIFFBGU1,no options stated,"244,000",same,,claude-draft
+61,mobile-phones,Shophive,Samsung Galaxy S26 Ultra,"444,999",Samsung Galaxy S26 Ultra,"12GB RAM, 512GB storage, Cobalt Violet","439,995",same,same,claude-draft: RAM/storage not in title; inferred from matching price
+62,smart-watches,Shophive,Amazfit GTS 4,"39,999",Amazfit GTR 3 Pro,Brown,"37,999",different,,claude-draft
+63,audio-and-earbuds,Shophive,Anker Soundcore Life P3 Noise Cancelling Earbuds,"16,499",Anker Life P3,Navy Blue,"16,499",same,,claude-draft
+64,refrigerators,Telemart,Dawlance DMD 9060 Glass Door Inverter No Frost Multi Door Refrigerator with Official Warranty,"336,999","Dawlance Refrigerator DMD-9060 INV Inox No FROST,4 Door",no options stated,"320,500",same,,claude-draft
+65,refrigerators,Daraz,"HAIER REFRIGERATOR HRF-538IFGA Green , Digital Inverter + Turbo Fan , A.SPE Sterilization Technology With 10 Years Warranty","137,700",Haier HRF-538 IDRA Haier Refrigerator Red-Digital Inverter,Green,"113,999",unsure,unsure,claude-draft: model code differs (538IFGA vs 538 IDRA)
+66,microwave-ovens,Daraz,Haier Grill Microwave Oven 23 Liter Model HMW-23200DG,"34,000",Haier Grill Microwave Oven 32 Liter Model HMW-32300B,no options stated,"35,849",different,,claude-draft
+67,televisions,Daraz,Haier 43 Inch H43K85FFX LED - Google TV - Bazel Less - DBX TV ( Miracast Screen Mirroring / Multi Pictures Mode / Full HD ) Haier Warranty,"74,499",Haier Smart Google TV Model K85FFX,no options stated,"70,000",same,same,claude-draft
+68,tablets,PriceOye,Samsung Galaxy A11 Plus Wifi Tab,"68,995",Samsung Galaxy Tab A11 Plus,"6GB RAM, 128GB storage, Gray","83,999",unsure,different,claude-draft: listing gives no RAM/storage; price 18% below the 6/128 variant
+69,laptops,PriceOye,Lenovo ThinkBook 16 G7 Ryzen 5-7533HS (16GB-512GB SSD),"244,999",Lenovo ThinkBook 16 G8,"16GB RAM, 512GB storage, Arctic Grey","283,999",different,different,claude-draft
+70,audio-and-earbuds,Daraz,"Headphones Wireless earphones Baseus Bowie EZ10, black BEST QUALITY","7,000",Baseus Bowie EZ10,Black,"7,599",same,,claude-draft
+71,refrigerators,Friends Home,HAIER E-STAR NON INVERTER REFRIGERATOR Model HRF-216EPB,"62,999",Haier E-Star Non Inverter Refrigerator Model HRF-276EPB,Black,"74,000",different,different,claude-draft
+72,tablets,Daraz,"Tab - Lenovo M10 FHD Plus (Gen 3) 10.6' Inch Tablet | 100% INSPECTED | 6GB RAM | 128GB ROM(STORAGE) | 7700mAh Battery | Top Rated | BEST FOR ADULT AND KIDS BOTH | Just Like New Condition | With Box, Charger, Cable & FREE SURPRISE GIFT | High Performance","54,999",Lenovo Tab M10 Plus 3rd Gen,"6GB RAM, 128GB storage","54,999",same,,claude-draft
+73,audio-and-earbuds,PriceOye,Maxon MBH-05 FLYER Wireless Headphone,"3,399",Maxon B303 Pure-Tone,Black,"2,399",different,different,claude-draft
+74,tablets,Shophive,Xiaomi Redmi Pad 2 SSD - Wifi,"79,999",Xiaomi Redmi Pad 2,"8GB RAM, 256GB storage, Graphite Grey","79,999",same,same,claude-draft: RAM/storage not in title; inferred from matching price
+75,tablets,Shophive,"Amazon Fire HD 8 Kids Pro Tablet Bright 8"" HD Screen (2024)","64,999",Amazon Fire HD 8 Kids Pro Bright HD,32GB storage,"64,999",same,,claude-draft
+76,audio-and-earbuds,PriceOye,Monster Persona SE ANC Active Noise Cancelling Headphones,"14,199",MONSTER Persona SE ANC ANC,Black,"14,199",same,,claude-draft
+77,smart-watches,Shophive,Huawei GT7 Pro 46mm Smart Watch,"93,999",Huawei Watch GT7,Black,"60,995",different,different,claude-draft
+78,mobile-phones,PriceOye,me Mobile L109,"2,249",me Mobile Me L109,Coffee,"2,249",same,same,claude-draft
+79,laptops,Shophive,"HP Notebook 15 FC0843au 15.6"" AMD Ryzen 5 7530U SSD","191,999",HP 15,"8GB RAM, 512GB storage","191,999",same,,claude-draft: RAM/storage not in title; inferred from matching price
+80,air-conditioners,Jalal Electronics,ECOSTAR SPLIT AC INVERTER 1 TON ES-12DU01BC BLACK HEAT & COOL,"114,500",EcoStar Split AC Inverter 1 Ton ES-12DU01GC Heat/Cool,no options stated,"119,999",same,same,claude-draft: suffix looks like a colour code
+81,washing-machines,Daraz,Dawlance 8 KG Front Load Fully Automatic Washing Machine DWF 8200/Auto matic/Inverter,"212,000",Dawlance DWF-7200 X Front Load Washing Machine 7KG Inverter,no options stated,"146,500",different,different,claude-draft
+82,smart-watches,PriceOye,Airox W4 Ultra Thin Smart Watch,"9,799",Airox W4 Ultra Thin Watch,Green,"9,799",same,,claude-draft
+83,air-conditioners,Telemart,enwood E-Luxury Pro DC Inverter Split Air Conditioner with Official Warranty Kenwood KEL-1870S - 1.5 Ton,"170,999",Kenwood 1.5 Ton E Luxury Pro T3 Inverter AC Model KEL-1870S,no options stated,"168,800",same,same,claude-draft
+84,microwave-ovens,Friends Home,KENWOOD GRILL MICROWAVE OVEN 25 LITRE Model MWM25.000BK,"30,000",Kenwood Microwave Oven 20 Litre Model MWM20.000BK,no options stated,"23,500",different,,claude-draft
+85,laptops,PriceOye,LENOVO LOQ 15 CI7-14650HX,"514,999",Lenovo LOQ 15 Essential,"16GB RAM, 512GB storage","308,999",different,,claude-draft
+86,mobile-phones,Daraz,Infinix Note 60 Pro - AMOLED LCD - 6.78 Inches Display - 8GB RAM 256GB ROM - 13MP Front Camera - 50MP + 8MP Rear Camera - Snapdragon 7s Gen 4 (5G) - Dual SIM - 6500mAh Battery,"134,999",Infinix Note 60 Edge 5G,"8GB RAM, 256GB storage, Lunar Titanium","95,995",different,,claude-draft
+87,smart-watches,PriceOye,Ldnio SW04 Square-Shaped Smartwatch,"10,249",LDNIO SW03 Small square-shaped Watch,Gold,"7,999",different,different,claude-draft
+88,mobile-phones,PriceOye,Faywa F4,"2,499",Faywa F444,Black,"2,549",different,,claude-draft
+89,laptops,Shophive,"Microsoft Surface 7 15"" Copilot+ PC Snapdragon X Elite SSD Laptop","638,499",Microsoft Surface 7,"32GB RAM, 1024GB storage","638,499",same,,claude-draft: RAM/storage not in title; inferred from matching price
+90,microwave-ovens,Friends Home,DAWLANCE GRILL MICROWAVE OVEN 20 LITER Model DW 297 GSS,"22,500",Dawlance Grill Microwave Oven 20 Liter Model Dw 297 Gss,no options stated,"28,500",same,same,claude-draft
+91,mobile-phones,PriceOye,Google Pixel 4a,"76,399",Google Pixel 4a,"6GB RAM, 128GB storage, Black","76,399",same,,claude-draft
+92,air-conditioners,Friends Home,GREE 2.0 TON T3 INVERTER AC Model GS-24AITH24W,"294,908",Gree 2.0 Ton T3 Inverter AC Model GS-24AITH24W,no options stated,"294,908",same,,claude-draft
+93,laptops,Shophive,"Apple Macbook Air 2026 M5 15.3"" SSD","474,999",Apple MacBook AIR 8,"8GB RAM, 512GB storage, Black","354,999",unsure,unsure,claude-draft: catalogue name unclear (MacBook AIR 8); price 34% apart
+94,mobile-phones,Daraz,OPPO A6 | 8GB RAM + 256GB ROM - Slightly Used (Open Box),"79,999",Oppo A7 Pro 5G,"8GB RAM, 256GB storage, Shine Titanium","159,997",different,,claude-draft
+95,mobile-phones,PriceOye,Honor X5c,"32,495",Honor X6c,"6GB RAM, 128GB storage, Moonlight White","47,497",different,,claude-draft
+96,smart-watches,PriceOye,Faster NERV SMART WATCH PRO,"9,499",Faster Nerv Watch PRO,Black,"9,999",same,same,claude-draft
+97,microwave-ovens,Daraz,Dawlance 20 Liters Solo Microwave Oven DW MD 4 Heating Series,"24,000",Dawlance Microwave DW-MD4 N 20L,no options stated,"21,347",same,same,claude-draft
+98,air-conditioners,Daraz,Gree 2 Ton Inverter AC - Latest Model - GS-24PITH11W- Pular Series -Heat & Cool- Turbo Mode -Self Cleaning- 60% Energy Saver - 10 Years Warranty,"265,000",Gree Inverter AC 2 Ton GS-24PITH11W Heat/Cool – Energy Efficient,no options stated,"346,999",same,,claude-draft
+99,washing-machines,Telemart,Super Asia SA-272 10KG Top Load Washing Machin With Official Warranty,"32,399",Super Asia 7KG Twin Tub Washing Machine Model SA-241,no options stated,"37,999",different,,claude-draft
+100,televisions,Jalal Electronics,"MULTYNET LED 55"" 55IQ50 4K SMART QLED GOOGLE TV","115,000",Multynet LED IQ50,no options stated,"115,000",same,,claude-draft

@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, aliased, selectinload
 from app.models.brand import Brand
 from app.models.canonical_product import CanonicalProduct
 from app.models.category import Category
+from app.models.product_image import ProductImage
 from app.models.product_listing import ProductListing
 from app.models.product_variant import ProductVariant
 from app.models.platform import Platform
@@ -30,9 +31,9 @@ def list_products(
 ) -> tuple[list[CanonicalProduct], int]:
     """Return active products with pagination and optional filters."""
 
-    products_query = select(CanonicalProduct).options(
-        selectinload(CanonicalProduct.images)
-    )
+    # Images are not loaded here: a list card shows one, which
+    # primary_image_urls() fetches for the whole page in one query.
+    products_query = select(CanonicalProduct)
     count_query = select(func.count(CanonicalProduct.id))
 
     filters = [
@@ -168,73 +169,62 @@ def list_products(
 
     offset = (page - 1) * page_size
 
-    price_sort = (
-        select(func.min(ProductListing.current_price))
+    # Offer count and lowest price of every product, aggregated once and
+    # joined, instead of a correlated subquery per product: with ~4,000
+    # products the per-row version cost ~75 ms a page and made the list
+    # the slowest page under concurrent users (R16).
+    offers = (
+        select(
+            ProductVariant.canonical_product_id.label("product_id"),
+            func.count(ProductListing.id).label("offer_count"),
+            func.min(ProductListing.current_price).label("lowest_price"),
+        )
         .join(
-            ProductVariant,
-            ProductVariant.id
-            == ProductListing.product_variant_id,
+            ProductListing,
+            ProductListing.product_variant_id == ProductVariant.id,
         )
-        .where(
-            ProductVariant.canonical_product_id
-            == CanonicalProduct.id,
-            ProductListing.is_available.is_(True),
-        )
-        .correlate(CanonicalProduct)
-        .scalar_subquery()
+        .where(ProductListing.is_available.is_(True))
+        .group_by(ProductVariant.canonical_product_id)
+        .subquery("available_offers")
     )
-    rating_sort = (
-        select(func.max(ProductListing.rating))
-        .join(
-            ProductVariant,
-            ProductVariant.id
-            == ProductListing.product_variant_id,
-        )
-        .where(
-            ProductVariant.canonical_product_id
-            == CanonicalProduct.id,
-        )
-        .correlate(CanonicalProduct)
-        .scalar_subquery()
+    products_query = products_query.outerjoin(
+        offers,
+        offers.c.product_id == CanonicalProduct.id,
     )
+    price_sort = offers.c.lowest_price
+
+    if sort_by == "rating_desc":
+        ratings = (
+            select(
+                ProductVariant.canonical_product_id.label("product_id"),
+                func.max(ProductListing.rating).label("best_rating"),
+            )
+            .join(
+                ProductListing,
+                ProductListing.product_variant_id == ProductVariant.id,
+            )
+            .group_by(ProductVariant.canonical_product_id)
+            .subquery("listing_ratings")
+        )
+        products_query = products_query.outerjoin(
+            ratings,
+            ratings.c.product_id == CanonicalProduct.id,
+        )
+        rating_sort = ratings.c.best_rating
+    else:
+        rating_sort = None
+
     # A phone nobody sells right now is still worth finding, but not ahead
     # of one that can be bought. This matters only when the caller has not
     # already asked for one availability or the other.
-    sellable = exists(
-        select(ProductListing.id)
-        .join(
-            ProductVariant,
-            ProductVariant.id
-            == ProductListing.product_variant_id,
-        )
-        .where(
-            ProductVariant.canonical_product_id
-            == CanonicalProduct.id,
-            ProductListing.is_available.is_(True),
-        )
-        .correlate(CanonicalProduct)
-    )
+    sellable = offers.c.offer_count.is_not(None)
     availability_order = (
         (sellable.desc(),) if is_available is None else ()
     )
 
     # The closest name comes first, then the products that can be bought
     # from the most offers.
-    offer_count_sort = (
-        select(func.count(ProductListing.id))
-        .join(
-            ProductVariant,
-            ProductVariant.id
-            == ProductListing.product_variant_id,
-        )
-        .where(
-            ProductVariant.canonical_product_id
-            == CanonicalProduct.id,
-            ProductListing.is_available.is_(True),
-        )
-        .correlate(CanonicalProduct)
-        .scalar_subquery()
-    )
+    offer_count_sort = func.coalesce(offers.c.offer_count, 0)
     relevance_order: tuple = (
         offer_count_sort.desc(),
         CanonicalProduct.name.asc(),
@@ -259,7 +249,9 @@ def list_products(
         "name_desc": (CanonicalProduct.name.desc(),),
         "price_asc": (price_sort.asc().nulls_last(),),
         "price_desc": (price_sort.desc().nulls_last(),),
-        "rating_desc": (rating_sort.desc().nulls_last(),),
+        "rating_desc": (
+            (rating_sort.desc().nulls_last(),) if rating_sort is not None else ()
+        ),
         "newest": (CanonicalProduct.created_at.desc(),),
     }
     products = list(
@@ -277,6 +269,30 @@ def list_products(
     )
 
     return products, total
+
+
+def primary_image_urls(
+    database_session: Session,
+    product_ids: Sequence[int],
+) -> dict[int, str]:
+    """The image a product card shows: the primary one, else the first."""
+
+    if not product_ids:
+        return {}
+
+    rows = database_session.execute(
+        select(ProductImage.canonical_product_id, ProductImage.image_url)
+        .where(ProductImage.canonical_product_id.in_(product_ids))
+        .order_by(
+            ProductImage.canonical_product_id,
+            ProductImage.is_primary.desc(),
+            ProductImage.sort_order,
+            ProductImage.id,
+        )
+        .distinct(ProductImage.canonical_product_id)
+    )
+
+    return {product_id: image_url for product_id, image_url in rows}
 
 
 def get_product_listing_summaries(

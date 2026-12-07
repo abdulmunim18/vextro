@@ -154,6 +154,44 @@ spell out its configuration; the ranking prefers the variant whose RAM,
 storage and colour were confirmed. Treating that as dangerous ambiguity is
 what rejected refreshes of listings VEXTRO already held.
 
+### Measured accuracy (golden set, partly checked labels)
+
+`backend/scripts/matching_golden_set.py` exports 100 listing-to-variant pairs
+(10 per category: VEXTRO's own matches plus the most similar other product of
+the same brand) to `ml/datasets/matching/matching_labelling_sheet.csv`.
+
+**The `label` column is a draft by Claude, not a human label.** Claude
+filled it from the titles, variants and prices, without the key file; every
+note starts with `claude-draft`. Precision, recall and F1 below are computed
+against this column, so they are not human-labelled ground truth. Junaid
+labelled 40 of the pairs blind in `label_2`; the other 60 have no second
+label.
+
+Results on 6 Dec 2026 (draft `label`: 56 same, 37 different, 7 unsure left
+out):
+
+| Pairs | TP | FP | FN | TN | Precision | Recall | F1 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 93 | 55 | 0 | 1 | 37 | 1.000 | 0.982 | 0.991 |
+
+Cohen's kappa between Claude's draft (`label`) and Junaid (`label_2`) on the
+40 double-labelled pairs is **0.742** (34 of 40 agree). This is agreement
+between an AI draft and one person, not between two human raters. Every one
+of the 6 disagreements has unsure on one side: pairs 1, 7, 23 and 46 (draft
+unsure, Junaid same), 68 (draft unsure, Junaid different) and 21 (draft
+different, Junaid unsure). Junaid first labelled pairs 42 (JBL Tune 530BT
+against Tune 730 BT) and 77 (Huawei GT7 Pro against Watch GT7) same, then
+changed both to different on a second look, after seeing that the draft
+disagreed. Before that change kappa was 0.651 (32 of 40).
+
+The only pair where the draft disagrees with VEXTRO is pair 80 (EcoStar
+ES-12DU01BC against ES-12DU01GC): VEXTRO kept them apart, and the draft calls
+them the same because the suffix looks like a colour code; Junaid also
+labelled it same. Recall covers these hard pairs only, not every pair in the
+catalogue. Full result: `ml/artifacts/matching/golden_evaluation.json`
+(rerun `python -m scripts.matching_golden_set evaluate` after any label
+change).
+
 ---
 
 ## 5. New product discovery

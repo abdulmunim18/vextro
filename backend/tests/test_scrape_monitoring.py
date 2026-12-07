@@ -412,3 +412,43 @@ def test_closing_every_running_row_is_an_option(
 
     assert stored is not None
     assert stored.status == "failed"
+
+
+def test_layout_change_note_needs_a_baseline_and_ignores_rate_limits() -> None:
+    from app.services.scrape_monitoring_service import layout_change_note
+
+    assert layout_change_note(20, [300, 310], None) is None
+    assert layout_change_note(200, [300, 310, 290], None) is None
+    assert layout_change_note(20, [300, 310, 290], "rate_limited: 4") is None
+    note = layout_change_note(20, [300, 310, 290], None)
+    assert note is not None and "found 20 items, usually about 300" in note
+
+
+def test_a_full_crawl_with_a_sharp_drop_is_flagged_as_a_layout_change(
+    client: TestClient,
+) -> None:
+    spider = "shophive_layout_test"
+    for _ in range(3):
+        run = start_run(client, platform="shophive", spider_name=spider, trigger_type="manual")
+        assert finish_run(
+            client, run["id"], crawl_succeeded=True, discovered=300,
+            ingested=300, rejected=0, failed=0, errors=0,
+        ).json()["status"] == "completed"
+
+    run = start_run(client, platform="shophive", spider_name=spider, trigger_type="manual")
+    response = client.patch(
+        f"{RUNS_ENDPOINT}/{run['id']}",
+        headers=headers(),
+        json={
+            "crawl_succeeded": True,
+            "full_crawl": True,
+            "items_discovered": 12,
+            "items_ingested": 12,
+            "items_rejected": 0,
+            "items_failed": 0,
+            "error_count": 0,
+        },
+    )
+    body = response.json()
+    assert body["status"] == "partial"
+    assert "Possible layout change: found 12 items, usually about 300" in body["error_summary"]

@@ -130,3 +130,36 @@ def test_missing_priceoye_price_is_rejected_before_delivery():
 
     with pytest.raises(InvalidMarketplacePriceError):
         VextroCleaningPipeline().process_item(item, spider)
+
+
+@pytest.mark.parametrize(
+    ('category', 'price', 'kept'),
+    [
+        ('mobile-phones', 49, False),          # Daraz "#TEST TITLE#"
+        ('mobile-phones', 500, False),         # a phone body sold as a part
+        ('mobile-phones', 32_493_349, False),  # PriceOye placeholder
+        ('mobile-phones', 2_499, True),        # a keypad phone
+        ('televisions', 7_699_999, True),      # a real 115-inch TV
+        ('audio-and-earbuds', 849, True),
+    ],
+)
+def test_prices_outside_the_category_range_are_rejected(category, price, kept):
+    from vextro_scraper.pipelines import ImplausiblePriceError
+
+    item = {
+        'platform': 'Daraz',
+        'external_id': f'range-{category}-{price}',
+        'model': 'Samsung Galaxy A06 4GB 64GB',
+        'price': price,
+        'category': category,
+        'product_url': 'https://www.daraz.pk/products/range-test.html',
+        'availability': 'In Stock',
+    }
+    pipeline = VextroCleaningPipeline()
+    if kept:
+        assert pipeline.process_item(item, spider=None)['price'] == price
+    else:
+        with pytest.raises(ImplausiblePriceError) as error:
+            pipeline.process_item(item, spider=None)
+        assert error.value.error_type == 'implausible_price'
+        assert error.value.outcome == 'rejected'

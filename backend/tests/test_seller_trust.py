@@ -158,7 +158,7 @@ def test_three_listing_ingestion_auto_analysis_persistence_api_and_staleness(cli
     assert saved.confidence_score == 60
     assert saved.confidence_level == "low"
     assert saved.created_at and saved.updated_at and saved.analyzed_at
-    assert saved.signals["review_analysis_version"] == "review-risk-v1"
+    assert saved.signals["review_analysis_version"] == "review-risk-v3"
     assert saved.reasons
 
     read = client.get(trust_url, headers=auth)
@@ -183,6 +183,37 @@ def test_three_listing_ingestion_auto_analysis_persistence_api_and_staleness(cli
     assert partial.status_code == 200
     assert partial.json()["analysis_coverage_percentage"] == 50.0
     assert partial.json()["trust_level"] == "insufficient_data"
+
+
+def test_unanalysed_seller_reason_depends_on_collected_review_text(client: TestClient, database_session: Session) -> None:
+    _product, listing, seller = create_review_listing(database_session)
+    auth = authenticated_headers(client)
+    trust_url = f"/api/v1/sellers/{seller.id}/trust"
+
+    empty = client.get(trust_url, headers=auth)
+    assert empty.status_code == 200, empty.text
+    assert empty.json()["trust_score"] is None
+    assert empty.json()["reasons"] == ["No review text has been collected for this seller yet."]
+
+    batch = {
+        "platform_code": "daraz", "external_listing_id": listing.external_id,
+        "source_url": listing.product_url,
+        "reviews": [{
+            "external_review_id": unique("trust-reason"), "rating": 5,
+            "review_text": "Battery life met my expectations during ordinary travel days.",
+            "reviewed_at": datetime(2026, 3, 1, tzinfo=timezone.utc).isoformat(),
+            "verified_purchase": True,
+        }],
+    }
+    ingest = client.post("/api/v1/internal/acquisition/reviews", headers=ingestion_headers(), json=batch)
+    assert ingest.status_code == 200, ingest.text
+    database_session.expire_all()
+    database_session.execute(SellerTrustAnalysis.__table__.delete().where(SellerTrustAnalysis.seller_id == seller.id))
+    database_session.commit()
+
+    not_run = client.get(trust_url, headers=auth)
+    assert not_run.status_code == 200, not_run.text
+    assert not_run.json()["reasons"] == ["Seller trust analysis has not been run for this version."]
 
 
 def test_database_score_constraint_and_version_uniqueness(client: TestClient, database_session: Session) -> None:

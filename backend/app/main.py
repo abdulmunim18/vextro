@@ -49,6 +49,7 @@ from app.api.routes.price_alerts import (
 )
 from app.api.routes.warehouse import router as warehouse_router
 from app.api.routes.seller_trust import router as seller_trust_router
+from app.api.routes.store_trust import router as store_trust_router
 from app.api.routes.watchlist import router as watchlist_router
 from app.api.routes.consumer_insights import (
     router as consumer_insights_router,
@@ -128,6 +129,7 @@ app.include_router(sme_dashboard_router)
 app.include_router(notifications_router)
 app.include_router(assistant_router)
 app.include_router(seller_trust_router)
+app.include_router(store_trust_router)
 app.include_router(watchlist_router)
 app.include_router(consumer_insights_router)
 

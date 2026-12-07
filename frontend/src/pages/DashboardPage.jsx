@@ -417,11 +417,11 @@ const canUseSmeWorkspace = hasRole("sme");
               </span>
 
               <strong className="mt-3 block text-2xl font-black text-vextro-ink">
-                3
+                6
               </strong>
 
               <p className="mt-1 text-[11px] text-vextro-muted">
-                Daraz, PriceOye and Shophive
+                Daraz, PriceOye, Shophive, Telemart, Jalal Electronics and Friends Home
               </p>
             </article>
 
@@ -596,7 +596,7 @@ const canUseSmeWorkspace = hasRole("sme");
                     title:
                       "Marketplace Product Discovery",
                     description:
-                      "Search the normalized Daraz, PriceOye and Shophive catalog.",
+                      "Search one normalized catalog across Daraz, PriceOye, Shophive, Telemart, Jalal Electronics and Friends Home.",
                     status: "Available",
                   },
                   {

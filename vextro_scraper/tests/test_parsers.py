@@ -282,8 +282,17 @@ def test_priceoye_review_parser_uses_saved_marketplace_fixture():
     assert len(batch['reviews']) == 3
     assert batch['reviews'][0]['rating'] == 5
     assert batch['reviews'][0]['verified_purchase'] is True
-    assert batch['reviews'][0]['review_text'].endswith('❤️')
+    # The store's reply is not part of the customer's review text.
+    assert batch['reviews'][0]['review_text'] == (
+        'Works well — battery lasts all day! ❤️'
+    )
+    assert batch['reviews'][0]['raw_metadata']['store_reply'].startswith(
+        'Dear Valued Customer,'
+    )
     assert batch['reviews'][1]['review_text'] is None
+    # Five star images, two of them empty (lightstar.svg): three stars.
+    assert batch['reviews'][1]['rating'] == 3
+    assert 'store_reply' not in batch['reviews'][1]['raw_metadata']
     assert batch['reviews'][1]['verified_purchase'] is False
     assert batch['reviews'][2]['reviewer_display_name'] is None
     assert batch['reviews'][2]['reviewed_at'].startswith('2025-09-07')

@@ -115,7 +115,11 @@ range of `1` through `100`.
 - `product_variant_id` must exist
 - Current price must be finite and greater than zero
 - Original price, when supplied, must be finite and greater than zero
-- Currency must contain exactly three uppercase letters
+- Currency must contain exactly three uppercase letters. A currency other
+  than PKR is accepted only when a rate from the last 7 days is stored (see
+  `docs/currency.md`); the price is then stored in PKR and the original
+  amount, rate, rate date and source go to `raw_payload.currency_conversion`.
+  Without such a rate the capture is rejected (422, `unsupported_currency`).
 - Ratings must be between `0` and `5`
 - Review counts must be zero or greater
 - URLs must use HTTP or HTTPS

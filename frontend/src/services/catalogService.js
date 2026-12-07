@@ -139,6 +139,14 @@ export async function getListingSellerTrust(productId, listingId) {
   return response.data;
 }
 
+// Store Trust Index for every active store: a VEXTRO estimate built from
+// customer ratings, review-risk results and how recently VEXTRO checked the
+// store. Not the store's own rating.
+export async function getStoreTrust() {
+  const response = await apiClient.get("/stores/trust");
+  return response.data;
+}
+
 export async function getProductReviewAnalysis(
   productId,
   params = {},

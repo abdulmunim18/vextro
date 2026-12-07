@@ -80,6 +80,7 @@ class ScrapeMonitoringExtension:
                 5,
             ),
         )
+        extension.stats = crawler.stats
         crawler.signals.connect(extension.spider_opened, signals.spider_opened)
         crawler.signals.connect(extension.item_scraped, signals.item_scraped)
         crawler.signals.connect(extension.item_dropped, signals.item_dropped)
@@ -392,6 +393,13 @@ class ScrapeMonitoringExtension:
         )
 
     def spider_closed(self, spider, reason):
+        # Pages the store kept refusing with 429/503 after we waited as it
+        # asked (rate_limit.py). Named in the summary, so a run that found
+        # nothing says the store limited us, not that its pages changed.
+        stats = getattr(self, 'stats', None)
+        rate_limited = stats.get_value('vextro/rate_limited/gave_up', 0) if stats else 0
+        if rate_limited:
+            self.error_types['rate_limited'] = rate_limited
         if self.run_id is None:
             logging.error(
                 'Scrape run could not be finalized because no run ID exists.'

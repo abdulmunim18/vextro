@@ -75,6 +75,37 @@ at the API maximum of 100. The visible `Show More` control does not expose a
 documented stable request contract in this project, so the collector does not
 guess pagination parameters; it collects the bounded server-rendered records.
 
+PriceOye prints its own reply to a review inside the same review box
+(`.review-reply-wrapper`), with the same `user-reivew-description` class as
+the customer's text. The spider takes only the customer's text as
+`review_text` and keeps the reply in `raw_metadata.store_reply`, so the reply
+never counts as review wording. Before 2 Dec 2026 the two were joined: 442
+stored reviews carried a template reply ("Dear Valued Customer, ...") that the
+fake-review checks read as copied, generated text. `python -m
+scripts.strip_store_replies` repaired those rows (dry run first, then
+`--apply`).
+
+PriceOye also shows one review with a date one to three days apart on
+different crawls. Because the date is part of the fallback fingerprint, each
+shift used to store the review again (54 copies on 2 Dec 2026), which
+review-risk then flagged as exact copies. Ingestion now treats a review with
+the same listing, reviewer name (any case), rating and text, dated within
+three days of a stored one, as that stored review. `python -m
+scripts.merge_repeated_reviews` merged the old copies, keeping the oldest
+row. Run `python -m scripts.reanalyze_reviews --apply` after either script.
+
+Each PriceOye review shows five star images: filled stars are `stars.svg`,
+empty ones `lightstar.svg`. Until 3 Dec 2026 the parser counted all five, so
+every PriceOye review was stored as 5 stars (4,133 of 4,133). The parser now
+counts filled stars and marks the review `raw_metadata.rating_source =
+"filled_stars"`. Stored rows without that mark are corrected by ingestion
+itself: when the fixed parser delivers the same review (same listing,
+reviewer, text, date within three days), the stored row keeps its id and
+gets the new rating, fingerprint and `rating_corrected_from`. So the next
+PriceOye crawl repairs a database without a separate script; until then,
+PriceOye review ratings, and the rating signals of review-risk, are not
+reliable.
+
 Review parsing, fetching, validation/ingestion, and unresolved-listing failures
 flow through the existing scrape-run/error system as `review_parse_error`,
 `review_fetch_error`, `review_validation_failure`,
@@ -97,8 +128,9 @@ fake/genuine/suspicious label, probability, or trust score.
 - Daraz review extraction is not enabled because no reliable review response is
   represented in the current collector or fixtures.
 - PriceOye exposes no review/reviewer IDs in the inspected DOM, so fallback
-  identity is required. A marketplace edit to fingerprint fields can appear as
-  a new review because no immutable source ID exists.
+  identity is required. A marketplace edit to the reviewer name, rating or
+  text can appear as a new review because no immutable source ID exists (a
+  date shift of up to three days is recognised).
 - PriceOye helpful counts and seller identity are unavailable. Seller
   association is present only when the already-resolved listing has a seller.
 - Only the server-rendered PriceOye review batch is collected; the undocumented

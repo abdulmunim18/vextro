@@ -1,6 +1,6 @@
 # Seller trust indicators (`seller-trust-v1`)
 
-Seller trust is an **evidence-based estimate**, not proof that a marketplace seller is safe, fraudulent, or legitimate. It consumes persisted `review-risk-v1` results and never runs a second review classifier. The current spiders do not populate `SmartphoneItem.seller`, despite the field and backend seller schema existing. Seller analysis therefore becomes meaningful only when a marketplace acquisition supplies a stable external seller ID and reviews can be consistently associated with that seller.
+Seller trust is an **evidence-based estimate**, not proof that a marketplace seller is safe, fraudulent, or legitimate. It consumes persisted `review-risk-v3` results (which include the text classifier) and never runs a classifier of its own. Only Daraz is a marketplace with separate sellers; PriceOye, Friends Home, Shophive, Jalal and Telemart sell their own stock, so their listings have no seller. On 2 Dec 2026, 13 Daraz sellers had reviewed listings, because Daraz review text is mostly not collected (robots.txt).
 
 ## Marketplace capability audit
 
@@ -18,7 +18,7 @@ The `Seller` model has optional profile URL and rating, a non-null name, review 
 
 ## Formula and thresholds
 
-The score requires a stable external seller ID, **at least five analyzed seller-linked reviews**, and **at least 60% `review-risk-v1` analysis coverage**. Otherwise `trust_score=null`, `trust_level=insufficient_data`, and a reason explains the missing evidence. Unanalyzed reviews are never assumed low risk.
+The score requires a stable external seller ID, **at least five analyzed seller-linked reviews**, and **at least 60% `review-risk-v3` analysis coverage**. Otherwise `trust_score=null`, `trust_level=insufficient_data`, and a reason explains the missing evidence. Unanalyzed reviews are never assumed low risk.
 
 For eligible sellers:
 
@@ -43,7 +43,7 @@ The versioned analysis records all seller listings, total/covered reviews, low/m
 
 ## Persistence and API
 
-`seller_trust_analyses` is unique on `(seller_id, analysis_version)`, with check constraints for score/level, confidence, coverage, and counts. Review ingestion recomputes the relevant seller after new `review-risk-v1` results, within the source-review transaction. Authenticated product review-risk reruns also recompute the associated seller. Manual authenticated recomputation is `POST /api/v1/sellers/{seller_id}/trust/recalculate`; retrieval is `GET /api/v1/sellers/{seller_id}/trust`. `GET /api/v1/products/{product_id}/listings/{listing_id}/seller-trust` provides listing-scoped availability and safely handles a missing seller. APIs return score/level, confidence, evidence counts, version, timestamp, factual signals, and human-readable reasons. Scores never use labels such as “fake seller” or “safe seller”.
+`seller_trust_analyses` is unique on `(seller_id, analysis_version)`, with check constraints for score/level, confidence, coverage, and counts. Review ingestion recomputes the relevant seller after new `review-risk-v3` results, within the source-review transaction. Authenticated product review-risk reruns also recompute the associated seller. Manual authenticated recomputation is `POST /api/v1/sellers/{seller_id}/trust/recalculate`; retrieval is `GET /api/v1/sellers/{seller_id}/trust`. `GET /api/v1/products/{product_id}/listings/{listing_id}/seller-trust` provides listing-scoped availability and safely handles a missing seller. APIs return score/level, confidence, evidence counts, version, timestamp, factual signals, and human-readable reasons. Scores never use labels such as “fake seller” or “safe seller”.
 
 ## Evaluation and limitations
 
