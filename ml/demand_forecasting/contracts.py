@@ -14,7 +14,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ForecastPeriod = Literal["next_7_days", "next_14_days", "next_30_days"]
-ForecastMethod = Literal["historical_mean", "saved_sarima"]
+ForecastMethod = Literal["auto", "historical_mean", "saved_sarima"]
 StockStatus = Literal["below_reorder_point", "at_reorder_point", "above_reorder_point"]
 GapPolicy = Literal["zero_inside_own_window", "observed_days_only", "prepared_panel"]
 DemandSeriesLabel = Literal[
@@ -109,6 +109,20 @@ class PreprocessingReport(BaseModel):
     quantity_sum: int = Field(ge=0)
     gap_policy: GapPolicy
     demand_source_counts: dict[str, int]
+    longest_run_without_sales: int = Field(default=0, ge=0)
+    warnings: list[str] = Field(default_factory=list)
+
+
+class BacktestReport(BaseModel):
+    """How the chosen method did on this product's own past windows."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    method: str
+    horizon_days: int = Field(ge=1)
+    validation_windows: int = Field(ge=0)
+    test_windows: int = Field(ge=0)
+    metrics: dict[str, dict[str, float | None]]
 
 
 class WeekdayMean(BaseModel):
@@ -121,7 +135,7 @@ class WeekdayMean(BaseModel):
 
 
 class SeasonalityReport(BaseModel):
-    """Weekday means. A holiday calendar is never joined."""
+    """Weekday means, and whether the forecast used calendar events."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -149,11 +163,11 @@ class SmartInventoryResponse(BaseModel):
     recommended_order_quantity: float = Field(ge=0)
     stock_status: StockStatus
     low_stock: bool
-    model_version: Literal["demand-sarima-v1"]
+    model_version: Literal["demand-sarima-v1", "demand-engine-v2"]
     forecast_method: ForecastMethod
     confidence_calculation: str = Field(min_length=20)
-    confidence_scope: Literal["method_proof_test_window"]
-    confidence_inputs: ConfidenceInputs
+    confidence_scope: Literal["method_proof_test_window", "product_backtest", "not_evaluated"]
+    confidence_inputs: ConfidenceInputs | None
     demand_series_id: str | None
     demand_series_label: DemandSeriesLabel
     stock_source: StockSource
@@ -176,6 +190,9 @@ class SmartInventoryResponse(BaseModel):
     preprocessing: PreprocessingReport
     seasonality: SeasonalityReport
     forecast_days_filled_by_average: float = Field(ge=0)
+    daily_forecast: list[float] = Field(default_factory=list)
+    forecast_start: date | None = None
+    backtest: BacktestReport | None = None
     assumptions: list[str] = Field(min_length=1)
     limitations: list[str] = Field(min_length=1)
 
@@ -184,14 +201,18 @@ class SmartInventoryResponse(BaseModel):
         if self.low_stock is not (self.stock_status == "below_reorder_point"):
             raise ValueError("low_stock must be true only when stock is below the reorder point.")
         horizon = int(self.forecast_period.removeprefix("next_").removesuffix("_days"))
-        if self.confidence_inputs.horizon_days != horizon:
+        if self.confidence_inputs is not None and self.confidence_inputs.horizon_days != horizon:
             raise ValueError("The confidence horizon must be the forecast period.")
+        if (self.confidence_inputs is None) is not (self.confidence_scope == "not_evaluated"):
+            raise ValueError("Only an unevaluated forecast may omit the confidence inputs.")
         if self.product_model_loaded and self.saved_model_expected_units is None:
             raise ValueError("A loaded product model must include its expected units.")
         if self.saved_model_expected_units is not None and not self.product_model_loaded:
             raise ValueError("Saved-model units require the product model to be loaded.")
         if self.forecast_method == "saved_sarima" and not self.product_model_loaded:
             raise ValueError("The saved SARIMA method requires a loaded product model.")
-        if self.seasonality.holiday_calendar_joined:
-            raise ValueError("A holiday calendar is not part of this calculation.")
+        if self.seasonality.holiday_calendar_joined and (
+            self.backtest is None or self.backtest.method != "calendar"
+        ):
+            raise ValueError("A calendar is used only when the calendar method was chosen.")
         return self

@@ -9,6 +9,7 @@ import {
 } from "react-router-dom";
 
 import SavedComparisons from "../components/SavedComparisons";
+import { useActivityTracking } from "../context/useActivityTracking";
 import { getProductComparison } from "../services/catalogService";
 import { getApiErrorMessage } from "../utils/apiError";
 import { getMarketplaceDestination } from "../utils/marketplaceDestination";
@@ -138,6 +139,18 @@ function ComparisonPage() {
     data: null,
     error: "",
   });
+
+  const trackActivity = useActivityTracking();
+  const comparedIds = requestState.data ? requestState.key : "";
+
+  useEffect(() => {
+    comparedIds
+      .split(",")
+      .filter(Boolean)
+      .forEach((productId) =>
+        trackActivity({ eventType: "compare", productId }),
+      );
+  }, [comparedIds, trackActivity]);
 
   useEffect(() => {
     if (!productIds || !requestKey) {

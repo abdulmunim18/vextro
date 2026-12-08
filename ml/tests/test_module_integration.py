@@ -106,11 +106,15 @@ def test_valid_requests_keep_the_four_contracts() -> None:
     assert price.status_code == 200
     price_body = price.json()
     assert PRICE_KEYS <= set(price_body)
-    assert price_body["model_version"] == "price-arima-v1"
+    assert price_body["model_version"] == "price-engine-v2"
     assert price_body["current_price"] == "5.40"
     assert price_body["forecast_price"] == "5.40"
     assert price_body["trend"] == "stable"
-    assert price_body["confidence"] == pytest.approx(0.8571)
+    # Errors are measured on this series, not borrowed from the Tesco holdout.
+    # A price that never changed is the baseline with low confidence.
+    assert price_body["confidence"] == pytest.approx(1.0)
+    assert price_body["confidence_label"] == "low"
+    assert price_body["is_baseline"] is True
 
     review = analyze_reviews(8, ["The screen is sharp and delivery was fast."], predict_batch=_predict)
     assert REVIEW_KEYS <= set(review)
@@ -149,7 +153,10 @@ def test_valid_requests_keep_the_four_contracts() -> None:
     assert INVENTORY_KEYS <= set(inventory_body)
     assert inventory_body["business_product_id"] == 19
     assert inventory_body["forecast_period"] == "next_30_days"
-    assert inventory_body["model_version"] == "demand-sarima-v1"
+    # No saved model is used for request sales, so the response must not claim one.
+    assert inventory_body["model_version"] == "demand-engine-v2"
+    assert inventory_body["selected_model_name"] == "historical_mean"
+    assert inventory_body["product_model_loaded"] is False
     assert inventory_body["confidence"] != 0.85
 
 

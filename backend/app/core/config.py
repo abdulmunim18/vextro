@@ -101,6 +101,12 @@ class Settings(BaseSettings):
     digest_scheduler_enabled: bool = False
     notification_outbox_interval_seconds: int = 300
 
+    # Daily price forecasts from the captured history (off unless enabled; the
+    # same job is available as scripts/publish_price_forecasts.py).
+    price_forecast_scheduler_enabled: bool = False
+    price_forecast_hour: int = 3
+    price_forecast_max_horizon_days: int = 14
+
     @property
     def cors_origin_list(self) -> list[str]:
         """Return normalized configured frontend origins."""

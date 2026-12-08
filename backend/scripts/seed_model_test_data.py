@@ -1,4 +1,4 @@
-"""Load a year of local test rows and publish price forecasts from the saved model.
+"""Load a year of local test rows and publish price forecasts from them.
 
 Run from the backend directory, after the demo users and catalog exist:
 
@@ -7,7 +7,8 @@ Run from the backend directory, after the demo users and catalog exist:
     python scripts/seed_model_test_data.py
 
 This does not retrain a model and does not replace saved weights. Price
-forecasts are the saved ARIMA order applied to the seeded rupee history.
+forecasts are computed by the normal publisher from the seeded rupee history,
+with errors measured on that history and a note that the data is seeded.
 Inventory advice is calculated later, when the SME page asks for it, from
 the seeded sales. Review text is stored for the sentiment card. There is
 no consumer-interaction table, so recommendations stay in catalog order.
@@ -15,6 +16,7 @@ no consumer-interaction table, so recommendations stay in catalog order.
 Where the running site shows each result:
 
 - Price forecast: open /products/{id}. The forecast chart is the first section under the product summary.
+  (Same job for real captured prices: python scripts/publish_price_forecasts.py)
 - Fake review detection: the next section on that same page. Copied reviews are scored high.
 - Review insights: further down the same page.
 - Recommendations: /recommendations, also linked as "For you".
@@ -25,7 +27,6 @@ Where the running site shows each result:
 from __future__ import annotations
 
 import hashlib
-import json
 import os
 import sys
 from datetime import date, datetime, time, timedelta, timezone
@@ -56,13 +57,8 @@ from app.models.raw_review import RawReview
 from app.models.sales_import import SalesImport
 from app.models.sales_record import SalesRecord
 from app.models.user import User
-from app.schemas.price_intelligence import (
-    PriceForecastPoint,
-    PriceForecastPublishRequest,
-)
-from app.services.price_intelligence_service import publish_price_forecast
+from app.services.price_forecast_publisher import publish_forecasts
 from app.services.review_analysis_service import ReviewAnalysisService
-from price_forecasting.inference import infer_price_forecast
 from scripts.seed_demo_catalog import seed_demo_catalog
 from scripts.seed_demo_users import seed_demo_users
 
@@ -149,20 +145,6 @@ def daily_prices(
     return points
 
 
-def lowest_series(
-    series_by_listing: list[list[tuple[date, Decimal]]],
-) -> list[tuple[date, Decimal]]:
-    """Use the cheaper listing on each day, matching the product-page chart."""
-
-    by_day: dict[date, Decimal] = {}
-    for series in series_by_listing:
-        for observed_day, price in series:
-            current = by_day.get(observed_day)
-            if current is None or price < current:
-                by_day[observed_day] = price
-    return sorted(by_day.items())
-
-
 def review_listing(session, listings: list[ProductListing]) -> ProductListing:
     """Prefer the PriceOye offer, because that store's review text is shown."""
 
@@ -194,22 +176,6 @@ def sale_quantity(day_index: int, product_index: int) -> int:
     return 1 + (product_index % 3) + weekend + (day_index % 3)
 
 
-def saved_holdout_errors() -> tuple[Decimal, Decimal, Decimal]:
-    """Read the measured Tesco hold-out. These figures are in GBP."""
-
-    evaluation = json.loads(
-        (ML_ROOT / "artifacts" / "price_arima" / "evaluation.json").read_text(
-            encoding="utf-8"
-        )
-    )
-    holdout = evaluation["holdout_test"]["arima"]
-    return (
-        money(holdout["mae"]),
-        money(holdout["rmse"]),
-        money(holdout["mape"]),
-    )
-
-
 def ensure_demo_base() -> None:
     """Create the demo accounts and five catalog products when they are absent."""
 
@@ -231,7 +197,6 @@ def seed_model_test_data() -> None:
     ensure_demo_base()
     generated_at = datetime.now(timezone.utc)
     end_day = generated_at.date()
-    mae, rmse, mape = saved_holdout_errors()
 
     with SessionLocal() as session:
         organization = session.scalar(
@@ -275,7 +240,7 @@ def seed_model_test_data() -> None:
 
         price_rows = 0
         review_rows = 0
-        forecast_count = 0
+        seeded_products: list[int] = []
         sales_rows: list[SalesRecord] = []
         source_row = 1
 
@@ -303,7 +268,6 @@ def seed_model_test_data() -> None:
                 continue
 
             pattern = PATTERNS[product_index % len(PATTERNS)]
-            series_by_listing: list[list[tuple[date, Decimal]]] = []
             for listing_index, listing in enumerate(listings):
                 premium = Decimal("1.00") if listing_index == 0 else Decimal("1.03")
                 series = daily_prices(
@@ -313,7 +277,6 @@ def seed_model_test_data() -> None:
                     end_day,
                     premium,
                 )
-                series_by_listing.append(series)
                 for observed_day, price in series:
                     session.add(
                         PriceHistory(
@@ -424,57 +387,7 @@ def seed_model_test_data() -> None:
                 )
                 source_row += 1
 
-            observed = lowest_series(series_by_listing)
-            decision = infer_price_forecast(
-                product.id,
-                [{"date": observed_day, "price": price} for observed_day, price in observed],
-                currency="PKR",
-                horizon_days=14,
-            )
-            limitations = [
-                (
-                    "MAE, RMSE, and MAPE shown with this forecast are the saved "
-                    "Tesco Nescafe 300g hold-out in GBP. They were not calculated "
-                    "on this PKR history."
-                ),
-                *list(decision["limitations"]),
-            ]
-            for variant in variants:
-                publish_price_forecast(
-                    session,
-                    PriceForecastPublishRequest(
-                        product_variant_id=variant.id,
-                        model_name=str(decision["model_name"]),
-                        model_version=str(decision["model_version"]),
-                        horizon_days=int(decision["horizon_days"]),
-                        currency="PKR",
-                        training_observation_count=len(observed),
-                        training_started_at=datetime.combine(
-                            observed[0][0],
-                            time(0, 0),
-                            tzinfo=timezone.utc,
-                        ),
-                        training_ended_at=datetime.combine(
-                            observed[-1][0],
-                            time(0, 0),
-                            tzinfo=timezone.utc,
-                        ),
-                        mae=mae,
-                        rmse=rmse,
-                        mape=mape,
-                        confidence=decision["confidence_label"],
-                        forecast=[
-                            PriceForecastPoint(
-                                forecast_date=point["forecast_date"],
-                                predicted_price=point["predicted_price"],
-                            )
-                            for point in decision["forecast"]
-                        ],
-                        limitations=limitations[:20],
-                        generated_at=generated_at,
-                    ),
-                )
-                forecast_count += 1
+            seeded_products.append(product.id)
 
         sales_import = SalesImport(
             organization_id=organization.id,
@@ -492,6 +405,15 @@ def seed_model_test_data() -> None:
             record.sales_import_id = sales_import.id
             session.add(record)
         session.commit()
+        forecast_count = 0
+        for product_id in seeded_products:
+            report = publish_forecasts(
+                session,
+                now=generated_at,
+                include_test_data=True,
+                product_id=product_id,
+            )
+            forecast_count += len(report.published)
         flagged = session.scalar(
             select(func.count())
             .select_from(ReviewAnalysis)

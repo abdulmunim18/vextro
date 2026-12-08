@@ -1,0 +1,24 @@
+{
+  "generated_at": "2026-12-08T15:36:33.056896+00:00",
+  "criterion": "validation macro-F1",
+  "selected": "ensemble",
+  "order": [
+    "ensemble",
+    "xlmr",
+    "tfidf",
+    "bert_english"
+  ],
+  "ensemble_xlmr_weight": 0.4,
+  "validation_macro_f1": {
+    "tfidf": 0.7206,
+    "bert_english": 0.3682,
+    "xlmr": 0.724,
+    "ensemble": 0.7534
+  },
+  "test_macro_f1": {
+    "tfidf": 0.7121,
+    "bert_english": 0.371,
+    "xlmr": 0.7231,
+    "ensemble": 0.7406
+  }
+}

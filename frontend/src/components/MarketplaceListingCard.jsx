@@ -380,6 +380,7 @@ function MarketplaceListingCard({
                   ? "border border-red-200 bg-white text-red-600 hover:border-red-300 hover:bg-red-50"
                   : "bg-vextro-primary text-white shadow-lg shadow-blue-500/20 hover:bg-vextro-primary-dark"
               }`}
+              data-store-link
               href={marketplaceDestination.url}
               target="_blank"
               rel="noreferrer"

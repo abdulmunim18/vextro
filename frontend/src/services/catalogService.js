@@ -87,6 +87,14 @@ export async function getProductPriceForecast(productId) {
 
   return response.data;
 }
+export async function getProductPriceInsights(productId) {
+  const response = await apiClient.get(
+    `/products/${productId}/price-insights`,
+  );
+
+  return response.data;
+}
+
 export async function getProductBuyGuidance(productId) {
   const response = await apiClient.get(
     `/products/${productId}/buy-guidance`,

@@ -1,0 +1,313 @@
+{
+  "data": "UCI Online Retail II (UK, GBP), most common unit price per product per day",
+  "data_end": "2011-12-09",
+  "products": 100,
+  "history_days": 365,
+  "lstm_trained_on_prices_before": "2011-03-30",
+  "lstm_training": {
+    "train_windows": 57416,
+    "validation_windows": 15138,
+    "epochs_run": 14,
+    "best_epoch": 6,
+    "best_validation_loss": 0.416537,
+    "scale": 0.4214853284759749,
+    "seconds": 93.8,
+    "trained_at": "2026-12-08T10:32:36.333577+00:00"
+  },
+  "selection_rule": {
+    "required_improvement": 0.95,
+    "required_certainty": 0.95
+  },
+  "horizons": {
+    "7": {
+      "test_from": "2011-11-27",
+      "selected_model": "lstm",
+      "selection_reason": "LSTM had the lowest error on past data (0.81x the error of 'the price stays the same').",
+      "validation_relative_mae": {
+        "naive": 1.0,
+        "moving_average": 1.1696,
+        "seasonal_naive": 1.1026,
+        "drift": 1.1696,
+        "exponential_smoothing": 1.0195,
+        "arima": 1.0153,
+        "lstm": 0.8136,
+        "arima_lstm_ensemble": 0.9007
+      },
+      "test": {
+        "naive": {
+          "points": 2100,
+          "mae": 0.99,
+          "rmse": 2.19,
+          "wape": 27.63,
+          "mape": 33.17,
+          "smape": 26.37,
+          "relative_mae": 1.0
+        },
+        "moving_average": {
+          "points": 2100,
+          "mae": 1.08,
+          "rmse": 1.8,
+          "wape": 30.0,
+          "mape": 34.94,
+          "smape": 29.92,
+          "relative_mae": 1.0534
+        },
+        "seasonal_naive": {
+          "points": 2100,
+          "mae": 1.12,
+          "rmse": 2.37,
+          "wape": 31.03,
+          "mape": 34.59,
+          "smape": 28.5,
+          "relative_mae": 1.0428
+        },
+        "drift": {
+          "points": 2100,
+          "mae": 1.17,
+          "rmse": 2.43,
+          "wape": 32.59,
+          "mape": 38.82,
+          "smape": 30.79,
+          "relative_mae": 1.1703
+        },
+        "exponential_smoothing": {
+          "points": 2100,
+          "mae": 1.02,
+          "rmse": 1.83,
+          "wape": 28.48,
+          "mape": 31.4,
+          "smape": 28.31,
+          "relative_mae": 0.9465
+        },
+        "arima": {
+          "points": 2100,
+          "mae": 1.04,
+          "rmse": 1.8,
+          "wape": 28.97,
+          "mape": 29.28,
+          "smape": 29.61,
+          "relative_mae": 0.8827
+        },
+        "lstm": {
+          "points": 2100,
+          "mae": 1.0,
+          "rmse": 1.91,
+          "wape": 27.88,
+          "mape": 25.55,
+          "smape": 28.01,
+          "relative_mae": 0.7701
+        },
+        "arima_lstm_ensemble": {
+          "points": 2100,
+          "mae": 1.02,
+          "rmse": 1.84,
+          "wape": 28.34,
+          "mape": 27.17,
+          "smape": 28.76,
+          "relative_mae": 0.8192
+        }
+      },
+      "ensemble_weights": {
+        "arima": 0.4449,
+        "lstm": 0.5551
+      },
+      "interval_80_coverage": 0.7095,
+      "skipped": 0,
+      "seconds": 625.6
+    },
+    "14": {
+      "test_from": "2011-11-12",
+      "selected_model": "lstm",
+      "selection_reason": "LSTM had the lowest error on past data (0.64x the error of 'the price stays the same').",
+      "validation_relative_mae": {
+        "naive": 1.0,
+        "moving_average": 1.0176,
+        "seasonal_naive": 1.0175,
+        "drift": 1.3321,
+        "exponential_smoothing": 0.8867,
+        "arima": 0.8728,
+        "lstm": 0.6429,
+        "arima_lstm_ensemble": 0.7342
+      },
+      "test": {
+        "naive": {
+          "points": 4200,
+          "mae": 1.02,
+          "rmse": 2.22,
+          "wape": 29.0,
+          "mape": 34.93,
+          "smape": 26.96,
+          "relative_mae": 1.0
+        },
+        "moving_average": {
+          "points": 4200,
+          "mae": 1.04,
+          "rmse": 1.78,
+          "wape": 29.44,
+          "mape": 31.11,
+          "smape": 29.32,
+          "relative_mae": 0.8905
+        },
+        "seasonal_naive": {
+          "points": 4200,
+          "mae": 1.06,
+          "rmse": 2.25,
+          "wape": 30.23,
+          "mape": 31.16,
+          "smape": 28.34,
+          "relative_mae": 0.892
+        },
+        "drift": {
+          "points": 4200,
+          "mae": 1.32,
+          "rmse": 2.67,
+          "wape": 37.61,
+          "mape": 44.72,
+          "smape": 33.68,
+          "relative_mae": 1.2802
+        },
+        "exponential_smoothing": {
+          "points": 4200,
+          "mae": 1.0,
+          "rmse": 1.86,
+          "wape": 28.56,
+          "mape": 29.31,
+          "smape": 28.42,
+          "relative_mae": 0.8391
+        },
+        "arima": {
+          "points": 4200,
+          "mae": 1.0,
+          "rmse": 1.75,
+          "wape": 28.43,
+          "mape": 28.27,
+          "smape": 29.28,
+          "relative_mae": 0.8093
+        },
+        "lstm": {
+          "points": 4200,
+          "mae": 0.94,
+          "rmse": 1.9,
+          "wape": 26.8,
+          "mape": 22.88,
+          "smape": 27.18,
+          "relative_mae": 0.6549
+        },
+        "arima_lstm_ensemble": {
+          "points": 4200,
+          "mae": 0.96,
+          "rmse": 1.82,
+          "wape": 27.42,
+          "mape": 25.06,
+          "smape": 28.04,
+          "relative_mae": 0.7174
+        }
+      },
+      "ensemble_weights": {
+        "arima": 0.4242,
+        "lstm": 0.5758
+      },
+      "interval_80_coverage": 0.7226,
+      "skipped": 0,
+      "seconds": 622.8
+    },
+    "30": {
+      "test_from": "2011-10-11",
+      "selected_model": "lstm",
+      "selection_reason": "LSTM had the lowest error on past data (0.65x the error of 'the price stays the same').",
+      "validation_relative_mae": {
+        "naive": 1.0,
+        "moving_average": 0.9481,
+        "seasonal_naive": 0.9531,
+        "drift": 1.4585,
+        "exponential_smoothing": 0.8509,
+        "arima": 0.8909,
+        "lstm": 0.6499,
+        "arima_lstm_ensemble": 0.7446
+      },
+      "test": {
+        "naive": {
+          "points": 9000,
+          "mae": 0.95,
+          "rmse": 2.08,
+          "wape": 28.78,
+          "mape": 28.56,
+          "smape": 26.16,
+          "relative_mae": 1.0
+        },
+        "moving_average": {
+          "points": 9000,
+          "mae": 0.91,
+          "rmse": 1.69,
+          "wape": 27.55,
+          "mape": 27.82,
+          "smape": 27.18,
+          "relative_mae": 0.9742
+        },
+        "seasonal_naive": {
+          "points": 9000,
+          "mae": 0.89,
+          "rmse": 2.02,
+          "wape": 27.03,
+          "mape": 26.92,
+          "smape": 24.65,
+          "relative_mae": 0.9427
+        },
+        "drift": {
+          "points": 9000,
+          "mae": 1.3,
+          "rmse": 2.62,
+          "wape": 39.29,
+          "mape": 39.42,
+          "smape": 36.05,
+          "relative_mae": 1.3803
+        },
+        "exponential_smoothing": {
+          "points": 9000,
+          "mae": 0.9,
+          "rmse": 1.71,
+          "wape": 27.27,
+          "mape": 26.69,
+          "smape": 26.68,
+          "relative_mae": 0.9345
+        },
+        "arima": {
+          "points": 9000,
+          "mae": 0.9,
+          "rmse": 1.57,
+          "wape": 27.14,
+          "mape": 27.82,
+          "smape": 27.88,
+          "relative_mae": 0.9741
+        },
+        "lstm": {
+          "points": 9000,
+          "mae": 0.82,
+          "rmse": 1.7,
+          "wape": 24.73,
+          "mape": 21.31,
+          "smape": 24.58,
+          "relative_mae": 0.746
+        },
+        "arima_lstm_ensemble": {
+          "points": 9000,
+          "mae": 0.85,
+          "rmse": 1.62,
+          "wape": 25.59,
+          "mape": 23.9,
+          "smape": 25.99,
+          "relative_mae": 0.837
+        }
+      },
+      "ensemble_weights": {
+        "arima": 0.4218,
+        "lstm": 0.5782
+      },
+      "interval_80_coverage": 0.7567,
+      "skipped": 0,
+      "seconds": 579.7
+    }
+  },
+  "generated_at": "2026-12-08T11:22:01.425029+00:00",
+  "seconds_total": 1833.9
+}

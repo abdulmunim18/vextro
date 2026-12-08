@@ -1,8 +1,10 @@
-"""One personalization service for product text, ratings, and cold start.
+"""One personalization service for behaviour, ratings, and cold start.
 
-The ranker is the cold-start service: content TF-IDF, item-based ratings,
-the tuned hybrid, stated context, popularity, and product eligibility.
-Alpha is 1 and the normalization is rating_scale because that pair won the
+Shopping actions (views, comparisons, store clicks, saved products, alerts,
+searches) are ranked by ``personalization.behaviour``. Without actions the
+ranker is the cold-start service: content TF-IDF, item-based ratings, the
+tuned hybrid, stated context, popularity, and product eligibility. Its alpha
+is 1 and the normalization is rating_scale because that pair won the
 validation comparison. It is not a default of one half.
 
 The saved luxury-beauty collaborative model is loaded only when the caller
@@ -15,12 +17,21 @@ from __future__ import annotations
 import hashlib
 import math
 from collections.abc import Mapping, Sequence
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from personalization.cold_start import MODEL_VERSION, ColdStartService
+from personalization import behaviour
+from personalization.cold_start import (
+    MODEL_VERSION,
+    ColdStartService,
+    ShoppingContext,
+    _context,
+    _matches,
+    _within_budget,
+)
 from personalization.collaborative import (
     NEIGHBORS,
     ItemNeighborhood,
@@ -33,6 +44,10 @@ from shared.model_cache import cached, file_stamp
 
 TUNED_ALPHA = 1.0
 TUNED_NORMALIZATION = "rating_scale"
+NOT_ENOUGH_ACTIVITY = (
+    "There is not enough activity yet, so this list is not personalised. "
+    "View, save or search for products to get suggestions of your own."
+)
 SAVED_COLLABORATIVE_DIRECTORY = Path(__file__).resolve().parents[1] / "artifacts" / "personalization"
 CATALOG_COLUMNS = (
     "product_id",
@@ -46,7 +61,7 @@ CATALOG_COLUMNS = (
     "is_available",
 )
 INTERACTION_TYPES = frozenset(
-    {"view", "click", "review", "wishlist", "cart", "purchase", "verified_purchase"}
+    {"view", "compare", "click", "review", "wishlist", "cart", "purchase", "verified_purchase"}
 )
 _CONTENT_CACHE: dict[str, ContentIndex] = {}
 
@@ -67,6 +82,9 @@ class RecommendationService:
         search_terms: Sequence[str] | None = None,
         limit: int = 5,
         collaborative_model: str = "fit_interactions",
+        search_history: Sequence[Mapping[str, object]] | None = None,
+        include_strategy: bool = False,
+        now: datetime | None = None,
     ) -> dict[str, object]:
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 20:
             raise PersonalizationDataError("limit must be from 1 to 20.")
@@ -84,7 +102,8 @@ class RecommendationService:
                 [],
                 "No eligible product is in the catalog.",
             )
-        ratings, history = prepare_interactions(interactions)
+        records = [] if interactions is None else _as_records(interactions)
+        ratings, history = prepare_interactions(records)  # validates every record
         model = load_item_model(set(frame["product_id"]), ratings, collaborative_model)
         try:
             content = _cached_content(frame)
@@ -97,13 +116,35 @@ class RecommendationService:
                     "No product has text that can be compared.",
                 )
             raise
-        ranked = ColdStartService(
+        service = ColdStartService(
             content,
             model,
             frame,
             alpha=TUNED_ALPHA,
             normalization=TUNED_NORMALIZATION,
-        ).recommend(
+        )
+        context = _context(
+            list(categories or []),
+            list(brands or []),
+            budget_min,
+            budget_max,
+            list(search_terms or []),
+        )
+        if any(_is_action(record) for record in records) or search_history:
+            return _from_behaviour(
+                _require_known_user(user_id),
+                records,
+                search_history or [],
+                frame=frame,
+                identifiers=identifiers,
+                content=content,
+                cold_start=service,
+                context=context,
+                limit=limit,
+                include_strategy=include_strategy,
+                now=now or datetime.now(timezone.utc),
+            )
+        ranked = service.recommend(
             user_id,
             history,
             categories=list(categories or []),
@@ -115,7 +156,15 @@ class RecommendationService:
         )
         product_ids = [identifiers.get(str(product_id), str(product_id)) for product_id in ranked["product_ids"]]
         scores = [float(score) for score in ranked["scores"]]
-        return _payload(ranked["user_id"], product_ids, scores, str(ranked["reason"]))
+        reason = str(ranked["reason"])
+        strategy = _strategy(str(ranked.get("strategy", "")), scores)
+        if include_strategy and strategy == "catalog" and product_ids:
+            # A signed-in shopper acts on products rather than rating them.
+            reason = NOT_ENOUGH_ACTIVITY
+        payload = _payload(ranked["user_id"], product_ids, scores, reason)
+        if include_strategy:
+            payload["strategy"] = strategy
+        return payload
 
 
 def recommend_from_records(
@@ -130,6 +179,9 @@ def recommend_from_records(
     search_terms: Sequence[str] | None = None,
     limit: int = 5,
     collaborative_model: str = "fit_interactions",
+    search_history: Sequence[Mapping[str, object]] | None = None,
+    include_strategy: bool = False,
+    now: datetime | None = None,
 ) -> dict[str, object]:
     """Rank products for one user. `user_id` is returned unchanged."""
 
@@ -144,7 +196,111 @@ def recommend_from_records(
         search_terms=search_terms,
         limit=limit,
         collaborative_model=collaborative_model,
+        search_history=search_history,
+        include_strategy=include_strategy,
+        now=now,
     )
+
+
+def _is_action(record: Mapping[str, object]) -> bool:
+    """A shopping action without a star rating (a view, a click, a save...)."""
+
+    rating = record.get("rating")
+    unrated = rating is None or (isinstance(rating, float) and math.isnan(rating))
+    return unrated and record.get("interaction_type") in behaviour.BEHAVIOUR_TYPES
+
+
+def _strategy(name: str, scores: Sequence[float]) -> str:
+    """Tell the caller whether a list is personalised."""
+
+    if name == "hybrid":
+        return "ratings"
+    if name == "context":
+        return "context"
+    return "popular" if any(scores) else "catalog"  # no ratings: catalog order
+
+
+def _from_behaviour(
+    user: object,
+    records: Sequence[Mapping[str, object]],
+    search_history: Sequence[Mapping[str, object]],
+    *,
+    frame: pd.DataFrame,
+    identifiers: Mapping[str, object],
+    content: ContentIndex,
+    cold_start: ColdStartService,
+    context: ShoppingContext,
+    limit: int,
+    include_strategy: bool,
+    now: datetime,
+) -> dict[str, object]:
+    """Rank from the shopper's actions; say so when there are none of theirs."""
+
+    settings = behaviour.load_settings()
+    strengths = behaviour.decayed_strengths(records, now=now, half_life_days=settings["half_life_days"])
+    ranker = behaviour.BehaviourRanker(
+        content, strengths, alpha=settings["alpha"], shrinkage=settings["shrinkage"]
+    )
+    eligible = _eligible_ids(frame)
+    allowed = {
+        str(row["product_id"])
+        for row in frame.to_dict("records")
+        if str(row["product_id"]) in eligible
+        and (not context.categories or _matches(row.get("category"), context.categories))
+        and (not context.brands or _matches(row.get("brand"), context.brands))
+        and _within_budget(row.get("price"), context)
+    }
+    names = dict(zip(frame["product_id"].astype(str), frame["product_name"]))
+    seen = ranker.seen(user)
+    items = ranker.user_items(user)
+    past = []
+    for search in search_history:
+        recency = behaviour.decay(search.get("timestamp"), now, settings["half_life_days"])
+        if recency is not None:
+            past.append((str(search.get("query") or ""), behaviour.SEARCH_WEIGHT * recency))
+
+    def answer(ranked: list[tuple[str, float]], reason: str, strategy: str) -> dict[str, object]:
+        payload = _payload(
+            user,
+            [identifiers.get(product_id, product_id) for product_id, _score in ranked],
+            [round(score, 6) for _product_id, score in ranked],
+            reason,
+        )
+        payload["model_version"] = behaviour.MODEL_VERSION
+        if include_strategy:
+            payload["strategy"] = strategy
+        return payload
+
+    queries = ranker.query_vectors(past)
+    if items or queries:
+        stated = [(term, behaviour.STATED_SEARCH_WEIGHT) for term in context.search_terms]
+        queries = queries + ranker.query_vectors(stated)
+        ranked = ranker.rank(
+            ranker.scores(items, queries),
+            allowed=allowed,
+            exclude=seen,
+            limit=limit,
+            new_places=behaviour.new_product_places(limit, settings["new_product_share"]),
+        )
+        if ranked:
+            return answer(ranked, ranker.explain(ranked[0][0], items, queries, names), "behaviour")
+    if context.any():
+        rows, reason = cold_start._from_context(context, seen, limit)
+        return answer([(row["product_id"], float(row["score"])) for row in rows], reason, "context")
+    popularity = dict(zip(ranker.ids, ranker.popularity))
+    popular = sorted(
+        (product_id for product_id in allowed - seen if popularity.get(product_id, 0.0) > 0),
+        key=lambda product_id: (-popularity[product_id], str(product_id)),
+    )[:limit]
+    if popular:
+        return answer(
+            [(product_id, float(popularity[product_id])) for product_id in popular],
+            "Popular with other shoppers. This list is not personalised yet: "
+            "view, save or search for products to get suggestions of your own.",
+            "popular",
+        )
+    rest = sorted(allowed - seen, key=lambda product_id: (len(product_id), product_id))[:limit]
+    return answer([(product_id, 0.0) for product_id in rest], NOT_ENOUGH_ACTIVITY, "catalog")
 
 
 def prepare_catalog(
@@ -192,11 +348,10 @@ def prepare_interactions(
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Split supplied events into a rating matrix and a rating history.
 
-    Rows without a star rating are not used. A view, click, or purchase with
-    no rating is not treated as a review and is not described as one. The
-    rating matrix keeps every user's stars. The history keeps those same
-    rated rows for the cold-start profile. Duplicate user-product ratings
-    keep the last value so two stars are not added together.
+    Only star ratings enter this matrix. Actions without a rating are ranked by
+    ``personalization.behaviour``; they are never treated as reviews. The
+    history keeps the rated rows for the cold-start profile. Duplicate
+    user-product ratings keep the last value so two stars are not added.
     """
 
     records = [] if interactions is None else _as_records(interactions)
@@ -207,7 +362,7 @@ def prepare_interactions(
         interaction_type = record.get("interaction_type") or "review"
         if interaction_type not in INTERACTION_TYPES:
             raise PersonalizationDataError(
-                "interaction_type must be a view, click, review, wishlist, cart, or purchase."
+                "interaction_type must be a view, compare, click, review, wishlist, cart, or purchase."
             )
         rating = record.get("rating")
         if rating is None or (isinstance(rating, float) and math.isnan(rating)):

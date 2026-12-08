@@ -23,11 +23,13 @@ import { buildVariantOffers, selectOffers } from "../utils/variantOffers";
 import PriceHistoryChart from "../components/PriceHistoryChart";
 import FakeReviewDetectionCard from "../components/FakeReviewDetectionCard";
 import PriceForecastCard from "../components/PriceForecastCard";
+import PriceValueCard from "../components/PriceValueCard";
 import ReviewInsightsCard from "../components/ReviewInsightsCard";
 import { ProductBuyGuidance } from "../components/BuyGuidance";
 import RelatedProductCard from "../components/RelatedProductCard";
 import ReviewsPanel from "../components/ReviewsPanel";
 import RouteLoadingState from "../components/RouteLoadingState";
+import { useActivityTracking } from "../context/useActivityTracking";
 import { useAuth } from "../context/useAuth";
 import {
   getBrands,
@@ -290,6 +292,21 @@ function ProductDetailPage() {
   // page picks up the result, so the price on screen is the marketplace's
   // current one rather than the last scheduled crawl's.
   const loadedProductId = product?.id;
+
+  const trackActivity = useActivityTracking();
+
+  useEffect(() => {
+    if (loadedProductId) {
+      trackActivity({ eventType: "product_view", productId: loadedProductId });
+    }
+  }, [loadedProductId, trackActivity]);
+
+  // A click through to a store, wherever on the page its price is shown.
+  function recordStoreClick(event) {
+    if (loadedProductId && event.target.closest?.("a[data-store-link]")) {
+      trackActivity({ eventType: "outbound_click", productId: loadedProductId });
+    }
+  }
 
   useEffect(() => {
     if (!loadedProductId) {
@@ -703,6 +720,7 @@ function ProductDetailPage() {
           productId={product.id}
         />
         <PriceForecastCard history={priceHistory} forecast={priceForecast} />
+        <PriceValueCard key={`value-${product.id}`} productId={product.id} />
         <section className="mt-10 rounded-3xl border border-vextro-border bg-white p-6 shadow-sm sm:p-9">
           <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
             <div>
@@ -863,119 +881,125 @@ function ProductDetailPage() {
 
   return (
     <CatalogSurface>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <nav
-          aria-label="Breadcrumb"
-          className="flex min-w-0 flex-wrap items-center gap-3 text-xs text-(--sme-muted)"
-        >
-          <Link aria-label="Home" to="/">
-            <SMEIcon className="size-4.5" name="home" />
-          </Link>
-          <SMEIcon className="size-3.5" name="chevronRight" />
-          <Link className="hover:text-(--sme-accent-text)" to="/compare">
-            Comparisons
-          </Link>
-          <SMEIcon className="size-3.5" name="chevronRight" />
-          <span aria-current="page" className="text-(--sme-ink)">
-            {product.name}
-          </span>
-        </nav>
-        <Link
-          className="sme-outline-button flex min-h-9 items-center gap-2 px-4 text-xs"
-          to="/compare"
-        >
-          <SMEIcon className="size-4 rotate-180" name="arrowRight" />
-          Back to Comparisons
-        </Link>
-      </div>
-
-      <ProductHero
-        brandName={brandName}
-        images={productImages}
-        key={product.id}
-        offerModel={offerModel}
-        onChoicesChange={chooseOptions}
-        product={product}
-        selection={selection}
-      />
-
-      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,296fr)_minmax(0,950fr)]">
-        <KeySpecifications
-          onShowAll={() => {
-            showTab("specifications");
-            scrollToTabs();
-          }}
-          optionKeys={optionKeys}
-          specifications={specifications}
-        />
-        <OfferComparison
-          key={product.id + selection.key}
-          listings={selection.listings}
-          optionText={offerModel.optionText}
-          platforms={platforms}
-          priceRefresh={priceRefresh}
-          sellerTrust={sellerTrust}
-          storeTrust={storeTrust}
-          unconfirmed={selection.unconfirmed}
-        />
-      </div>
-
-      <ProductTabs
-        active={activeTab}
-        key={`tabs-${product.id}`}
-        onChange={showTab}
-        tabs={tabs}
-      />
-
-      <div className="sme-panels">
-        <section className="mt-12">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <span className="text-xs font-black uppercase tracking-[0.18em] text-vextro-primary">
-                You may also like
-              </span>
-
-              <h2 className="mt-2 text-3xl font-black tracking-tight text-vextro-ink">
-                Related products
-              </h2>
-            </div>
-
-            <Link
-              className="text-sm font-black text-vextro-primary transition hover:text-emerald-700"
-              to={
-                categorySlug
-                  ? `/products?category=${categorySlug}`
-                  : "/products"
-              }
-            >
-              View all {categoryName} →
+      <div
+        className="contents"
+        onAuxClickCapture={recordStoreClick}
+        onClickCapture={recordStoreClick}
+      >
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex min-w-0 flex-wrap items-center gap-3 text-xs text-(--sme-muted)"
+          >
+            <Link aria-label="Home" to="/">
+              <SMEIcon className="size-4.5" name="home" />
             </Link>
-          </div>
+            <SMEIcon className="size-3.5" name="chevronRight" />
+            <Link className="hover:text-(--sme-accent-text)" to="/compare">
+              Comparisons
+            </Link>
+            <SMEIcon className="size-3.5" name="chevronRight" />
+            <span aria-current="page" className="text-(--sme-ink)">
+              {product.name}
+            </span>
+          </nav>
+          <Link
+            className="sme-outline-button flex min-h-9 items-center gap-2 px-4 text-xs"
+            to="/compare"
+          >
+            <SMEIcon className="size-4 rotate-180" name="arrowRight" />
+            Back to Comparisons
+          </Link>
+        </div>
 
-          {isLoadingRelated ? (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {[0, 1, 2, 3].map((item) => (
-                <div
-                  className="h-80 animate-pulse rounded-2xl border border-vextro-border bg-white"
-                  key={item}
-                />
-              ))}
+        <ProductHero
+          brandName={brandName}
+          images={productImages}
+          key={product.id}
+          offerModel={offerModel}
+          onChoicesChange={chooseOptions}
+          product={product}
+          selection={selection}
+        />
+
+        <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,296fr)_minmax(0,950fr)]">
+          <KeySpecifications
+            onShowAll={() => {
+              showTab("specifications");
+              scrollToTabs();
+            }}
+            optionKeys={optionKeys}
+            specifications={specifications}
+          />
+          <OfferComparison
+            key={product.id + selection.key}
+            listings={selection.listings}
+            optionText={offerModel.optionText}
+            platforms={platforms}
+            priceRefresh={priceRefresh}
+            sellerTrust={sellerTrust}
+            storeTrust={storeTrust}
+            unconfirmed={selection.unconfirmed}
+          />
+        </div>
+
+        <ProductTabs
+          active={activeTab}
+          key={`tabs-${product.id}`}
+          onChange={showTab}
+          tabs={tabs}
+        />
+
+        <div className="sme-panels">
+          <section className="mt-12">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <span className="text-xs font-black uppercase tracking-[0.18em] text-vextro-primary">
+                  You may also like
+                </span>
+
+                <h2 className="mt-2 text-3xl font-black tracking-tight text-vextro-ink">
+                  Related products
+                </h2>
+              </div>
+
+              <Link
+                className="text-sm font-black text-vextro-primary transition hover:text-emerald-700"
+                to={
+                  categorySlug
+                    ? `/products?category=${categorySlug}`
+                    : "/products"
+                }
+              >
+                View all {categoryName} →
+              </Link>
             </div>
-          ) : relatedProducts.length > 0 ? (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {relatedProducts.map((relatedProduct) => (
-                <RelatedProductCard
-                  key={relatedProduct.id}
-                  product={relatedProduct}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="mt-6 rounded-2xl border border-dashed border-vextro-border bg-white px-6 py-10 text-center text-sm font-semibold text-vextro-muted">
-              More products from this category will appear here as they are added.
-            </div>
-          )}
-        </section>
+
+            {isLoadingRelated ? (
+              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {[0, 1, 2, 3].map((item) => (
+                  <div
+                    className="h-80 animate-pulse rounded-2xl border border-vextro-border bg-white"
+                    key={item}
+                  />
+                ))}
+              </div>
+            ) : relatedProducts.length > 0 ? (
+              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {relatedProducts.map((relatedProduct) => (
+                  <RelatedProductCard
+                    key={relatedProduct.id}
+                    product={relatedProduct}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="mt-6 rounded-2xl border border-dashed border-vextro-border bg-white px-6 py-10 text-center text-sm font-semibold text-vextro-muted">
+                More products from this category will appear here as they are added.
+              </div>
+            )}
+          </section>
+        </div>
       </div>
     </CatalogSurface>
   );

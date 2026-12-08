@@ -1,13 +1,16 @@
-"""Load the saved sentiment model and the pretrained summarizer.
+"""Load the review models the application uses.
 
-The sentiment checkpoint is the fine-tuned bert-base-uncased classifier.
-The summarizer is the pretrained DistilBART CNN model. Neither call trains
-a model. The summarizer stays on CPU when the GPU does not have room for it
-beside the sentiment model.
+Sentiment comes from the candidate that measured best on held-out reviews (see
+``sentiment.classifier``), with the older English BERT checkpoint as the last
+fallback. The abstractive summary uses the pretrained DistilBART CNN model and
+only for English text. Nothing here trains a model, and PyTorch is imported only
+when a model needs it, so the API runs without it.
 """
 
 from __future__ import annotations
 
+import logging
+import os
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -17,35 +20,49 @@ LOCAL_DEPS = ML_ROOT.parent / ".pydeps"
 if LOCAL_DEPS.exists() and str(LOCAL_DEPS) not in sys.path:
     sys.path.insert(0, str(LOCAL_DEPS))
 
-import torch
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
-
-from sentiment.bert_sentiment import (
-    ARTIFACT_DIR,
-    MAX_LENGTH,
-    probabilities_from_logits,
-)
+from sentiment.classifier import BERT_DIR, load_classifier
+from sentiment.language import detect_language
 from sentiment.service import ReviewNlpError, analyze_reviews
 from sentiment.summarize import MODEL_NAME, generate_summary, load_summarizer
 from shared.model_cache import cached, file_stamp
+from shared.device import select_device, to_device
 
-SENTIMENT_DIR = ARTIFACT_DIR / "fine_tuned"
+logger = logging.getLogger(__name__)
+
+SENTIMENT_DIR = BERT_DIR
+BERT_MAX_LENGTH = 128
 SUMMARIZER_FREE_BYTES = 1_800_000_000
+DOWNLOAD_ENV = "VEXTRO_DOWNLOAD_MODELS"
 _SUMMARIZER: tuple[Callable[[str], str], dict[str, object]] | None = None
+
+
+class SummarizerUnavailable(RuntimeError):
+    """The abstractive summarizer cannot be loaded on this machine."""
 
 
 def analyze_with_saved_models(
     product_id: int,
     reviews: Sequence[str],
 ) -> dict[str, object]:
-    """Analyze one request with the saved sentiment model and DistilBART."""
+    """Analyze one request with the selected sentiment model and DistilBART."""
 
-    predict, sentiment_meta = _sentiment_predictor()
-    summarizer_box: dict[str, object] = {}
+    predict, sentiment_meta = load_classifier()
+    summarizer_box: dict[str, object] = {"name": MODEL_NAME}
 
     def abstractive(text: str) -> str:
-        generator, meta = _summarizer()
-        summarizer_box.update(meta)
+        # DistilBART was trained on English news, so Roman Urdu input would
+        # produce text the reviews do not say.
+        if detect_language(text) != "en":
+            summarizer_box.update(
+                {"used": False, "reason": "These reviews are not mainly English, so the summary quotes them."}
+            )
+            return ""
+        try:
+            generator, meta = _summarizer()
+        except SummarizerUnavailable as error:
+            summarizer_box.update({"used": False, "available": False, "reason": str(error)})
+            return ""
+        summarizer_box.update({**meta, "used": True})
         return generator(text)
 
     result = analyze_reviews(
@@ -58,21 +75,37 @@ def analyze_with_saved_models(
         "sentiment": sentiment_meta,
         "summarizer": summarizer_box,
     }
+    result["limitations"] = [*result["limitations"], *_model_limitations(sentiment_meta, summarizer_box)]
     return result
+
+
+def _model_limitations(sentiment: dict[str, object], summarizer: dict[str, object]) -> list[str]:
+    notes = ["Urdu-script reviews were not part of the sentiment evaluation."]
+    if sentiment.get("name") == "bert_english":
+        notes.append("The serving model was trained on English only, so Roman Urdu reviews may be misread.")
+    if sentiment.get("name") in ("ensemble", "xlmr", "bert_english"):
+        notes.append("The neural model reads only the start of a very long review.")
+    if summarizer.get("used") is False and summarizer.get("reason"):
+        notes.append(str(summarizer["reason"]))
+    return notes
 
 
 def predict_texts(
     texts: Sequence[str],
-    model: torch.nn.Module,
-    tokenizer: AutoTokenizer,
-    device: torch.device,
+    model,
+    tokenizer,
+    device,
     batch_size: int = 16,
-    max_length: int = MAX_LENGTH,
+    max_length: int = BERT_MAX_LENGTH,
 ) -> list[dict[str, float | str]]:
-    """Classify texts in fixed batches. Empty input returns an empty list."""
+    """Classify texts with the English BERT checkpoint in fixed batches."""
 
     if not texts:
         return []
+    import torch
+
+    from sentiment.bert_sentiment import probabilities_from_logits
+
     model.eval()
     predictions: list[dict[str, float | str]] = []
     for start in range(0, len(texts), batch_size):
@@ -98,6 +131,8 @@ def _sentiment_predictor() -> tuple[
     Callable[[Sequence[str]], list[dict[str, float | str]]],
     dict[str, object],
 ]:
+    """The English BERT checkpoint."""
+
     stamp = file_stamp(SENTIMENT_DIR / "config.json")
     weights = file_stamp(SENTIMENT_DIR / "model.safetensors")
     if stamp is None or weights is None:
@@ -113,10 +148,12 @@ def _load_sentiment_predictor() -> tuple[
     Callable[[Sequence[str]], list[dict[str, float | str]]],
     dict[str, object],
 ]:
+    import torch
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
     tokenizer = AutoTokenizer.from_pretrained(SENTIMENT_DIR)
     model = AutoModelForSequenceClassification.from_pretrained(SENTIMENT_DIR)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model.to(device)
+    model, device = to_device(model, select_device())
     model.eval()
     parameters = sum(parameter.numel() for parameter in model.parameters())
 
@@ -125,24 +162,40 @@ def _load_sentiment_predictor() -> tuple[
 
     meta = {
         "name": "bert-base-uncased",
-        "checkpoint": str(SENTIMENT_DIR),
+        "checkpoint": "artifacts/sentiment_bert/fine_tuned",
         "fine_tuned": True,
         "device": device.type,
         "parameters": parameters,
-        "max_length": MAX_LENGTH,
+        "max_length": BERT_MAX_LENGTH,
     }
     return predict, meta
 
 
 def _summarizer() -> tuple[Callable[[str], str], dict[str, object]]:
+    """DistilBART from the local cache.
+
+    A request never starts a large download unless ``VEXTRO_DOWNLOAD_MODELS``
+    is set. Until the weights are present the extractive summary is shown.
+    """
+
     global _SUMMARIZER
     if _SUMMARIZER is not None:
         return _SUMMARIZER
-    if torch.cuda.is_available() and _free_gpu_bytes() < SUMMARIZER_FREE_BYTES:
-        device = torch.device("cpu")
-    else:
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    tokenizer, model, selected, parameters = load_summarizer(device=device)
+    allow_download = os.environ.get(DOWNLOAD_ENV, "").strip().lower() in {"1", "true", "yes"}
+    try:
+        import torch
+
+        device = select_device()
+        if device.type == "cuda" and _free_gpu_bytes() < SUMMARIZER_FREE_BYTES:
+            device = torch.device("cpu")
+        tokenizer, model, selected, parameters = load_summarizer(
+            device=device, local_files_only=not allow_download
+        )
+    except Exception as error:  # missing packages or weights
+        logger.warning("The abstractive summarizer could not be loaded: %s", error)
+        raise SummarizerUnavailable(
+            "The DistilBART summarizer is not installed on this machine, so the summary quotes the reviews."
+        ) from error
 
     def generate(text: str) -> str:
         summary, _meta = generate_summary(text, tokenizer, model, selected)
@@ -161,6 +214,8 @@ def _summarizer() -> tuple[Callable[[str], str], dict[str, object]]:
 
 
 def _free_gpu_bytes() -> int:
+    import torch
+
     if not torch.cuda.is_available():
         return 0
     free, _total = torch.cuda.mem_get_info()
