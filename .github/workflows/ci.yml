@@ -174,8 +174,18 @@ jobs:
             ml/requirements.txt
 
       - name: Install dependencies
-        # PyTorch is not installed (see ml/requirements.txt); its tests skip.
-        run: pip install -r ../backend/requirements.txt -r requirements.txt pytest
+        # PyTorch is not in ml/requirements.txt because the CPU and GPU builds
+        # come from different indexes. The sentiment tests import it, so CI
+        # installs the CPU build, the same version used to save the models.
+        run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r ../backend/requirements.txt -r requirements.txt pytest
+
+      - name: Restore large model files
+        # Files over GitHub's size limit are stored as pieces in ml/github_parts.
+        # This joins them back (no training); the sentiment tests load them.
+        working-directory: .
+        run: python ml/restore_github_models.py
 
       - name: Run tests
         run: python -m pytest -q tests
