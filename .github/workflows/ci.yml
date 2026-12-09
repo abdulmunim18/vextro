@@ -1,0 +1,181 @@
+# Continuous Integration for VEXTRO.
+#
+# Runs on every pull request and on every push to main:
+#   backend   - FastAPI tests against a real PostgreSQL service container
+#   scraper   - Scrapy spider, parser and scheduler tests
+#   frontend  - ESLint, Vitest unit tests and the Vite production build
+#   ml        - model tests (push to main and manual runs only: slow, heavy installs)
+#
+# All credentials below are throwaway values for the CI database and test
+# tokens. They are not, and must never be, the real values from backend/.env.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: vextro_ci
+          POSTGRES_PASSWORD: ci-only-db-password
+          POSTGRES_DB: vextro_test_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vextro_ci -d vextro_test_db"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_USER: vextro_ci
+      DB_PASSWORD: ci-only-db-password
+      DB_NAME: vextro_test_db
+      TEST_DB_NAME: vextro_test_db
+      JWT_SECRET_KEY: ci-only-jwt-secret-not-used-anywhere-else
+      APP_DEBUG: "false"
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        run: python -m pytest -q -o addopts="" -W ignore::DeprecationWarning
+
+  scraper:
+    name: Scraper tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      # One scraper test imports a backend schema, which loads the backend settings.
+      DB_PASSWORD: ci-only-db-password
+      JWT_SECRET_KEY: ci-only-jwt-secret-not-used-anywhere-else
+
+    defaults:
+      run:
+        working-directory: vextro_scraper
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            vextro_scraper/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r ../backend/requirements.txt -r requirements.txt
+
+      - name: Run tests
+        run: python -m pytest -q
+
+  frontend:
+    name: Frontend lint, tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 7
+
+  ml:
+    name: ML model tests
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      DB_PASSWORD: ci-only-db-password
+      JWT_SECRET_KEY: ci-only-jwt-secret-not-used-anywhere-else
+
+    defaults:
+      run:
+        working-directory: ml
+
+    steps:
+      # The large XLM-R weights are in Git LFS and no test reads them,
+      # so LFS is left off to keep the checkout small.
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            ml/requirements.txt
+
+      - name: Install dependencies
+        # PyTorch is not installed (see ml/requirements.txt); its tests skip.
+        run: pip install -r ../backend/requirements.txt -r requirements.txt pytest
+
+      - name: Run tests
+        run: python -m pytest -q tests
