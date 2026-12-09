@@ -1,3 +1,4 @@
+import re
 from collections.abc import Sequence
 from decimal import Decimal
 
@@ -11,6 +12,132 @@ from app.models.product_image import ProductImage
 from app.models.product_listing import ProductListing
 from app.models.product_variant import ProductVariant
 from app.models.platform import Platform
+
+
+# Words shoppers type for a kind of product, mapped to the categories that
+# hold it. Product names rarely say what they are ("HP Omen MAX 16" is a
+# laptop), so "laptop" must also find the Laptops category.
+CATEGORY_WORDS: dict[str, tuple[str, ...]] = {
+    **dict.fromkeys(("laptop", "notebook"), ("laptops",)),
+    **dict.fromkeys(
+        ("phone", "mobile", "smartphone", "cellphone"),
+        ("mobile-phones", "smartphones"),
+    ),
+    **dict.fromkeys(("tablet", "ipad"), ("tablets",)),
+    **dict.fromkeys(
+        (
+            "earbud", "earbuds", "earphone", "headphone", "headset",
+            "handsfree", "airpod", "airpods", "audio", "speaker",
+        ),
+        ("audio-and-earbuds",),
+    ),
+    **dict.fromkeys(("watch", "smartwatch"), ("smart-watches", "watches")),
+    **dict.fromkeys(("ac", "conditioner", "aircon"), ("air-conditioners",)),
+    **dict.fromkeys(("fridge", "refrigerator", "freezer"), ("refrigerators",)),
+    **dict.fromkeys(("tv", "television", "lcd"), ("televisions",)),
+    **dict.fromkeys(("washer", "washing", "dryer"), ("washing-machines",)),
+    **dict.fromkeys(("microwave", "oven"), ("microwave-ovens",)),
+    **dict.fromkeys(("powerbank",), ("power-banks",)),
+    **dict.fromkeys(("monitor",), ("monitors",)),
+    **dict.fromkeys(("printer",), ("printers",)),
+    **dict.fromkeys(("camera",), ("cameras",)),
+    **dict.fromkeys(("charger", "cable", "accessory", "accessories"), ("mobile-accessories",)),
+}
+
+_SEARCH_TOKEN = re.compile(r"[\w][\w./+-]*")
+_MEMORY_TOKEN = re.compile(r"(\d{1,4})(gb|tb)")
+# Laptop lines sold for gaming; their names rarely say "gaming".
+_GAMING_NAMES = (
+    r"\m(rog|tuf|legion|loq|omen|victus|nitro|predator|alienware|raider|"
+    r"stealth|katana|vector|titan|cyborg|crosshair|sword|pulse|thin gf|aorus|strix|zephyrus)\M"
+)
+
+
+def _word_forms(token: str) -> set[str]:
+    """The token and its singular: "laptops" -> laptop, "watches" -> watch."""
+
+    forms = {token}
+    if len(token) > 4 and token.endswith("es") and token[:-2].endswith(("ch", "sh", "x")):
+        forms.add(token[:-2])
+    elif len(token) > 3 and token.endswith("s") and not token.endswith("ss"):
+        forms.add(token[:-1])
+    return forms
+
+
+def _text_matches(column, form: str):
+    # A short word such as "ac" or "tv" must be a whole word, or it would
+    # match "Black" and "MacBook".
+    if len(form) <= 3 and form.isalnum():
+        return column.op("~*")(rf"\m{form}\M")
+    return column.icontains(form, autoescape=True)
+
+
+def search_conditions(search: str) -> list:
+    """One condition per word of the search; a product must meet all.
+
+    A word matches the product's name, model, description, brand or
+    category, or names its category ("laptop", "fridge", "ac").
+    """
+
+    conditions = []
+    for token in _SEARCH_TOKEN.findall(search.lower()):
+        token = token.strip("./+-")
+        if not token:
+            continue
+        forms = _word_forms(token)
+        matches = []
+        variant_of_product = ProductVariant.canonical_product_id == CanonicalProduct.id
+        # "16gb", "1tb": a product sold with that much RAM or storage.
+        memory = _MEMORY_TOKEN.fullmatch(token)
+        if memory:
+            size = int(memory.group(1)) * (1024 if memory.group(2) == "tb" else 1)
+            matches.append(
+                exists().where(
+                    variant_of_product,
+                    or_(ProductVariant.ram_gb == size, ProductVariant.storage_gb == size),
+                )
+            )
+        # "gaming": a gaming laptop line, or any machine with a gaming GPU.
+        if token == "gaming":
+            matches += [
+                CanonicalProduct.name.op("~*")(_GAMING_NAMES),
+                exists().where(
+                    variant_of_product,
+                    ProductVariant.configuration_key.op("~*")(r"graphics=(rtx|gtx|radeon rx|rx )"),
+                ),
+            ]
+        # A colour a product is sold in: "black", "blue".
+        if len(token) > 3:
+            matches.append(
+                exists().where(variant_of_product, ProductVariant.color.icontains(token, autoescape=True))
+            )
+        for form in forms:
+            matches += [
+                _text_matches(CanonicalProduct.name, form),
+                _text_matches(CanonicalProduct.model, form),
+            ]
+            if len(form) > 3:
+                matches.append(CanonicalProduct.description.icontains(form, autoescape=True))
+                matches.append(
+                    CanonicalProduct.brand_id.in_(
+                        select(Brand.id).where(Brand.name.icontains(form, autoescape=True))
+                    )
+                )
+        category_slugs = {slug for form in forms for slug in CATEGORY_WORDS.get(form, ())}
+        parent = aliased(Category)
+        category_ids = select(Category.id).outerjoin(parent, Category.parent_id == parent.id)
+        category_match = [_text_matches(Category.name, form) for form in forms if len(form) > 2]
+        if category_slugs:
+            category_match += [
+                Category.slug.in_(category_slugs),
+                parent.slug.in_(category_slugs),
+            ]
+        if category_match:
+            matches.append(
+                CanonicalProduct.category_id.in_(category_ids.where(or_(*category_match)))
+            )
+        conditions.append(or_(*matches))
+    return conditions
 
 
 def list_products(
@@ -82,18 +209,7 @@ def list_products(
         filters.append(Brand.slug == brand_slug)
 
     if search:
-        cleaned_search = search.strip()
-
-        if cleaned_search:
-            search_pattern = f"%{cleaned_search}%"
-
-            filters.append(
-                or_(
-                    CanonicalProduct.name.ilike(search_pattern),
-                    CanonicalProduct.model.ilike(search_pattern),
-                    CanonicalProduct.description.ilike(search_pattern),
-                )
-            )
+        filters.extend(search_conditions(search))
 
     listing_conditions = [
         ProductVariant.canonical_product_id

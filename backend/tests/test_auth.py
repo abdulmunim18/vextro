@@ -106,9 +106,16 @@ def test_register_consumer_and_hash_password(
     assert user.password_hash.startswith("$argon2")
 
 
-def test_duplicate_email_is_blocked(
+def test_duplicate_email_is_blocked_without_revealing_the_account(
     client: TestClient,
+    database_session: Session,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    notices: list[dict[str, str]] = []
+    monkeypatch.setattr(
+        "app.services.auth_service.send_existing_account_email",
+        lambda **kwargs: notices.append(kwargs),
+    )
     email = unique_email("duplicate")
 
     register_user(
@@ -121,17 +128,49 @@ def test_duplicate_email_is_blocked(
         json={
             "full_name": "Duplicate User",
             "email": email,
-            "password": TEST_PASSWORD,
+            "password": "AnotherPassword123!",
+            "account_type": "consumer",
+        },
+    )
+    new_response = client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": unique_email("fresh"),
+            "password": "AnotherPassword123!",
             "account_type": "consumer",
         },
     )
 
-    assert duplicate_response.status_code == 409
+    # The same answer as for an email nobody uses.
+    assert duplicate_response.status_code == new_response.status_code == 202
+    assert duplicate_response.json().keys() == new_response.json().keys()
+    assert duplicate_response.json()["email"] == email
 
-    assert (
-        duplicate_response.json()["detail"]["code"]
-        == "EMAIL_ALREADY_REGISTERED"
-    )
+    # The owner is told by email, and the account itself is unchanged.
+    assert [notice["recipient"] for notice in notices] == [email]
+    assert notices[0]["reset_url"].endswith("/forgot-password")
+    assert database_session.scalars(select(User).where(User.email == email)).all().__len__() == 1
+    login_user(client, email=email)
+
+    # A code for the duplicate signup does not create a second account.
+    assert client.post(
+        "/api/v1/auth/verify-email",
+        json={"email": email, "otp": "123456"},
+    ).status_code in {400, 409}
+
+    # Repeating it at once waits exactly like a new signup does.
+    def signup(address: str):
+        return client.post(
+            "/api/v1/auth/register",
+            json={"email": address, "password": TEST_PASSWORD, "account_type": "consumer"},
+        )
+
+    again = signup(email)
+    pending = unique_email("pending")
+    assert signup(pending).status_code == 202
+    again_new = signup(pending)
+    assert again.status_code == again_new.status_code == 429
+    assert again.json() == again_new.json()
 
 
 def test_public_admin_registration_is_blocked(
@@ -191,6 +230,80 @@ def test_login_and_current_user(
     assert me_response.status_code == 200
     assert me_response.json()["email"] == email
     assert me_response.json()["roles"] == ["consumer"]
+
+
+def _wrong_login(client: TestClient, email: str):
+    return client.post(
+        "/api/v1/auth/login",
+        json={"email": email, "password": "WrongPassword123!"},
+    )
+
+
+def test_login_is_refused_after_too_many_wrong_passwords(
+    client: TestClient,
+) -> None:
+    email = unique_email("guess")
+    register_user(client, email=email)
+
+    for _ in range(settings.login_max_failures_per_account):
+        assert _wrong_login(client, email).status_code == 401
+
+    blocked = _wrong_login(client, email)
+    assert blocked.status_code == 429
+    assert blocked.json()["detail"]["code"] == "TOO_MANY_LOGIN_ATTEMPTS"
+    assert 0 < int(blocked.headers["Retry-After"]) <= settings.login_failure_window_seconds
+
+    # Even the right password waits, so guessing cannot simply go on.
+    right = client.post(
+        "/api/v1/auth/login",
+        json={"email": email.upper(), "password": TEST_PASSWORD},
+    )
+    assert right.status_code == 429
+
+    # Another account is not affected by this one's lock.
+    other = unique_email("other")
+    register_user(client, email=other)
+    login_user(client, email=other)
+
+
+def test_successful_login_clears_the_failure_count(
+    client: TestClient,
+) -> None:
+    email = unique_email("typo")
+    register_user(client, email=email)
+
+    for _ in range(settings.login_max_failures_per_account - 1):
+        assert _wrong_login(client, email).status_code == 401
+    login_user(client, email=email)
+
+    for _ in range(settings.login_max_failures_per_account - 1):
+        assert _wrong_login(client, email).status_code == 401
+    login_user(client, email=email)
+
+
+def test_one_address_cannot_guess_across_many_accounts(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "login_max_failures_per_address", 4)
+    for _ in range(4):
+        assert _wrong_login(client, unique_email("spray")).status_code == 401
+    assert _wrong_login(client, unique_email("spray")).status_code == 429
+
+
+def test_login_lock_ends_when_the_window_passes() -> None:
+    from app.core.login_throttle import LoginThrottle
+
+    now = [1000.0]
+    throttle = LoginThrottle(clock=lambda: now[0])
+    limits = dict(max_per_account=3, max_per_address=100, window_seconds=600)
+    for _ in range(3):
+        throttle.record_failure(email="a@example.com", address="1.2.3.4")
+        now[0] += 10
+    wait = throttle.retry_after(email="A@example.com", address="1.2.3.4", **limits)
+    assert wait == 600 - 30 + 1
+    now[0] += wait
+    assert throttle.retry_after(email="a@example.com", address="1.2.3.4", **limits) is None
 
 
 def test_consumer_role_access(
@@ -376,6 +489,54 @@ def test_refresh_rotation_and_logout(
     )
 
     assert logged_out_token_response.status_code == 401
+
+
+def test_logout_ends_the_sessions_access_tokens_at_once(
+    client: TestClient,
+) -> None:
+    email = unique_email("logout-access")
+    register_user(client, email=email)
+
+    first = login_user(client, email=email)
+    other_device = login_user(client, email=email)
+    first_access = authorization_header(str(first["access_token"]))
+    assert client.get("/api/v1/auth/me", headers=first_access).status_code == 200
+
+    # The token from before a rotation belongs to the same session.
+    rotated = client.post(
+        "/api/v1/auth/refresh",
+        json={"refresh_token": first["refresh_token"]},
+    ).json()
+    rotated_access = authorization_header(str(rotated["access_token"]))
+    assert client.get("/api/v1/auth/me", headers=first_access).status_code == 200
+    assert client.get("/api/v1/auth/me", headers=rotated_access).status_code == 200
+
+    assert client.post(
+        "/api/v1/auth/logout",
+        json={"refresh_token": rotated["refresh_token"]},
+    ).status_code == 204
+
+    for headers in (first_access, rotated_access):
+        ended = client.get("/api/v1/auth/me", headers=headers)
+        assert ended.status_code == 401
+        assert "session has ended" in ended.json()["detail"]["message"]
+
+    # Logging out on one device leaves the other signed in.
+    other_access = authorization_header(str(other_device["access_token"]))
+    assert client.get("/api/v1/auth/me", headers=other_access).status_code == 200
+
+
+def test_tokens_without_a_session_still_work_until_they_expire(
+    client: TestClient,
+    database_session: Session,
+) -> None:
+    from app.core.security import create_access_token
+
+    email = unique_email("old-token")
+    register_user(client, email=email)
+    user = database_session.scalar(select(User).where(User.email == email))
+    token, _ = create_access_token(user_id=user.id, roles=["consumer"])
+    assert client.get("/api/v1/auth/me", headers=authorization_header(token)).status_code == 200
 
 
 def test_signup_is_pending_until_correct_otp(

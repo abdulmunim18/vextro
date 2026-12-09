@@ -1040,7 +1040,7 @@ function SMECompetitorWatchlist({
         ) : null}
 
         {isLoading ? (
-          <div className="mt-6 grid gap-5">
+          <div className="mt-6 grid grid-cols-1 gap-5">
             {[1, 2].map((item) => (
               <div
                 key={item}
@@ -1088,7 +1088,7 @@ function SMECompetitorWatchlist({
         {!isLoading &&
         !loadError &&
         watchlistEntries.length > 0 ? (
-          <div className="mt-6 grid gap-5">
+          <div className="mt-6 grid grid-cols-1 gap-5">
             {watchlistEntries.map((entry) => {
               const listing =
                 listingDetails[

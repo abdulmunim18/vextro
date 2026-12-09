@@ -1,10 +1,14 @@
 from datetime import date, datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.price_alert import PriceAlert
 from app.models.price_forecast import PriceForecast
+from app.models.price_history import PriceHistory
+from app.models.product_listing import ProductListing
+from app.models.product_variant import ProductVariant
 from app.repositories.price_alert_repository import (
     list_user_active_alerts_for_product,
 )
@@ -158,6 +162,35 @@ def publish_price_forecast(
     )
 
 
+# The shortest forecast (7 days) is published from 28 days of daily prices;
+# see app.services.price_forecast_publisher.required_days.
+FORECAST_MIN_HISTORY_DAYS = 28
+
+
+def _history_progress(database_session: Session, product_id: int) -> list[str]:
+    """Say how much price history exists, so a missing forecast is explained."""
+
+    first_day, capture_days = database_session.execute(
+        select(
+            func.min(func.date(PriceHistory.captured_at)),
+            func.count(func.distinct(func.date(PriceHistory.captured_at))),
+        )
+        .join(ProductListing, ProductListing.id == PriceHistory.listing_id)
+        .join(ProductVariant, ProductVariant.id == ProductListing.product_variant_id)
+        .where(ProductVariant.canonical_product_id == product_id)
+    ).one()
+
+    if not capture_days:
+        return ["No prices have been recorded for this product yet."]
+
+    days = "day" if capture_days == 1 else "days"
+    return [
+        f"Prices for this product were recorded on {capture_days} {days} since "
+        f"{first_day.strftime('%d %b %Y')}. A forecast needs {FORECAST_MIN_HISTORY_DAYS} "
+        "days of daily prices, so it appears once the store has been checked that long."
+    ]
+
+
 def get_product_price_forecast_response(
     database_session: Session,
     product_id: int,
@@ -180,6 +213,12 @@ def get_product_price_forecast_response(
     )
 
     current_day = today or datetime.now(timezone.utc).date()
+
+    if forecast is None:
+        response.limitations = [
+            *_history_progress(database_session, product.id),
+            *response.limitations,
+        ]
 
     if response.forecast and response.forecast[-1].forecast_date < current_day:
         # Every predicted day has passed, so these are not predictions any more.
@@ -369,22 +408,36 @@ def get_buy_time_guidance_response(
     if history is None:
         return None
 
-    current_prices = [
-        listing.summary.current_price
+    available_offers = [
+        listing
         for listing in history.listings
         # Advice must name a price that can be paid now.
         if listing.is_available
         and listing.summary.current_price is not None
     ]
-    all_points = [
-        point
-        for listing in history.listings
-        for point in listing.points
-        if point.is_available
-    ]
+    # The advice is about the cheapest offer that can be bought now, so its
+    # own price history is the comparable series. Pooling every store's
+    # points made the history (and the confidence) look longer than any one
+    # offer's really is, and mixed different stores' prices.
+    reference = (
+        min(
+            available_offers,
+            key=lambda listing: (
+                listing.summary.current_price,
+                -sum(1 for point in listing.points if point.is_available),
+            ),
+        )
+        if available_offers
+        else None
+    )
+    all_points = (
+        [point for point in reference.points if point.is_available]
+        if reference is not None
+        else []
+    )
     current_lowest = (
-        min(current_prices)
-        if current_prices
+        reference.summary.current_price
+        if reference is not None
         else None
     )
     recent_lowest = (
@@ -456,6 +509,14 @@ def get_buy_time_guidance_response(
         confidence = "low"
         limitations.append(
             "Limited observations or time coverage reduce confidence."
+        )
+
+    if reference is not None:
+        store = reference.platform_name or "the cheapest store"
+        reasons.append(
+            f"History and confidence use the {store} offer's own "
+            f"{observation_count} in-stock price"
+            f"{'' if observation_count == 1 else 's'}."
         )
 
     limitations.append(

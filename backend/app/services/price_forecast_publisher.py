@@ -1,7 +1,9 @@
 """Compute price forecasts from the captured history and publish them.
 
 For every active variant the day's price is the cheapest in-stock PKR price
-among its offers (a listing missed for up to three days keeps its last price).
+among its offers. Prices are stored only when they change, so a price stands
+on every day a crawl of its store confirmed it, and a listing missed for up to
+three days keeps its last price.
 A variant gets the longest horizon its history supports; variants with the
 same horizon choose one model together (see ``price_forecasting.engine``).
 Run by ``scripts/publish_price_forecasts.py`` or the optional daily job.
@@ -11,6 +13,7 @@ from __future__ import annotations
 
 import logging
 import sys
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
@@ -20,9 +23,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.canonical_product import CanonicalProduct
+from app.models.category import Category
+from app.models.platform import Platform
 from app.models.price_history import PriceHistory
 from app.models.product_listing import ProductListing
 from app.models.product_variant import ProductVariant
+from app.models.scrape_run import ScrapeRun
 from app.schemas.price_intelligence import PriceForecastPoint, PriceForecastPublishRequest
 from app.services.price_intelligence_service import publish_price_forecast
 
@@ -62,22 +68,56 @@ class PublishReport:
     selected_models: dict[int, str] = field(default_factory=dict)  # horizon -> model
 
 
-def listing_days(rows: list[tuple[date, Decimal, bool, str]]) -> dict[date, tuple[float, str]]:
-    """One listing's (price, source) per day, carried forward over short gaps."""
+def listing_days(
+    rows: list[tuple[date, Decimal, bool, str]],
+    confirmed_days: Iterable[date] = (),
+) -> dict[date, tuple[float, str]]:
+    """One listing's (price, source) per day, carried forward over short gaps.
+
+    A price is stored only when it changes; a crawl that finds the same
+    price records nothing new. ``confirmed_days`` are the days a crawl of
+    this listing's store and category ran (up to the day the listing was
+    last seen), so on those days the standing price was confirmed even
+    though no row was written. Without them a price held for a month would
+    look like one day of history.
+    """
 
     by_day: dict[date, tuple[float, bool, str]] = {}
     for day, price, available, source in rows:  # oldest first; the last capture wins
         by_day[day] = (float(price), available, source)
     days = sorted(by_day)
+    confirmed = sorted(set(confirmed_days))
     filled: dict[date, tuple[float, str]] = {}
     for index, day in enumerate(days):
         price, available, source = by_day[day]
         if not available:
             continue
-        until = days[index + 1] if index + 1 < len(days) else day + timedelta(days=1)
-        for offset in range(min((until - day).days, MAX_FILL_DAYS + 1)):
-            filled[day + timedelta(days=offset)] = (price, source)
+        next_change = days[index + 1] if index + 1 < len(days) else None
+        observed = [day] + [
+            seen for seen in confirmed if day < seen and (next_change is None or seen < next_change)
+        ]
+        for seen in observed:
+            stop = next_change or (seen + timedelta(days=1))
+            for offset in range(min((stop - seen).days, MAX_FILL_DAYS + 1)):
+                filled[seen + timedelta(days=offset)] = (price, source)
     return filled
+
+
+def crawl_days(session: Session) -> dict[tuple[str, str], set[date]]:
+    """Days each store's crawl of each category finished, by (platform, category)."""
+
+    rows = session.execute(
+        select(ScrapeRun.platform, ScrapeRun.category, ScrapeRun.finished_at).where(
+            ScrapeRun.status.in_(("completed", "partial")),
+            ScrapeRun.finished_at.is_not(None),
+        )
+    )
+    days: dict[tuple[str, str], set[date]] = {}
+    for platform, category, finished_at in rows:
+        days.setdefault((platform, category or ""), set()).add(
+            finished_at.astimezone(timezone.utc).date()
+        )
+    return days
 
 
 def load_variant_histories(
@@ -98,10 +138,15 @@ def load_variant_histories(
             PriceHistory.price,
             PriceHistory.is_available,
             PriceHistory.source,
+            Platform.code,
+            Category.slug,
+            ProductListing.last_seen_at,
         )
         .join(ProductListing, ProductListing.product_variant_id == ProductVariant.id)
         .join(PriceHistory, PriceHistory.listing_id == ProductListing.id)
         .join(CanonicalProduct, CanonicalProduct.id == ProductVariant.canonical_product_id)
+        .join(Platform, Platform.id == ProductListing.platform_id)
+        .join(Category, Category.id == CanonicalProduct.category_id)
         .where(
             ProductVariant.is_active.is_(True),
             CanonicalProduct.is_active.is_(True),
@@ -114,19 +159,31 @@ def load_variant_histories(
     if product_id is not None:
         query = query.where(CanonicalProduct.id == product_id)
 
+    store_crawls = crawl_days(session)
     listings: dict[int, dict[int, list[tuple[date, Decimal, bool, str]]]] = {}
+    confirmed: dict[int, set[date]] = {}
     current: dict[int, Decimal] = {}
-    for variant_id, listing_id, current_price, currency, captured_at, price, available, source in session.execute(query):
+    for (
+        variant_id, listing_id, current_price, currency, captured_at, price, available, source,
+        platform_code, category_slug, last_seen_at,
+    ) in session.execute(query):
         day = captured_at.astimezone(timezone.utc).date()
         listings.setdefault(variant_id, {}).setdefault(listing_id, []).append((day, price, available, source))
+        if listing_id not in confirmed:
+            last_seen = last_seen_at.astimezone(timezone.utc).date() if last_seen_at else None
+            confirmed[listing_id] = {
+                seen
+                for seen in store_crawls.get((platform_code, category_slug), ())
+                if last_seen is not None and seen <= last_seen
+            }
         if currency == CURRENCY and current_price is not None:
             current[variant_id] = min(current_price, current.get(variant_id, current_price))
 
     histories: dict[int, VariantHistory] = {}
     for variant_id, by_listing in listings.items():
         cheapest: dict[date, tuple[float, str]] = {}
-        for rows in by_listing.values():
-            for day, (price, source) in listing_days(rows).items():
+        for listing_id, rows in by_listing.items():
+            for day, (price, source) in listing_days(rows, confirmed[listing_id]).items():
                 if day not in cheapest or price < cheapest[day][0]:
                     cheapest[day] = (price, source)
         series = build_daily_series(

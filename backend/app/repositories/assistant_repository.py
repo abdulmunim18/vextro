@@ -3,7 +3,7 @@
 import re
 from decimal import Decimal
 
-from sqlalchemy import exists, func, or_, select, text
+from sqlalchemy import case, exists, func, or_, select, text
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.assistant_conversation import AssistantConversation
@@ -69,7 +69,46 @@ STOP_WORDS = {
     "se",
     "wala",
     "wale",
+    # Common question words that never name a product.
+    "acha",
+    "achha",
+    "achi",
+    "alert",
+    "best",
+    "budget",
+    "chahiye",
+    "hai",
+    "hain",
+    "iska",
+    "iski",
+    "kitna",
+    "kitne",
+    "kitni",
+    "kya",
+    "lagao",
+    "main",
+    "mein",
+    "na",
+    "notify",
+    "par",
+    "pe",
+    "qeemat",
+    "under",
+    "wali",
+    "ye",
+    "yeh",
 }
+
+# Tokens such as "8gb", "50mp", "5000mah" or "5g" describe a specification,
+# not a model. Matching them as product names turned "8gb ram wala" into a
+# random product whose title happened to contain "8GB".
+SPECIFICATION_TOKEN = re.compile(
+    r"^(?:\d+(?:\.\d+)?(?:gb|tb|mb|mp|mah|hz|w|inch|inches|in|k|lac|lakh)|[2-5]g)$"
+)
+
+
+def is_specification_token(token: str) -> bool:
+    return bool(SPECIFICATION_TOKEN.match(token))
 
 
 def _catalog_attribute_values(
@@ -169,13 +208,22 @@ def _normalized_tokens(value: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", value.lower())
 
 
-def product_search_terms(message: str, *, limit: int = 8) -> list[str]:
+def product_search_terms(
+    message: str,
+    *,
+    limit: int = 8,
+    ignore_tokens: set[str] | None = None,
+) -> list[str]:
     """Return bounded high-signal terms for the product candidate query."""
 
+    ignored = ignore_tokens or set()
     terms = [
         token
         for token in _normalized_tokens(message)
-        if len(token) >= 2 and token not in STOP_WORDS
+        if len(token) >= 2
+        and token not in STOP_WORDS
+        and token not in ignored
+        and not is_specification_token(token)
     ]
     distinctive = [
         token for token in terms if any(character.isdigit() for character in token)
@@ -294,7 +342,9 @@ def rank_product_entity_matches(
     terms = [
         term
         for term in message_tokens
-        if len(term) >= 2 and term not in STOP_WORDS
+        if len(term) >= 2
+        and term not in STOP_WORDS
+        and not is_specification_token(term)
     ]
     if not terms:
         return []
@@ -306,6 +356,10 @@ def rank_product_entity_matches(
         product_terms = set(_normalized_tokens(searchable))
         overlap = message_terms & product_terms
         if not overlap:
+            continue
+        # A shared bare number is not a product name: "iPhone 20" must not
+        # match "Infinix Smart 20" or "Sony Xperia 20".
+        if all(term.isdigit() for term in overlap):
             continue
 
         distinctive = {
@@ -686,6 +740,7 @@ class AssistantRepository:
         message: str,
         *,
         limit: int = 5,
+        ignore_tokens: set[str] | None = None,
     ) -> list[CanonicalProduct]:
         """Find explicitly named products, ranked by token coverage.
 
@@ -695,18 +750,20 @@ class AssistantRepository:
         much better multi-product extraction without an external AI service.
         """
 
-        search_terms = product_search_terms(message)
+        ignored = ignore_tokens or set()
+        search_terms = product_search_terms(message, ignore_tokens=ignored)
         if not search_terms:
             return []
         candidate_filters = []
+        matched_terms = []
         for term in search_terms:
             pattern = f"%{term}%"
-            candidate_filters.extend(
-                (
-                    CanonicalProduct.name.ilike(pattern),
-                    CanonicalProduct.model.ilike(pattern),
-                )
+            term_matches = or_(
+                CanonicalProduct.name.ilike(pattern),
+                CanonicalProduct.model.ilike(pattern),
             )
+            candidate_filters.append(term_matches)
+            matched_terms.append(case((term_matches, 1), else_=0))
         candidate_limit = max(limit * 40, 80)
         statement = (
             select(CanonicalProduct)
@@ -715,10 +772,98 @@ class AssistantRepository:
                 or_(*candidate_filters),
             )
             .options(selectinload(CanonicalProduct.variants))
+            # Without an order, a common term ("pro" matches 360 products)
+            # cut the candidates at an arbitrary 200, and the named product
+            # was sometimes not among them.
+            .order_by(
+                sum(matched_terms).desc(),
+                func.length(CanonicalProduct.name).asc(),
+                CanonicalProduct.id.asc(),
+            )
             .limit(candidate_limit)
         )
         products = list(database_session.scalars(statement))
-        return rank_product_entity_matches(message, products, limit=limit)
+        cleaned_message = " ".join(
+            token
+            for token in _normalized_tokens(message)
+            if token not in ignored
+        )
+        return rank_product_entity_matches(
+            cleaned_message, products, limit=limit
+        )
+
+    @staticmethod
+    def suggest_products(
+        database_session: Session,
+        terms: list[str],
+        *,
+        limit: int = 4,
+    ) -> list[CanonicalProduct]:
+        """Products whose names contain every given word, for "did you mean"."""
+
+        if not terms:
+            return []
+        statement = select(CanonicalProduct).where(
+            CanonicalProduct.is_active.is_(True),
+            *(CanonicalProduct.name.ilike(f"%{term}%") for term in terms),
+        )
+        statement = statement.order_by(
+            func.length(CanonicalProduct.name).asc(),
+            CanonicalProduct.name.asc(),
+        ).limit(limit)
+        return list(database_session.scalars(statement))
+
+    @staticmethod
+    def list_brand_names(database_session: Session) -> list[str]:
+        """Active brands that have at least one active product."""
+
+        statement = (
+            select(Brand.name)
+            .where(
+                Brand.is_active.is_(True),
+                exists(
+                    select(CanonicalProduct.id).where(
+                        CanonicalProduct.brand_id == Brand.id,
+                        CanonicalProduct.is_active.is_(True),
+                    )
+                ),
+            )
+            .order_by(Brand.name.asc())
+        )
+        return [str(name) for name in database_session.scalars(statement)]
+
+    @staticmethod
+    def lowest_available_offers(
+        database_session: Session,
+        product_ids: list[int],
+    ) -> dict[int, tuple[Decimal, object]]:
+        """Lowest in-stock price and last check time per product, in one query."""
+
+        if not product_ids:
+            return {}
+        statement = (
+            select(
+                ProductVariant.canonical_product_id,
+                func.min(ProductListing.current_price),
+                func.max(ProductListing.last_seen_at),
+            )
+            .join(
+                ProductListing,
+                ProductListing.product_variant_id == ProductVariant.id,
+            )
+            .where(
+                ProductVariant.canonical_product_id.in_(product_ids),
+                ProductVariant.is_active.is_(True),
+                ProductListing.is_available.is_(True),
+            )
+            .group_by(ProductVariant.canonical_product_id)
+        )
+        return {
+            int(product_id): (price, seen_at)
+            for product_id, price, seen_at in database_session.execute(
+                statement
+            )
+        }
 
     @staticmethod
     def get_products_by_ids(
@@ -756,6 +901,7 @@ class AssistantRepository:
         attribute_filters: list[dict[str, object]] | None = None,
         use_case: str | None = None,
         exclude_ids: list[int] | None = None,
+        exclude_brand: str | None = None,
         limit: int = 4,
     ) -> list[dict[str, object]]:
         """Rank available catalog products using live price and rating data."""
@@ -811,6 +957,13 @@ class AssistantRepository:
                 )
         if brand:
             statement = statement.where(Brand.name.ilike(f"%{brand}%"))
+        if exclude_brand:
+            statement = statement.where(
+                or_(
+                    Brand.name.is_(None),
+                    Brand.name.not_ilike(f"%{exclude_brand}%"),
+                )
+            )
         if ram_gb is not None:
             statement = statement.where(ProductVariant.ram_gb >= ram_gb)
         if storage_gb is not None:

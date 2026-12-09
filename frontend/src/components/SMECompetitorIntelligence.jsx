@@ -69,7 +69,7 @@ function SMECompetitorIntelligence({
             Price gaps, risk and market position
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">
-            Active watchlist entries are evaluated against your selling price. Market share is explicitly labelled as a price-based estimate.
+            Active watchlist entries are evaluated against your selling price. Share figures are estimated from prices only, because competitor sales are not known.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -95,7 +95,7 @@ function SMECompetitorIntelligence({
               ["Products", summary.tracked_products],
               ["Average gap", formatPrice(summary.average_price_gap, "PKR")],
               ["At risk", summary.products_at_risk],
-              ["Est. own share", summary.estimated_average_market_share_percentage == null ? "N/A" : `${summary.estimated_average_market_share_percentage}%`],
+              ["Price-based share", summary.estimated_average_market_share_percentage == null ? "N/A" : `${summary.estimated_average_market_share_percentage}%`],
             ].map(([label, value]) => (
               <div key={label} className="rounded-2xl bg-slate-50 p-5">
                 <span className="text-xs font-bold text-slate-500">{label}</span>
@@ -108,7 +108,7 @@ function SMECompetitorIntelligence({
           <section className="mt-7 rounded-2xl border border-violet-100 bg-violet-50/50 p-5 sm:p-6">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.16em] text-violet-600">Market-share estimation</p>
+                <p className="text-xs font-black uppercase tracking-[0.16em] text-violet-600">Price-based share estimate</p>
                 <h3 className="mt-2 text-xl font-black text-slate-950">Product-level market position</h3>
               </div>
               <p className="text-sm font-bold text-slate-600">
@@ -131,7 +131,7 @@ function SMECompetitorIntelligence({
                         <span className="rounded-full bg-violet-100 px-3 py-1 text-[10px] font-black uppercase text-violet-700">{estimate.confidence} confidence</span>
                       </div>
                       <div className="mt-4 flex items-end justify-between gap-4">
-                        <span className="text-xs font-bold text-slate-500">Estimated own share</span>
+                        <span className="text-xs font-bold text-slate-500">Price-based share</span>
                         <strong className="text-2xl font-black text-violet-700">{share == null ? "N/A" : `${share}%`}</strong>
                       </div>
                       <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label={`${estimate.product_name} estimated own share`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={share == null ? undefined : width}>
@@ -156,10 +156,10 @@ function SMECompetitorIntelligence({
               Add active competitor listings to generate intelligence.
             </div>
           ) : (
-            <div className="mt-7 overflow-x-auto rounded-2xl border border-slate-200">
+            <div className="mt-7 relative overflow-x-auto rounded-2xl border border-slate-200">
               <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
                 <thead className="bg-slate-950 text-white">
-                  <tr>{["Product", "Platform", "Own price", "Competitor", "Gap", "Risk", "Est. share"].map((heading) => <th key={heading} className="px-4 py-3 text-xs font-black uppercase tracking-wide">{heading}</th>)}</tr>
+                  <tr>{["Product", "Platform", "Own price", "Competitor", "Gap", "Risk", "Price-based share"].map((heading) => <th key={heading} className="px-4 py-3 text-xs font-black uppercase tracking-wide">{heading}</th>)}</tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {data.items.map((item) => (

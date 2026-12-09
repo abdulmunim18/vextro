@@ -24,25 +24,13 @@ def application_health() -> dict[str, str]:
 def database_health() -> dict[str, str]:
     """Check whether the application can connect to PostgreSQL."""
 
-    query = text(
-        """
-        SELECT
-            current_database() AS database_name,
-            current_user AS connected_user,
-            version() AS postgres_version
-        """
-    )
-
+    # This route is public, so it says only whether the database answers:
+    # the database name, login role and server version stay private.
     try:
         with engine.connect() as connection:
-            result = connection.execute(query).mappings().one()
+            connection.execute(text("SELECT 1"))
 
-        return {
-            "status": "healthy",
-            "database_name": result["database_name"],
-            "connected_user": result["connected_user"],
-            "postgres_version": result["postgres_version"],
-        }
+        return {"status": "healthy"}
 
     except SQLAlchemyError as error:
         raise HTTPException(

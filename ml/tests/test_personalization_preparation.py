@@ -75,7 +75,8 @@ def test_amazon_metadata_keeps_a_real_price_and_leaves_a_missing_price_empty() -
     plain = products.loc[products["product_id"] == "A2"].iloc[0]
     assert plain["category"] == "Accessories"
     assert pd.isna(plain["price"])
-    assert plain["currency"] is None
+    # pandas 3 stores the missing currency of a text column as NaN.
+    assert pd.isna(plain["currency"])
 
 
 def test_reviews_are_not_turned_into_views_or_user_names() -> None:

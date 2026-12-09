@@ -7,7 +7,7 @@
     "all_positive": {
       "quality": {
         "sentiment": "neutral",
-        "confidence": 0.9106460213661194,
+        "confidence": 0.9106451272964478,
         "evidence": [
           "The display is sharp"
         ]
@@ -21,7 +21,7 @@
       },
       "durability": {
         "sentiment": "neutral",
-        "confidence": 0.837315559387207,
+        "confidence": 0.8373151421546936,
         "evidence": [
           "it still works after a year."
         ]
@@ -37,14 +37,14 @@
       },
       "shipping": {
         "sentiment": "neutral",
-        "confidence": 0.8621490001678467,
+        "confidence": 0.8621495962142944,
         "evidence": [
           "shipping was slow"
         ]
       },
       "durability": {
         "sentiment": "negative",
-        "confidence": 0.9654292464256287,
+        "confidence": 0.9654291272163391,
         "evidence": [
           "it broke after a week."
         ]
@@ -53,14 +53,14 @@
     "mixed": {
       "quality": {
         "sentiment": "positive",
-        "confidence": 0.9977185726165771,
+        "confidence": 0.9977184534072876,
         "evidence": [
           "The phone looks amazing and has a beautiful display"
         ]
       },
       "shipping": {
         "sentiment": "neutral",
-        "confidence": 0.7473432421684265,
+        "confidence": 0.7473437786102295,
         "evidence": [
           "the delivery was late"
         ]
@@ -81,7 +81,7 @@
       },
       "shipping": {
         "sentiment": "negative",
-        "confidence": 0.7641453146934509,
+        "confidence": 0.764145016670227,
         "evidence": [
           "The package arrived late."
         ]
@@ -117,7 +117,7 @@
       },
       "shipping": {
         "sentiment": "negative",
-        "confidence": 0.4290115535259247,
+        "confidence": 0.42900875210762024,
         "evidence": [
           "Late delivery."
         ]
@@ -136,7 +136,7 @@
       },
       "shipping": {
         "sentiment": "neutral",
-        "confidence": 0.8536906242370605,
+        "confidence": 0.8536909222602844,
         "evidence": [
           "The delivery was late."
         ]

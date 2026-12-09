@@ -103,6 +103,26 @@ def test_listing_days_fill_three_days_and_stop_when_out_of_stock() -> None:
     assert filled[day + timedelta(days=3)][0] == 100
 
 
+def test_a_price_confirmed_by_later_crawls_counts_on_each_crawl_day() -> None:
+    """Unchanged prices write no row; the store's crawl days confirm them."""
+
+    day = date(2026, 1, 1)
+    rows = [
+        (day, Decimal("100"), True, "scraper"),
+        (day + timedelta(days=20), Decimal("90"), True, "scraper"),
+    ]
+    crawls = [day + timedelta(days=i) for i in range(1, 25)]
+
+    filled = listing_days(rows, crawls)
+
+    # Every day up to the last crawl, and no further.
+    assert sorted(filled) == [day + timedelta(days=i) for i in range(0, 25)]
+    assert filled[day + timedelta(days=19)][0] == 100
+    assert filled[day + timedelta(days=20)][0] == 90
+    # Without crawl days only the usual three-day carry applies.
+    assert sorted(listing_days(rows)) == [day + timedelta(days=i) for i in (0, 1, 2, 3, 20)]
+
+
 def test_publish_and_read_a_forecast_computed_from_stored_prices(
     client: TestClient, database_session: Session, tmp_path
 ) -> None:
@@ -169,6 +189,21 @@ def test_a_forecast_whose_days_have_passed_is_not_shown(database_session: Sessio
     assert response.forecast == []
 
 
+def test_a_missing_forecast_says_how_much_history_exists(database_session: Session) -> None:
+    product, [(listing, _)] = _product(database_session)
+    response = get_product_price_forecast_response(database_session, product.id)
+    assert response.limitations[0] == "No prices have been recorded for this product yet."
+
+    end = datetime.now(timezone.utc).date()
+    _history(database_session, listing, [100.0] * 9, end=end)
+    response = get_product_price_forecast_response(database_session, product.id)
+
+    assert response.status == "insufficient_data"
+    assert response.limitations[0].startswith("Prices for this product were recorded on 9 days since ")
+    assert "28 days of daily prices" in response.limitations[0]
+    assert "No validated forecast" in response.limitations[1]
+
+
 def test_best_value_ranks_offers_of_the_same_variant_and_reports_drops(
     client: TestClient, database_session: Session
 ) -> None:
@@ -196,6 +231,10 @@ def test_best_value_ranks_offers_of_the_same_variant_and_reports_drops(
 
 
 def test_the_daily_forecast_job_is_scheduled_only_when_enabled() -> None:
+    # The scheduler is a process-wide singleton. An earlier test that ran the
+    # app lifespan may have left one running with other jobs, so start clean.
+    shutdown_notification_scheduler()
+
     off = Settings(digest_scheduler_enabled=False, price_forecast_scheduler_enabled=False)
     assert start_notification_scheduler(off) is None
 

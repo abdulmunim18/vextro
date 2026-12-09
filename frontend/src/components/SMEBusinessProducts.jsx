@@ -925,7 +925,7 @@ function SMEBusinessProducts({
           and PriceOye listings.
         </p>
 
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-slate-50 p-5">
+        <div className="mt-6 relative overflow-x-auto rounded-2xl border border-slate-200 bg-slate-50 p-5">
           <p className="text-xs font-black uppercase tracking-wide text-slate-500">
             Required header
           </p>
@@ -1025,7 +1025,7 @@ function SMEBusinessProducts({
         ) : null}
 
         {isLoading ? (
-          <div className="mt-6 grid gap-5">
+          <div className="mt-6 grid grid-cols-1 gap-5">
             {[1, 2].map((item) => (
               <div
                 key={item}
@@ -1072,7 +1072,7 @@ function SMEBusinessProducts({
         {!isLoading &&
         !loadError &&
         products.length > 0 ? (
-          <div className="mt-6 grid gap-5">
+          <div className="mt-6 grid grid-cols-1 gap-5">
             {(showAllProducts
               ? products
               : products.slice(

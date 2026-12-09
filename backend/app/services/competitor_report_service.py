@@ -43,15 +43,15 @@ def build_competitor_xlsx(
         ("Average price gap", summary.average_price_gap),
         ("Products at risk", summary.products_at_risk),
         (
-            "Estimated average market share (%)",
+            "Price-based share estimate, average (%)",
             summary.estimated_average_market_share_percentage,
         ),
         (
-            "Market-share products estimated",
+            "Products with a price-based share estimate",
             summary.market_share_products_estimated,
         ),
         (
-            "Market-share coverage (%)",
+            "Price-based share coverage (%)",
             summary.market_share_coverage_percentage,
         ),
         ("Estimation note", summary.estimation_note),
@@ -85,7 +85,7 @@ def build_competitor_xlsx(
         "Gap %",
         "Position",
         "Risk",
-        "Estimated Own Share %",
+        "Price-based Share %",
         "Risk Reasons",
     ]
     detail_sheet.append(headers)
@@ -147,14 +147,14 @@ def build_competitor_xlsx(
     detail_sheet.freeze_panes = "A2"
     detail_sheet.auto_filter.ref = detail_sheet.dimensions
 
-    market_share_sheet = workbook.create_sheet("Market Share Estimates")
+    market_share_sheet = workbook.create_sheet("Price-based Share")
     market_share_headers = [
         "Product",
         "Own Price",
         "Tracked Competitors",
         "Available Competitors",
         "Lowest Monitored Price",
-        "Estimated Own Share %",
+        "Price-based Share %",
         "Confidence",
     ]
     market_share_sheet.append(market_share_headers)
@@ -240,7 +240,7 @@ def build_competitor_pdf(
     ]
     summary = intelligence.summary
     summary_data = [
-        ["Tracked competitors", "Tracked products", "At risk", "Est. share", "Coverage"],
+        ["Tracked competitors", "Tracked products", "At risk", "Price-based share", "Coverage"],
         [
             str(summary.tracked_competitors),
             str(summary.tracked_products),
@@ -274,7 +274,7 @@ def build_competitor_pdf(
                 "Own price",
                 "Available / tracked",
                 "Lowest monitored",
-                "Est. own share %",
+                "Price-based share %",
                 "Confidence",
             ]
         ]
@@ -315,7 +315,7 @@ def build_competitor_pdf(
         )
         story.extend(
             [
-                Paragraph("Market Share Estimates", styles["Heading2"]),
+                Paragraph("Price-based Share Estimates", styles["Heading2"]),
                 market_share_table,
                 Spacer(1, 6 * mm),
             ]
