@@ -1,5 +1,19 @@
 import apiClient from "../api/httpClient";
 
+export async function recordUserEvent({ eventType, productId, searchQuery }) {
+  const response = await apiClient.post("/recommendations/events", {
+    event_type: eventType,
+    ...(productId ? { product_id: Number(productId) } : {}),
+    ...(searchQuery ? { search_query: searchQuery.slice(0, 200) } : {}),
+  });
+  return response.data;
+}
+
+export async function eraseActivityHistory() {
+  const response = await apiClient.delete("/recommendations/events");
+  return response.data;
+}
+
 export async function getRecommendations({
   limit = 5,
   search = "",

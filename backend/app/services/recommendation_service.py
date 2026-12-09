@@ -1,8 +1,8 @@
 """Call the personalization ranker for an authenticated account or a supplied catalog.
 
 The ranker lives in the machine-learning package. This module loads the
-existing catalog and the recorded interactions. It does not change accounts
-or roles.
+existing catalog and the recorded shopping actions. It does not change
+accounts or roles.
 """
 
 import sys
@@ -37,10 +37,18 @@ def recommend_for_account(
 ) -> dict[str, object]:
     """Recommend from the live catalog for the authenticated user id."""
 
+    recorded = list_recorded_interactions(database_session)
+    searches = [
+        row for row in recorded
+        if row.get("interaction_type") == "search" and row.get("user_id") == user_id
+    ]
+    actions = [row for row in recorded if row.get("interaction_type") != "search"]
     return recommend_from_records(
         user_id,
         list_recommendation_catalog(database_session),
-        list_recorded_interactions(database_session),
+        actions,
+        search_history=searches,
+        include_strategy=True,
         categories=query.categories,
         brands=query.brands,
         budget_min=query.budget_min,

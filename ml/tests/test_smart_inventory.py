@@ -352,10 +352,16 @@ def test_sme_route_requires_an_sme_token_and_uses_stored_stock(monkeypatch: pyte
     assert body["stored_reorder_level"] == 1
     assert body["reorder_point"] != 1
     assert body["demand_series_label"] == "sales_records"
-    assert body["forecast_method"] == "historical_mean"
+    # The SME screens use the engine on the product's own sales. Two days are too
+    # few to evaluate it, and the response says so instead of reporting a score.
+    assert body["forecast_method"] == "auto"
+    assert body["model_version"] == "demand-engine-v2"
+    assert body["confidence_scope"] == "not_evaluated"
+    assert body["confidence"] == 0
+    assert body["confidence_inputs"] is None
     assert body["product_model_loaded"] is False
     assert body["saved_model_expected_units"] is None
-    assert body["confidence"] != 0.85
+    assert any("days old" in warning for warning in body["preprocessing"]["warnings"])
     assert REQUIRED <= set(body)
 
 

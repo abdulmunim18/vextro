@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -32,7 +33,7 @@ from app.api.dependencies.roles import consumer_only
 from app.api.routes.recommendations import infer_router, public_router
 from app.core.database import get_db
 from app.repositories.recommendation_repository import (
-    list_recorded_interactions,
+    recorded_actions_statement,
     recommendation_catalog_statement,
 )
 from personalization.contracts import RecommendationInferRequest, RecommendationResponse
@@ -131,17 +132,20 @@ def test_saved_sample_matches_the_ranker() -> None:
     assert expected["scores"] != [0.94, 0.87, 0.82]
 
 
-def test_a_view_without_a_rating_is_not_described_as_interest() -> None:
+def test_a_view_without_a_rating_is_interest_but_not_a_rating() -> None:
     result = recommend_from_records(
         "fixture-user",
         [
-            {"product_id": "rose1", "product_name": "Rose lotion", "description": "rose floral lotion"},
             {"product_id": "mint1", "product_name": "Mint soap", "description": "mint herbal soap"},
+            {"product_id": "rose1", "product_name": "Rose lotion", "description": "rose floral lotion"},
+            {"product_id": "rose2", "product_name": "Rose cream", "description": "rose floral cream"},
         ],
         [{"user_id": "fixture-user", "product_id": "rose1", "interaction_type": "view"}],
     )
-    assert result["reason"] == "No product has been rated, so this list follows catalog order."
-    assert "view" not in result["reason"].lower()
+    assert result["product_ids"] == ["rose2"]
+    assert result["model_version"] == "behaviour_v1"
+    assert result["reason"] == "Suggested because you viewed Rose lotion."
+    assert "rated" not in result["reason"].lower()
 
 
 def test_only_a_low_rating_uses_popularity_and_hides_that_product() -> None:
@@ -242,7 +246,11 @@ def test_catalog_query_uses_the_existing_tables() -> None:
     assert "product_listings" in sql
     assert "raw_reviews" not in sql
     assert "user_product_interactions" not in sql
-    assert list_recorded_interactions(object()) == []
+    actions = str(recorded_actions_statement(datetime(2026, 1, 1, tzinfo=timezone.utc)))
+    assert "user_events" in actions
+    assert "consumer_watchlist_items" in actions
+    assert "price_alerts" in actions
+    assert "raw_reviews" not in actions
 
 
 def test_infer_route_returns_the_saved_sample() -> None:

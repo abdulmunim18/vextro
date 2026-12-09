@@ -1,105 +1,148 @@
-# Module 6.5 completion report
+# Module 6.5: NLP Sentiment and Review Analytics
 
-Module 6.5 is one inference service. It uses the prepared review cleaner,
-the fine-tuned sentiment checkpoint, the aspect clause rules, and the
-TextRank plus DistilBART summaries. No model was retrained for this step,
-and no database table was added.
+Completion report, 8 December 2026. Model numbers come from `python -m sentiment.evaluate_multilingual` (saved in `ml/artifacts/sentiment_multilingual/evaluation.json`). Application behaviour was checked with tests and real API calls on this branch.
 
-## Service
+## The problem
 
-`POST /api/v1/internal/ml/review-insights/infer` takes a positive integer
-`product_id` and the review texts. It requires `X-Ingestion-Key`, the same
-header as price-forecast inference. The id is not looked up in the product
-database. An empty collection, a non-positive id, a review over 10,000
-characters, and a batch over 1,000 reviews return a 422 error.
+The application served one English BERT model, trained on English Amazon cell-phone reviews with star-rating labels. On its own English test set (12,164 reviews) it scored accuracy 0.906 and macro-F1 0.768. Pakistani reviews mix English and Roman Urdu, and on the multilingual test set below the same model scores macro-F1 0.371 (Roman Urdu 0.237): it calls most Roman Urdu text positive, including "Bilkul bekar mobile, paisay zaya ho gaye" and "acha nahi hai". The aspect rules only knew English words.
 
-Predictions are batched 16 at a time. The sentiment model reads the first
-128 tokens. The summarizer reads at most 512 tokens of the evidence packet.
-On this run both models used the RTX 3050: the sentiment checkpoint has
-109,484,547 parameters and DistilBART has 305,510,400 parameters.
+## What changed
 
-`overall_sentiment` is the majority predicted label. Percentages are the
-largest-remainder integers of those counts and sum to 100. A count tie is
-`mixed`. Aspect labels are the same rule applied to the clauses that mention
-the aspect. Absent aspects are `not_mentioned`.
+- **Served model** (`classifier.py`). The app loads the first model in `selection.json` whose files are present: the XLM-RoBERTa + TF-IDF ensemble, then XLM-RoBERTa, TF-IDF, English BERT. The API response names the model, its validation and test macro-F1, and what was skipped. Changed artifact files are reloaded without a restart.
+- **Without the large weights.** The XLM-RoBERTa weights are 1.1 GB and are stored with Git LFS. A clone that has not run `git lfs pull` serves the TF-IDF model (5.5 MB) and says so. The API also runs on a machine without PyTorch.
+- **Roman Urdu aspects** (`aspects.py`). Quality, shipping and durability are found in Roman Urdu, common misspellings included, and clauses are split at "lekin", "magar" and similar words.
+- **Summary** (`summarize.py`, `models.py`). Sentences copied from reviews without a full stop are kept apart. Roman Urdu is never sent to the English summarizer. DistilBART is used only if it is already installed (a page view never starts a download).
+- **Caching.** Results are cached per product. Without the summarizer the cache lasts 15 minutes.
+- **UI.** The product page's Reviews tab shows the overall label, percentages, the three aspects with a quote, the summary and the name of the model.
 
-## Sample measured on the saved models
+## Data
 
-The request is three reviews and `product_id` 101. That id is only the
-caller id.
+| Source | Labels | Rows |
+|---|---|---:|
+| UCI Roman Urdu Data Set (id 458) | human, 3 classes | 19,408 |
+| UCI RUSAD (id 854, CC BY 4.0) | human, positive/negative | 10,856 |
+| Amazon Reviews 2023 (McAuley Lab), English | star ratings (weak) | 7,486 |
+| VEXTRO stored reviews (seed reviews excluded) | star ratings (weak), all positive | 119 |
+| **Total** | | **37,869** |
 
-Counts were 1 positive and 2 negative, so the percentages are 33, 67, and 0.
-Overall sentiment is negative.
+Languages: Roman Urdu 24,687, English 8,891, mixed 4,257, Urdu script 4, unknown 30 (a word-list rule, `language.py`).
 
-| Aspect | Label | Votes |
-|---|---|---|
-| Quality | mixed | 1 positive, 1 neutral |
-| Shipping | mixed | 1 positive, 1 negative, 1 neutral |
-| Durability | negative | 1 negative, confidence 0.9897 |
+Each source is split 70/15/15 (stratified, seed 42): **train 26,495, validation 5,691, test 5,683**. Copies are removed across sources. 45 training rows that matched a held-out comment after spelling normalisation, 28 repeated training rows, 10 test rows that matched a validation comment and 4 repeated held-out rows were removed. A test checks that no normalised comment appears in two splits. The split uses the same sources and seed as Member 3's earlier local experiments, so most test reviews had already been scored there; every choice in this version (features, epoch, ensemble weight, served model) was made on validation.
 
-The positive quality clause is "The phone looks amazing and has a beautiful display". "The screen is sharp" was predicted neutral. "the delivery was late" was predicted neutral, "delivery was fast." positive, and "The package arrived late." negative. Durability evidence is "the battery stopped working after two months."
+## Models
 
-The extractive summary keeps the late delivery. The abstractive summary is:
+- **TF-IDF:** character 2-5 grams and word 1-2 grams with logistic regression (balanced classes, C=1.0). Chosen on validation from four feature sets (validation macro-F1 0.711 to 0.721; Roman Urdu spelling normalisation did not help and is not used).
+- **XLM-RoBERTa:** `cardiffnlp/twitter-xlm-roberta-base-sentiment` fine-tuned for 2 epochs on the CPU (2 h 6 min): batch 24, learning rate 2e-5, max length 96 (160 at inference), embeddings and 4 layers frozen. Validation macro-F1 0.705 after epoch 1, 0.724 after epoch 2.
+- **XLM-RoBERTa zero-shot:** the same base model without fine-tuning, for comparison only.
+- **Ensemble:** XLM-R share 0.40, TF-IDF 0.60, the best of 21 weights on validation.
 
-"The phone looks amazing and has a beautiful display, but the battery stopped working after two months ."
+The served model is the one with the highest **validation** macro-F1 (ties go to the cheaper model). The test split was scored once.
 
-It does not repeat the late-delivery sentence. The space before the final period is the generator's spacing.
+## Test results (5,683 reviews)
 
-## Sentiment evaluation
+| Model | Validation macro-F1 | Accuracy | Macro precision | Macro recall | Macro-F1 (95% interval) | ms per review, CPU |
+|---|---:|---:|---:|---:|---|---:|
+| Always "positive" | 0.180 | 0.370 | 0.123 | 0.333 | 0.180 (0.175-0.184) | - |
+| English BERT (before) | 0.368 | 0.462 | 0.567 | 0.431 | 0.371 (0.358-0.384) | 52 |
+| XLM-R zero-shot | 0.569 | 0.581 | 0.581 | 0.565 | 0.556 (0.542-0.569) | - |
+| TF-IDF | 0.721 | 0.715 | 0.712 | 0.713 | 0.712 (0.701-0.725) | 0.23 |
+| XLM-R fine-tuned | 0.724 | 0.726 | 0.723 | 0.724 | 0.723 (0.711-0.735) | 62 |
+| **Ensemble (served)** | **0.753** | **0.743** | **0.741** | **0.742** | **0.741 (0.730-0.752)** | 63 |
 
-These figures are the saved test of the fine-tuned checkpoint against the
-rating-derived labels. The test split has 12,164 reviews. It was not used to
-choose the checkpoint. The labels are star ratings, not a separate human
-sentiment annotation.
+The ensemble beats XLM-R by 0.017 (95% interval 0.009 to 0.025), TF-IDF by 0.029 (0.019 to 0.037), zero-shot by 0.185 and English BERT by 0.370.
 
-| Class | Precision | Recall | F1 | Support |
-|---|---:|---:|---:|---:|
-| Negative | 0.8664652567975831 | 0.9183477425552353 | 0.8916524172236904 | 3123 |
-| Neutral | 0.46117084826762245 | 0.44727694090382386 | 0.4541176470588235 | 863 |
-| Positive | 0.9681925907446676 | 0.9491318170701883 | 0.9585674590923124 | 8178 |
-| Macro | 0.7652762319366243 | 0.7715855001764158 | 0.7681125077916088 | 12164 |
+Ensemble per class and confusion matrix (rows true, columns predicted):
 
-Accuracy is 0.9056231502795133. Loss is 0.7323667770754926.
+| True \ Predicted | Negative | Neutral | Positive | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Negative | 1,459 | 325 | 169 | 0.734 | 0.747 | 0.740 |
+| Neutral | 262 | 1,179 | 189 | 0.673 | 0.723 | 0.697 |
+| Positive | 268 | 247 | 1,585 | 0.816 | 0.755 | 0.784 |
 
-Confusion matrix, rows true negative, neutral, positive, and columns the same order:
+English BERT predicts positive for 1,457 of the 1,953 negative reviews.
 
-|  | Predicted negative | Predicted neutral | Predicted positive |
-|---|---:|---:|---:|
-| Negative | 2868 | 189 | 66 |
-| Neutral | 288 | 386 | 189 |
-| Positive | 154 | 262 | 7762 |
+### By language (macro-F1)
 
-The majority baseline, which always predicts positive, has accuracy
-0.6723117395593555 and macro F1 0.2680169108248943. The pretrained encoder
-with the untrained classification head, scored before any optimizer step,
-has accuracy 0.0864847089773101 and macro F1 0.08406621180790314.
+| Language | Reviews | English BERT | TF-IDF | XLM-R | Ensemble |
+|---|---:|---:|---:|---:|---:|
+| Roman Urdu | 3,698 | 0.237 | 0.698 | 0.705 | **0.729** |
+| English | 1,321 | 0.608 | 0.744 | 0.766 | **0.771** |
+| Mixed | 660 | 0.406 | 0.712 | 0.735 | **0.738** |
 
-## Aspect evaluation
+### By source (macro-F1)
 
-Supervised aspect accuracy is null. The prepared file has no quality,
-shipping, or durability labels, so a classification report for aspects
-would not be a measured result.
+| Source | Reviews | English BERT | TF-IDF | XLM-R | Ensemble |
+|---|---:|---:|---:|---:|---:|
+| UCI Roman Urdu (3 classes) | 2,912 | 0.207 | 0.650 | 0.644 | 0.673 |
+| RUSAD (positive/negative) | 1,630 | 0.412 | 0.810 | 0.826 | 0.841 |
+| Amazon English (stars) | 1,123 | 0.721 | 0.755 | 0.778 | 0.780 |
+| VEXTRO (stars, all positive), reviews read as positive | 18 | 17 | 16 | 13 | 13 |
 
-## Summarization evaluation
+On the 1,468 test reviews with a negation word the ensemble scores macro-F1 0.701 (TF-IDF 0.660, English BERT 0.441). Thirteen held-out rows were also in the English BERT training data, which can only favour that model.
 
-There is no human reference summary. ROUGE below is unstemmed overlap on
-the four evaluated products. It is not accuracy against a gold summary.
+**VEXTRO's own reviews are too few to rank models:** 18 test rows, all with positive stars, so "always positive" would get all 18. The ensemble's five misses are mixed reviews (good product, late delivery), two-word reviews ("Original fone") and one Roman Urdu sentence of satisfaction read as negative.
 
-| Comparison | ROUGE-1 F1 | ROUGE-2 F1 | ROUGE-L F1 |
-|---|---:|---:|---:|
-| Abstractive against extractive sentences | 0.355812 | 0.270026 | 0.335193 |
-| Abstractive against the evidence packet | 0.495416 | 0.479964 | 0.483855 |
+## Aspect sentiment
 
-ROUGE-1 precision against the evidence packet averages 1.0. A human reading
-of those four products found that matching words can still join two reviews
-into one unsupported sentence. That note is in
-`ml/artifacts/sentiment_summary/human_review.json`.
+The served model classifies the clauses that mention each aspect. There is no aspect-labelled data, so **no aspect accuracy is claimed** yet. To measure it, label the 200 reviews in `ml/datasets/aspect_labels/aspect_labels.csv` (not in git; `python -m sentiment.evaluate_aspects sample` creates it) and run `python -m sentiment.evaluate_aspects score` from `ml/`. The sheet holds no model output, so the labels are not led by it. A quarter of the reviews have no aspect keyword, to catch missed mentions.
 
-## Tests
+## Real API checks
 
-`python -m pytest tests` from `ml` passed 63 tests. Eight of them cover the
-integrated service: percentage totals, majority and tie labels, missing
-aspects, HTML preprocessing, empty and invalid requests, the saved
-evaluation files, and the response schema. They do not reload the
-checkpoints. The full FastAPI client was not run here because that suite
-uses the Postgres test database.
+`GET /api/v1/products/{id}/review-insights` on a restored copy of the project database (240 real stored reviews):
+
+| Product | Reviews | Positive / neutral / negative | First call | Repeat call |
+|---|---:|---|---:|---:|
+| 1 | 15 | 6 / 5 / 4 | 10.8 s (loads the model) | 0.01 s |
+| 33 | 7 | 7 / 0 / 0 | 0.35 s | 0.02 s |
+| 34 | 7 | 6 / 1 / 0 | 0.74 s | 0.03 s |
+| 32 | 6 | 6 / 0 / 0 | 0.51 s | 0.01 s |
+
+On the seeded demo database a product with 100 reviews took 5.9 s on first view (15 s including the model load) and 0.02 s from the cache.
+
+Single sentences (illustrations, not a metric):
+
+| Review | English BERT | TF-IDF | Ensemble (served) |
+|---|---|---|---|
+| delivery bohat late thi | positive | positive | negative |
+| Bohat acha phone hai, camera zabardast hai | positive | positive | positive |
+| Bilkul bekar mobile, paisay zaya ho gaye | positive | negative | negative |
+| acha nahi hai | positive | positive | negative |
+| battery theek hai lekin charging slow hai | neutral | negative | negative |
+| price ke hisaab se thk hai (fine for the price) | positive | neutral | negative (wrong) |
+| The screen is great but the battery died in a week. | neutral | neutral | neutral |
+| Parcel received. Will update after use. | positive | neutral | neutral |
+
+For the seventh review the aspects come out as quality positive ("The screen is great") and durability neutral ("the battery died in a week."); the durability label is wrong.
+
+In the browser, the Reviews tab showed the percentages, aspects, summary and "Sentiment model: XLM-RoBERTa and TF-IDF ensemble (multilingual BERT)", and every API request returned 200.
+
+`POST /api/v1/internal/ml/review-insights/infer` takes a positive `product_id` and review texts with `X-Ingestion-Key`. An empty list, a review over 10,000 characters or more than 1,000 reviews returns 422.
+
+## Moving the large model
+
+The XLM-RoBERTa weights come with `git lfs pull`. To copy them without GitHub, `python -m sentiment.weights pack <zip>` packages the files and records their SHA-256 in `ml/artifacts/sentiment_multilingual/xlmr_manifest.json`, and `python -m sentiment.weights install <zip>` installs them only if every file matches.
+
+Before sharing, a phone number that had reached the TF-IDF vocabulary from review text was renamed to a placeholder. No validation or test label changed. `TfidfSentiment.save` now does this for every new model.
+
+The device is chosen automatically (NVIDIA GPU if usable, else CPU; `VEXTRO_DEVICE` overrides). The GPU path has not been run on a real GPU.
+
+## Limitations
+
+- About one review in four gets the wrong label. Neutral is the hardest class, and a mixed review gets only one overall label.
+- Urdu script is not evaluated (4 rows).
+- Amazon and VEXTRO labels are star ratings, not human sentiment labels.
+- XLM-R was still improving after the second epoch; longer training or a GPU may help.
+- The ensemble keeps a 1.1 GB model in memory and is slow on a CPU for products with many reviews. Without the `xlmr` folder the app serves TF-IDF: 0.23 ms per review at macro-F1 0.712.
+- DistilBART (about 1.2 GB) is not installed on this machine, so summaries quote the reviews. To install it, run `python -c "from sentiment.summarize import load_summarizer; load_summarizer()"` from `ml/`. The summarizer's earlier ROUGE measurements are in `ml/artifacts/sentiment_summary/` and were not re-run.
+
+## Reproduce
+
+Put the datasets under one folder (`roman_urdu_458/`, `rusad_854/`, `amazon_2023/`, `vextro_reviews/`), set `VEXTRO_ML_DATA` to it, and from `ml/`:
+
+```
+python -m sentiment.train_multilingual
+python -m sentiment.finetune_xlmr
+python -m sentiment.evaluate_multilingual
+```
+
+The datasets are not in the repository.

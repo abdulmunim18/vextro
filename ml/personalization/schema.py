@@ -1,8 +1,9 @@
 """Tables and columns for module 6.6 data preparation.
 
 The catalog names are the SQLAlchemy models in this workspace. The event
-names are the interactions the personalization module needs. They are not
-tables in the current models or migrations.
+names are the places the personalization module could read interactions
+from. ``user_events`` is a model (views, searches, comparisons and store
+clicks); the others are not tables in the current models or migrations.
 """
 
 from __future__ import annotations
@@ -38,8 +39,8 @@ CATALOG_TABLES: dict[str, str] = {
     "prices": "product_listings",
 }
 
-# Planned in the database table map. None of these models exist.
-ABSENT_EVENT_TABLES: tuple[str, ...] = (
+# Planned in the database table map. The inventory reports which of these exist.
+PLANNED_EVENT_TABLES: tuple[str, ...] = (
     "user_events",
     "user_preferences",
     "watchlists",

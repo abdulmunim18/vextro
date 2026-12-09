@@ -10,6 +10,54 @@ const STATUS_LABELS = {
   unknown: "Unknown",
 };
 
+const METHOD_LABELS = {
+  last_week: "Same weekday last week",
+  moving_average: "28-day average",
+  historical_mean: "All-time average",
+  weekday_mean: "Weekday averages",
+  exponential_smoothing: "Exponential smoothing",
+  combined: "Combined averages",
+  croston: "Croston (for slow movers)",
+  calendar: "Ramadan, Eid and holiday calendar",
+  holt_winters: "Holt-Winters weekly pattern",
+  sarima: "SARIMA",
+};
+
+function accuracyGain(result) {
+  if (result.confidence_scope !== "product_backtest") {
+    return "Not measured";
+  }
+  return `${Math.round(Number(result.confidence) * 100)}%`;
+}
+
+function ForecastEvidence({ result }) {
+  const backtest = result.backtest;
+  const error = (name) => formatUnits(backtest?.metrics?.[name]?.mae);
+  return (
+    <div className="mt-4 rounded-2xl bg-slate-50 p-4 text-sm leading-6 text-slate-600">
+      <p>
+        <strong className="text-slate-950">Forecast method: </strong>
+        {METHOD_LABELS[result.selected_model_name] || result.selected_model_name}
+      </p>
+      {backtest ? (
+        <p>
+          Tested on this product&apos;s newest {backtest.test_windows} periods of{" "}
+          {backtest.horizon_days} days: average daily error{" "}
+          {error(backtest.method)} units, against {error("last_week")} for last
+          week&apos;s sales and {error("moving_average")} for the 28-day average.
+        </p>
+      ) : (
+        <p>There is not enough sales history to measure accuracy yet.</p>
+      )}
+      {(result.preprocessing?.warnings || []).map((warning) => (
+        <p className="font-semibold text-amber-600" key={warning}>
+          {warning}
+        </p>
+      ))}
+    </div>
+  );
+}
+
 function formatUnits(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) {
@@ -196,7 +244,7 @@ function SMEInventoryAdvice({
             ["Current stock", formatUnits(result.current_stock)],
             ["Recommended stock", formatUnits(result.recommended_stock)],
             ["Status", STATUS_LABELS[result.stock_status] || result.stock_status],
-            ["Confidence", formatUnits(result.confidence)],
+            ["Error below last week", accuracyGain(result)],
           ].map(([label, value]) => (
             <div className="rounded-2xl bg-slate-50 p-4" key={label}>
               <span className="text-[10px] font-black uppercase tracking-wide text-slate-500">
@@ -209,6 +257,7 @@ function SMEInventoryAdvice({
           ))}
         </div>
       ) : null}
+      {result ? <ForecastEvidence result={result} /> : null}
     </section>
   );
 }

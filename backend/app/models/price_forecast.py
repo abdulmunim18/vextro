@@ -61,6 +61,14 @@ class PriceForecast(Base):
             "mape IS NULL OR mape >= 0",
             name="ck_price_forecasts_mape_non_negative",
         ),
+        CheckConstraint(
+            "wape IS NULL OR wape >= 0",
+            name="ck_price_forecasts_wape_non_negative",
+        ),
+        CheckConstraint(
+            "relative_mae IS NULL OR relative_mae >= 0",
+            name="ck_price_forecasts_relative_mae_non_negative",
+        ),
         Index(
             "ix_price_forecasts_variant_active_generated",
             "product_variant_id",
@@ -103,6 +111,10 @@ class PriceForecast(Base):
     mae: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     rmse: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     mape: Mapped[Decimal | None] = mapped_column(Numeric(8, 2))
+    wape: Mapped[Decimal | None] = mapped_column(Numeric(8, 2))
+    # Error divided by the "price stays the same" error on the same days.
+    relative_mae: Mapped[Decimal | None] = mapped_column(Numeric(8, 4))
+    evaluation: Mapped[dict[str, object] | None] = mapped_column(JSONB)
     confidence: Mapped[str] = mapped_column(String(20), nullable=False)
     forecast_points: Mapped[list[dict[str, object]]] = mapped_column(
         JSONB,

@@ -2,7 +2,7 @@
 
 No forecasting model was trained. The counts below come from `ml/artifacts/demand_forecasting/prepared/preparation.json`, written by `python -m demand_forecasting.prepare` against the same file measured in `INSPECTION.md`:
 
-`D:\Work\kashif\.cache\kagglehub\datasets\rohiteng\amazon-sales-dataset\versions\1\Amazon.csv`
+`.cache/kagglehub/datasets/rohiteng/amazon-sales-dataset/versions/1/Amazon.csv`
 
 The publisher describes that file as synthetic. The daily series built here is a method-check panel for that file. It is not a VEXTRO organization, not a Daraz or PriceOye history, and not a Pakistan SME stock series. The file has no currency column, so demand is stored in units.
 

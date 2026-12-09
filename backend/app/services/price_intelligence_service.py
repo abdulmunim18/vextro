@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 
 from sqlalchemy.orm import Session
@@ -73,6 +73,9 @@ def _build_price_forecast_response(
         mae=forecast.mae,
         rmse=forecast.rmse,
         mape=forecast.mape,
+        wape=forecast.wape,
+        relative_mae=forecast.relative_mae,
+        evaluation=forecast.evaluation,
         confidence=forecast.confidence,
         forecast=points,
         limitations=list(forecast.limitations),
@@ -119,6 +122,9 @@ def publish_price_forecast(
         mae=payload.mae,
         rmse=payload.rmse,
         mape=payload.mape,
+        wape=payload.wape,
+        relative_mae=payload.relative_mae,
+        evaluation=payload.evaluation,
         confidence=payload.confidence,
         forecast_points=[
             point.model_dump(mode="json")
@@ -155,6 +161,8 @@ def publish_price_forecast(
 def get_product_price_forecast_response(
     database_session: Session,
     product_id: int,
+    *,
+    today: date | None = None,
 ) -> ProductPriceForecastResponse | None:
     """Return the newest validated forecast or an honest no-data response."""
 
@@ -165,11 +173,30 @@ def get_product_price_forecast_response(
 
     forecast = get_latest_product_forecast(database_session, product_id)
 
-    return _build_price_forecast_response(
+    response = _build_price_forecast_response(
         product.id,
         product.name,
         forecast,
     )
+
+    current_day = today or datetime.now(timezone.utc).date()
+
+    if response.forecast and response.forecast[-1].forecast_date < current_day:
+        # Every predicted day has passed, so these are not predictions any more.
+        return ProductPriceForecastResponse(
+            status="insufficient_data",
+            product_id=product.id,
+            product_name=product.name,
+            limitations=[
+                (
+                    "The last published forecast ended on "
+                    f"{response.forecast[-1].forecast_date.isoformat()} and has expired."
+                ),
+                "A new forecast is published once enough recent prices have been captured.",
+            ],
+        )
+
+    return response
 
 
 def _round_money(value: Decimal) -> Decimal:

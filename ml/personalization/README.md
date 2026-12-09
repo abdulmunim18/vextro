@@ -1,10 +1,10 @@
 # Personalization
 
-Module 6.6 starts from the data that exists. This package inspects the
-VEXTRO schema, prepares a public rating file, and ranks products from that
-evidence. It does not create user activity. The trained collaborative model
-and the hybrid comparison are already saved. The integration entry point is
-`service.py`.
+Module 6.6 ranks products from what a signed-in shopper does on VEXTRO
+(`behaviour.py`, measured by `evaluate_behaviour.py`; results in
+`MODULE_6_6_COMPLETION.md`). This package also inspects the VEXTRO schema and
+keeps the earlier ratings models. It does not create user activity. The
+integration entry point is `service.py`.
 
 ## What VEXTRO has
 
@@ -13,19 +13,14 @@ The product side is defined: `users`, `canonical_products`, `categories`,
 and its specifications are columns on `canonical_products`. A price is the
 listing price on `product_listings`, with its currency.
 
-These consumer event tables are not in the models:
-
-- product views
-- product clicks
-- search history
-- wishlist
-- cart activity
-- purchase history
-- `user_events`, `watchlists`, and `recommendation_results`
+`user_events` stores product views, searches, comparisons and store clicks of
+signed-in consumers. Saved products and active price alerts are read from their
+own tables. There is no cart or purchase history, because VEXTRO does not sell.
 
 `price_alerts` records a target price. `sales_records` records an SME import
 and has no consumer user id. `competitor_watchlists` is an SME competitor
-monitor. None of those is a view, a click, or a purchase.
+monitor. None of those is a view, a click, or a purchase, and the ranker uses
+only the price alerts, as a statement of interest.
 
 ## Live database
 
@@ -83,9 +78,9 @@ response says that no product has been rated.
 
 `GET /api/v1/recommendations` is the consumer route. The user id comes from
 the access token. The products come from `canonical_products`, `categories`,
-`brands`, `product_variants`, and `product_listings`. Recorded interactions
-are empty until the table in `PROPOSED_INTERACTIONS.md` is added. That file
-is a proposal, not a migration.
+`brands`, `product_variants`, and `product_listings`; interactions from
+`user_events`, saved products and price alerts. `POST` and `DELETE
+/api/v1/recommendations/events` record and erase the shopper's own actions.
 
 `POST /api/v1/internal/ml/recommendations/infer` ranks a catalog sent in the
 request. It requires `X-Ingestion-Key` and does not open the database. The
@@ -104,7 +99,7 @@ recommendation remains
 ## Tests
 
 ```text
-python -m pytest tests/test_recommendation_service.py tests/test_cold_start.py tests/test_hybrid_recommendations.py tests/test_content_recommendations.py tests/test_collaborative_filtering.py tests/test_personalization_preparation.py
+python -m pytest tests/test_behaviour_recommendations.py tests/test_recommendation_service.py tests/test_cold_start.py tests/test_hybrid_recommendations.py tests/test_content_recommendations.py tests/test_collaborative_filtering.py tests/test_personalization_preparation.py
 ```
 
-That command passed 72 tests. Seventeen of them cover the integrated service and the two routes. The full application was not started, because this workspace has no `backend/.env`.
+from `ml/`, and `python -m pytest tests/test_recommendation_events.py` from `backend/`.

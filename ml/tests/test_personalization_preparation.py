@@ -18,14 +18,16 @@ from personalization.prepare import (
 )
 
 
-def test_vextro_models_have_catalog_tables_and_no_event_tables() -> None:
+def test_vextro_models_have_catalog_tables_and_one_event_table() -> None:
     inventory = schema_inventory()
     tables = set(inventory["model_tables"])
     assert {"users", "canonical_products", "categories", "brands", "product_listings"} <= tables
-    assert "user_events" not in tables
+    assert "user_events" in tables
     assert "watchlists" not in tables
     assert "search_history" not in tables
-    assert inventory["consumer_events_available"] is False
+    assert inventory["event_tables_found"] == ["user_events"]
+    assert "purchases" in inventory["absent_event_tables"]
+    assert inventory["consumer_events_available"] is True
     assert inventory["catalog"]["prices"]["defined"] is True
     assert inventory["related_tables"]["price_alerts"]["defined"] is True
     assert inventory["related_tables"]["sales_records"]["defined"] is True

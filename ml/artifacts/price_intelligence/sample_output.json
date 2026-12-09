@@ -2091,8 +2091,8 @@
     }
   ],
   "figures": {
-    "anomalies": "D:\\Work\\kashif\\ml\\figures\\tesco_price_anomalies.png",
-    "trend": "D:\\Work\\kashif\\ml\\figures\\tesco_price_trend.png",
-    "best_value": "D:\\Work\\kashif\\ml\\figures\\tesco_best_value.png"
+    "anomalies": "ml/figures/tesco_price_anomalies.png",
+    "trend": "ml/figures/tesco_price_trend.png",
+    "best_value": "ml/figures/tesco_best_value.png"
   }
 }

@@ -1,19 +1,32 @@
-"""Read the existing catalog for recommendations.
+"""Read the catalog and shopping actions used for recommendations.
 
-This repository does not create a user, product, or interaction table.
-`list_recorded_interactions` stays empty until the backend owner adds the
-interaction table proposed in `ml/personalization/PROPOSED_INTERACTIONS.md`.
-Marketplace reviews and community ratings are not this account's history.
+Actions come from `user_events`, saved products and active price alerts.
+Marketplace reviews and community ratings are not an account's history.
 """
 
-from sqlalchemy import and_, func, select
+from datetime import datetime, timedelta, timezone
+
+from sqlalchemy import String, and_, cast, func, literal, null, select, union_all
 from sqlalchemy.orm import Session
 
 from app.models.brand import Brand
 from app.models.canonical_product import CanonicalProduct
 from app.models.category import Category
+from app.models.consumer_watchlist_item import ConsumerWatchlistItem
+from app.models.price_alert import PriceAlert
 from app.models.product_listing import ProductListing
 from app.models.product_variant import ProductVariant
+from app.models.user_event import UserEvent
+
+LOOKBACK_DAYS = 180
+_INTERACTION_TYPES = {
+    "product_view": "view",
+    "compare": "compare",
+    "outbound_click": "click",
+    "search": "search",
+    "watch": "wishlist",
+    "alert": "wishlist",
+}
 
 
 def recommendation_catalog_statement():
@@ -83,13 +96,59 @@ def list_recommendation_catalog(database_session: Session) -> list[dict[str, obj
     return rows
 
 
-def list_recorded_interactions(database_session: Session) -> list[dict[str, object]]:
-    """Return stored consumer interactions.
+def recorded_actions_statement(since: datetime):
+    """Every account's actions since `since`: events, saved products, alerts."""
 
-    No such table exists. The argument is unused on purpose: this function is
-    the place to read `user_product_interactions` after that migration is
-    added by the backend owner. It must not read `raw_reviews`.
-    """
+    events = select(
+        UserEvent.user_id.label("user_id"),
+        UserEvent.canonical_product_id.label("product_id"),
+        UserEvent.event_type.label("kind"),
+        UserEvent.search_query.label("query"),
+        UserEvent.created_at.label("timestamp"),
+    ).where(UserEvent.created_at >= since)
+    saved = select(
+        ConsumerWatchlistItem.user_id,
+        ConsumerWatchlistItem.canonical_product_id,
+        literal("watch"),
+        cast(null(), String),
+        ConsumerWatchlistItem.created_at,
+    ).where(ConsumerWatchlistItem.created_at >= since)
+    alerts = (
+        select(
+            PriceAlert.user_id,
+            func.coalesce(PriceAlert.canonical_product_id, ProductVariant.canonical_product_id),
+            literal("alert"),
+            cast(null(), String),
+            PriceAlert.created_at,
+        )
+        .outerjoin(ProductListing, ProductListing.id == PriceAlert.listing_id)
+        .outerjoin(ProductVariant, ProductVariant.id == ProductListing.product_variant_id)
+        .where(PriceAlert.is_active.is_(True), PriceAlert.created_at >= since)
+    )
+    return union_all(events, saved, alerts)
 
-    del database_session
-    return []
+
+def list_recorded_interactions(
+    database_session: Session,
+    *,
+    now: datetime | None = None,
+) -> list[dict[str, object]]:
+    """Actions of the last 180 days. A search carries `query` instead of a product."""
+
+    since = (now or datetime.now(timezone.utc)) - timedelta(days=LOOKBACK_DAYS)
+    rows: list[dict[str, object]] = []
+    for row in database_session.execute(recorded_actions_statement(since)).mappings():
+        kind = _INTERACTION_TYPES[row["kind"]]
+        record: dict[str, object] = {
+            "user_id": int(row["user_id"]),
+            "interaction_type": kind,
+            "timestamp": row["timestamp"],
+        }
+        if kind == "search":
+            record["query"] = row["query"]
+        elif row["product_id"] is None:
+            continue
+        else:
+            record["product_id"] = int(row["product_id"])
+        rows.append(record)
+    return rows

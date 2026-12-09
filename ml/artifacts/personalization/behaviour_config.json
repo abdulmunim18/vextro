@@ -1,0 +1,8 @@
+{
+  "alpha": 0.1,
+  "half_life_days": 30.0,
+  "shrinkage": 10.0,
+  "new_product_share": 0.1,
+  "chosen_on": "validation NDCG@10, UCI Online Retail II",
+  "generated_at": "2026-12-08T11:36:37.330271+00:00"
+}

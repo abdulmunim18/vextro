@@ -1,4 +1,4 @@
-"""Background job scheduler for notification digests and the outbox.
+"""Background job scheduler for notifications and daily price forecasts.
 
 This reuses APScheduler, already the scheduling tool in this project (see
 ``vextro_scraper/scheduler.py``), rather than introducing a second
@@ -86,6 +86,25 @@ def run_outbox_job() -> None:
         database_session.close()
 
 
+def run_price_forecast_job(max_horizon: int) -> None:
+    """Publish forecasts from the captured price history."""
+
+    from app.services.price_forecast_publisher import publish_forecasts
+
+    database_session = SessionLocal()
+
+    try:
+        publish_forecasts(database_session, max_horizon=max_horizon)
+
+    except Exception:  # noqa: BLE001 - a job must never kill the scheduler
+        database_session.rollback()
+
+        logger.exception("scheduler.price_forecast_job_failed")
+
+    finally:
+        database_session.close()
+
+
 def start_notification_scheduler(
     settings: Settings | None = None,
 ):
@@ -95,7 +114,10 @@ def start_notification_scheduler(
 
     active_settings = settings or default_settings
 
-    if not active_settings.digest_scheduler_enabled:
+    if not (
+        active_settings.digest_scheduler_enabled
+        or active_settings.price_forecast_scheduler_enabled
+    ):
         logger.info("scheduler.disabled")
 
         return None
@@ -108,6 +130,28 @@ def start_notification_scheduler(
     scheduler = BackgroundScheduler(
         timezone=active_settings.digest_zoneinfo,
     )
+
+    if active_settings.price_forecast_scheduler_enabled:
+        scheduler.add_job(
+            run_price_forecast_job,
+            "cron",
+            hour=active_settings.price_forecast_hour,
+            minute=0,
+            args=[active_settings.price_forecast_max_horizon_days],
+            id="vextro-price-forecasts",
+            max_instances=1,
+            coalesce=True,
+            misfire_grace_time=3600,
+        )
+
+    if not active_settings.digest_scheduler_enabled:
+        scheduler.start()
+        _scheduler = scheduler
+        logger.info(
+            "scheduler.started jobs=price_forecasts hour=%s",
+            active_settings.price_forecast_hour,
+        )
+        return scheduler
 
     scheduler.add_job(
         run_digest_job,

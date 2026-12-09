@@ -3,9 +3,21 @@ import { Link } from "react-router-dom";
 
 import { getBrands, getCategories, getProductById } from "../services/catalogService";
 import { nestCategories } from "../utils/categories";
-import { getRecommendations } from "../services/recommendationService";
+import {
+  eraseActivityHistory,
+  getRecommendations,
+} from "../services/recommendationService";
 import { getApiErrorMessage } from "../utils/apiError";
 import { formatPrice } from "../utils/productDisplay";
+
+// What the API says the list is based on. Only the first two are personal.
+const STRATEGY_LABELS = {
+  behaviour: "Personalised from your activity",
+  ratings: "Personalised from your ratings",
+  context: "Matched to your filters, not personalised",
+  popular: "Popular with other shoppers, not personalised yet",
+  catalog: "Not personalised yet",
+};
 
 const emptyFilters = {
   search: "",
@@ -24,6 +36,7 @@ function RecommendationsPage() {
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [activityMessage, setActivityMessage] = useState("");
 
   useEffect(() => {
     let ignore = false;
@@ -95,6 +108,27 @@ function RecommendationsPage() {
 
   function updateFilter(name, value) {
     setFilters((current) => ({ ...current, [name]: value }));
+  }
+
+  async function clearActivity() {
+    const confirmed = window.confirm(
+      "Delete the product views, comparisons, store clicks and searches recorded for your account? Saved products and price alerts are kept.",
+    );
+    if (!confirmed) {
+      return;
+    }
+    setActivityMessage("");
+    try {
+      const { deleted } = await eraseActivityHistory();
+      setActivityMessage(
+        `Activity history cleared (${deleted} recorded ${deleted === 1 ? "action" : "actions"}).`,
+      );
+      await loadRecommendations(filters);
+    } catch (error) {
+      setActivityMessage(
+        getApiErrorMessage(error, "Your activity history could not be cleared."),
+      );
+    }
   }
 
   return (
@@ -204,9 +238,14 @@ function RecommendationsPage() {
           </p>
         ) : null}
         {result?.reason ? (
-          <p className="mt-8 rounded-2xl border border-vextro-border bg-white p-4 text-sm leading-6 text-vextro-ink">
-            {result.reason}
-          </p>
+          <div className="mt-8 rounded-2xl border border-vextro-border bg-white p-4">
+            {STRATEGY_LABELS[result.strategy] ? (
+              <span className="mb-2 inline-block rounded-full border border-vextro-border px-3 py-1 text-[11px] font-black uppercase tracking-wide text-vextro-primary">
+                {STRATEGY_LABELS[result.strategy]}
+              </span>
+            ) : null}
+            <p className="text-sm leading-6 text-vextro-ink">{result.reason}</p>
+          </div>
         ) : null}
         <div className="mt-6 grid gap-4">
           {products.map((entry, index) => (
@@ -237,6 +276,29 @@ function RecommendationsPage() {
               </div>
             </Link>
           ))}
+        </div>
+
+        <div className="mt-8 rounded-2xl border border-vextro-border bg-white p-4">
+          <p className="text-sm leading-6 text-vextro-muted">
+            While you are signed in, the products you view, compare or open in a
+            store, and your searches, are used to rank this list, together with
+            saved products and price alerts.{" "}
+            <Link className="font-bold text-vextro-primary" to="/privacy">
+              Privacy notice
+            </Link>
+          </p>
+          <button
+            className="mt-3 inline-flex min-h-10 items-center justify-center rounded-xl border border-vextro-border bg-white px-4 text-sm font-black text-vextro-ink"
+            type="button"
+            onClick={clearActivity}
+          >
+            Clear my activity history
+          </button>
+          {activityMessage ? (
+            <p className="mt-2 text-sm font-semibold text-vextro-ink" role="status">
+              {activityMessage}
+            </p>
+          ) : null}
         </div>
       </div>
     </section>

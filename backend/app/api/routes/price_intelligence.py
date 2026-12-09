@@ -18,7 +18,9 @@ from app.schemas.price_intelligence import (
     PersonalizedBuyTimeGuidanceResponse,
     ProductPriceForecastResponse,
     ProductPriceHistoryResponse,
+    ProductPriceInsightsResponse,
 )
+from app.services.price_insights_service import get_product_price_insights
 from app.services.price_intelligence_service import (
     get_buy_time_guidance_response,
     get_personalized_buy_time_guidance_response,
@@ -55,6 +57,27 @@ def read_product_price_forecast_endpoint(
         )
 
     return forecast
+
+
+@router.get(
+    "/{product_id}/price-insights",
+    response_model=ProductPriceInsightsResponse,
+)
+def read_product_price_insights_endpoint(
+    product_id: int = Path(ge=1),
+    database_session: Session = Depends(get_db),
+) -> ProductPriceInsightsResponse:
+    """Best-value score per live offer and recent unusual price moves."""
+
+    insights = get_product_price_insights(database_session, product_id)
+
+    if insights is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Product not found",
+        )
+
+    return insights
 
 
 @router.get(
