@@ -536,6 +536,29 @@ def test_buy_guidance_ignores_the_price_of_a_sold_out_offer(
     assert guidance["suggestion"] == "insufficient_data"
 
 
+def test_buy_guidance_confidence_uses_one_offers_own_history(
+    client: TestClient,
+    database_session: Session,
+    shopper: Shopper,
+) -> None:
+    # A dearer store with a long history must not lend the cheapest offer
+    # (2 prices of its own) a confidence it has not earned.
+    busy = add_offer(database_session, shopper, "130")
+    for day in range(1, 40):
+        add_price(database_session, busy, str(125 + day % 10), day)
+    database_session.commit()
+
+    guidance = get(client, f"products/{shopper.product.id}/buy-guidance")
+
+    assert Decimal(guidance["current_lowest_price"]) == 100
+    assert guidance["observation_count"] == 2
+    assert guidance["coverage_days"] == 19
+    assert guidance["confidence"] == "low"
+    # The busy store's highs are not mixed into this offer's average.
+    assert Decimal(guidance["recent_average_price"]) == 110
+    assert any("own 2 in-stock prices" in reason for reason in guidance["reasons"])
+
+
 def test_comparison_ignores_the_price_of_a_sold_out_offer(
     client: TestClient,
     database_session: Session,

@@ -236,7 +236,8 @@ def test_assistant_refuses_out_of_scope_question_without_database_fallback(
     assert turn_response.status_code == 201
     assistant_message = turn_response.json()["assistant_message"]
     assert assistant_message["intent"] == "out_of_scope"
-    assert "can't help with that request" in assistant_message["content"]
+    # A Roman Urdu question gets a Roman Urdu refusal.
+    assert "madad nahi kar sakta" in assistant_message["content"]
     assert "VEXTRO products" in assistant_message["content"]
     assert assistant_message["grounded_data"]["scope"] == "out_of_scope"
     assert assistant_message["data_timestamp"] is None

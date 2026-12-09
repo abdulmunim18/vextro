@@ -9,7 +9,9 @@ class Settings(BaseSettings):
 
     app_name: str = "VEXTRO API"
     app_version: str = "0.1.0"
-    app_debug: bool = True
+    # Debug shows Python tracebacks to whoever triggers a server error, and
+    # turns on the public /docs pages. Keep it off outside development.
+    app_debug: bool = False
 
     db_host: str = "127.0.0.1"
     db_port: int = 5432
@@ -27,6 +29,11 @@ class Settings(BaseSettings):
     email_otp_expire_minutes: int = 10
     email_otp_resend_cooldown_seconds: int = 60
     email_otp_max_attempts: int = 5
+    # Failed password logins allowed in the window before login is refused
+    # for that account (or client address) until the window moves on.
+    login_max_failures_per_account: int = 5
+    login_max_failures_per_address: int = 20
+    login_failure_window_seconds: int = 900
     password_reset_expire_minutes: int = 30
     oauth_state_expire_minutes: int = 10
     oauth_login_code_expire_minutes: int = 2
@@ -37,6 +44,12 @@ class Settings(BaseSettings):
     # database; the model only classifies the request and extracts filters.
     assistant_ai_enabled: bool = False
     assistant_ai_timeout_seconds: int = 8
+    # All providers together. The chat screen waits 30 seconds, so a slow
+    # Gemini followed by a slow Qwen must not take longer than this.
+    assistant_ai_total_timeout_seconds: int = 12
+    # Messages one user may send per minute. Each one can call two paid
+    # model providers.
+    assistant_rate_limit_per_minute: int = 20
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
     qwen_api_key: str | None = None

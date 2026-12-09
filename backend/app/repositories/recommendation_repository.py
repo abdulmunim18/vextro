@@ -73,11 +73,21 @@ def recommendation_catalog_statement():
     )
 
 
-def list_recommendation_catalog(database_session: Session) -> list[dict[str, object]]:
-    """Return eligible catalog fields. A missing price stays missing."""
+def list_recommendation_catalog(
+    database_session: Session,
+    product_ids: list[int] | None = None,
+) -> list[dict[str, object]]:
+    """Return eligible catalog fields. A missing price stays missing.
 
+    ``product_ids`` limits the rows to those products, for callers (such as
+    the shopping assistant) that rank a candidate list they already filtered.
+    """
+
+    statement = recommendation_catalog_statement()
+    if product_ids is not None:
+        statement = statement.where(CanonicalProduct.id.in_(product_ids))
     rows = []
-    for row in database_session.execute(recommendation_catalog_statement()).mappings():
+    for row in database_session.execute(statement).mappings():
         variant_count = int(row["variant_count"] or 0)
         price = row["price"]
         rows.append(

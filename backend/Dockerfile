@@ -17,4 +17,6 @@ COPY backend/app ./app
 
 EXPOSE 8000
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+# Only the frontend's nginx can reach this port (compose publishes no backend
+# port), so its X-Forwarded-For header is trusted for the client address.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2", "--proxy-headers", "--forwarded-allow-ips", "*"]

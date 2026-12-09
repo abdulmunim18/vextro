@@ -81,8 +81,13 @@ def create_access_token(
     *,
     user_id: int,
     roles: list[str],
+    session_id: str | None = None,
 ) -> tuple[str, int]:
-    """Create a signed JWT access token."""
+    """Create a signed JWT access token.
+
+    ``session_id`` ties the token to its sign-in session, so the token stops
+    working when that session is logged out.
+    """
 
     token_lifetime = timedelta(
         minutes=settings.access_token_expire_minutes
@@ -98,6 +103,8 @@ def create_access_token(
         "iat": issued_at,
         "exp": expires_at,
     }
+    if session_id is not None:
+        payload["sid"] = session_id
 
     access_token = jwt.encode(
         payload,

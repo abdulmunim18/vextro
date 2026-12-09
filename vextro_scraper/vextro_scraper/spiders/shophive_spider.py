@@ -160,6 +160,19 @@ def stated(value):
     return None if text.lower() in EMPTY_VALUES else text
 
 
+# Laptop names label each figure: "32GB RAM 2TB SSD". The label decides,
+# because a lone 32GB is storage on a phone and memory on a laptop.
+LABELLED_RAM = re.compile(
+    r'\b(\d{1,3})\s*GB\s*(?:(?:LP)?DDR\dX?\s*)?RAM\b',
+    re.I,
+)
+LABELLED_STORAGE = re.compile(
+    r'\b(\d{1,4})\s*(GB|TB)\s*(?:PCIe\s*)?(?:Gen\s*\d\s*)?(?:NVMe\s*)?'
+    r'(?:M\.2\s*)?(?:SSD|HDD|ROM|Storage)\b',
+    re.I,
+)
+
+
 def capacity_gb(value, unit):
     return int(value) * (1024 if str(unit).lower() == 'tb' else 1)
 
@@ -176,8 +189,24 @@ def parse_name(name):
     text = ' '.join(str(name or '').split())
     ram_gb = storage_gb = None
 
-    pair = MEMORY_PAIR.search(text)
-    if pair:
+    labelled_ram = LABELLED_RAM.search(text)
+    pair = None if labelled_ram else MEMORY_PAIR.search(text)
+    if labelled_ram:
+        ram_gb = int(labelled_ram.group(1))
+        text = text[:labelled_ram.start()] + ' ' + text[labelled_ram.end():]
+        # The storage is labelled, or is the first figure too large to be
+        # a graphics card's own memory.
+        stored = LABELLED_STORAGE.search(text) or next(
+            (
+                match for match in MEMORY_SINGLE.finditer(text)
+                if capacity_gb(match.group(1), match.group(2)) >= 64
+            ),
+            None,
+        )
+        if stored:
+            storage_gb = capacity_gb(stored.group(1), stored.group(2))
+            text = text[:stored.start()] + ' ' + text[stored.end():]
+    elif pair:
         ram_gb = int(pair.group(1))
         storage_gb = capacity_gb(pair.group(2), pair.group(3))
         text = text[:pair.start()] + ' ' + text[pair.end():]

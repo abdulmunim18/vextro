@@ -127,6 +127,16 @@ def offers_of(items, sku):
         ('Nokia 125 (2024)', ('Nokia 125 (2024)', None, None, False)),
         ('Nokia 5310 2G (2024)', ('Nokia 5310 (2024)', None, None, False)),
         ('Nokia 105 Power', ('Nokia 105 Power', None, None, False)),
+        (
+            'HP Omen MAX 16 Ultra 9 275HX 32GB RAM 2TB SSD RTX5070Ti 12GB Graphics',
+            ('HP Omen MAX 16 Ultra 9 275HX RTX5070Ti 12GB Graphics', 32, 2048, False),
+        ),
+        (
+            'Lenovo LOQ 15 16GB DDR5 RAM 512GB PCIe NVMe SSD RTX4050 6GB',
+            ('Lenovo LOQ 15 RTX4050 6GB', 16, 512, False),
+        ),
+        ('Dell Inspiron 15 8GB RAM 256GB', ('Dell Inspiron 15', 8, 256, False)),
+        ('Samsung Galaxy A17 8GB RAM 256GB ROM', ('Samsung Galaxy A17', 8, 256, False)),
     ],
 )
 def test_the_memory_and_pta_wording_come_off_the_model_name(name, expected):

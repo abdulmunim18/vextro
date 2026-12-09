@@ -932,7 +932,7 @@ const totalProductRevenue =
 
         <>
 
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
 
           <table className="min-w-[950px] w-full">
 

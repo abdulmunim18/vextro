@@ -1,9 +1,14 @@
 """Authenticated routes for the grounded shopping assistant."""
 
-from fastapi import APIRouter, Depends, Path, Query, status
+import threading
+import time
+from collections import defaultdict, deque
+
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies.roles import consumer_or_admin
+from app.core.config import settings
 from app.core.database import get_db
 from app.models.user import User
 from app.schemas.assistant import (
@@ -22,6 +27,41 @@ router = APIRouter(
     tags=["shopping-assistant"],
 )
 assistant_service = AssistantService()
+
+
+class PerUserRateLimit:
+    """At most ``limit`` messages per user in any 60-second window.
+
+    Each message can call two paid model providers. The window lives in
+    this process, so with several API workers each worker counts on its own.
+    """
+
+    def __init__(self) -> None:
+        self._sent: dict[int, deque[float]] = defaultdict(deque)
+        self._lock = threading.Lock()
+
+    def check(self, user_id: int, limit: int) -> None:
+        if limit <= 0:
+            return
+        now = time.monotonic()
+        with self._lock:
+            sent = self._sent[user_id]
+            while sent and now - sent[0] >= 60:
+                sent.popleft()
+            if len(sent) >= limit:
+                retry_after = max(int(60 - (now - sent[0])) + 1, 1)
+                raise HTTPException(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    detail=(
+                        "Too many assistant messages. Please wait a moment "
+                        "and try again."
+                    ),
+                    headers={"Retry-After": str(retry_after)},
+                )
+            sent.append(now)
+
+
+assistant_rate_limit = PerUserRateLimit()
 
 
 @router.post(
@@ -98,6 +138,10 @@ def create_assistant_message_endpoint(
 ) -> AssistantTurnResponse:
     """Persist a user message and return a grounded response."""
 
+    assistant_rate_limit.check(
+        current_user.id,
+        settings.assistant_rate_limit_per_minute,
+    )
     return assistant_service.add_user_message(
         database_session,
         conversation_id=conversation_id,

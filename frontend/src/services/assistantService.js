@@ -38,6 +38,10 @@ export async function sendAssistantMessage(
   const response = await apiClient.post(
     `/assistant/conversations/${conversationId}/messages`,
     { content },
+    // The server may try two language models before it answers, up to 12
+    // seconds together. The default 15-second limit sometimes gave up while
+    // the server was still saving the reply.
+    { timeout: 30000 },
   );
   return response.data;
 }

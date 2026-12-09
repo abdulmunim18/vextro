@@ -1,7 +1,7 @@
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from app.api.routes import ingest
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes.product_catalog import router as product_catalog_router
@@ -94,7 +94,41 @@ app = FastAPI(
     version=settings.app_version,
     debug=settings.app_debug,
     lifespan=lifespan,
+    # The interactive API pages list every route; publish them only while
+    # developing (APP_DEBUG=true).
+    docs_url="/docs" if settings.app_debug else None,
+    redoc_url="/redoc" if settings.app_debug else None,
+    openapi_url="/openapi.json" if settings.app_debug else None,
 )
+
+
+# The API returns JSON only, so a browser never needs to run, frame or
+# sniff anything it sends. The /docs pages load Swagger from a CDN and are
+# left without the content policy.
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+}
+API_CONTENT_SECURITY_POLICY = "default-src 'none'; frame-ancestors 'none'"
+DOCS_PATHS = ("/docs", "/redoc", "/openapi.json")
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    for name, value in SECURITY_HEADERS.items():
+        response.headers.setdefault(name, value)
+    if not request.url.path.startswith(DOCS_PATHS):
+        response.headers.setdefault(
+            "Content-Security-Policy", API_CONTENT_SECURITY_POLICY
+        )
+    if request.url.path.startswith("/api/v1/auth/"):
+        # Tokens and profile data must not be kept in shared caches.
+        response.headers.setdefault("Cache-Control", "no-store")
+    return response
 
 
 app.add_middleware(

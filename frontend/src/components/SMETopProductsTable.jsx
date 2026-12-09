@@ -3,7 +3,7 @@ import { SMEChange, SMEProductImage } from "./SMEDashboardParts";
 
 export default function SMETopProductsTable({ items, days }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[390px] text-xs">
         <thead>
           <tr className="bg-(--sme-soft) text-[10px]">
