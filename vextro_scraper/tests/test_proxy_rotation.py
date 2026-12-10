@@ -167,7 +167,7 @@ def test_blocked_answer_is_resent_through_another_proxy_until_attempts_run_out()
 
     retry = instance.process_response(request, blocked)
     assert isinstance(retry, Request) and retry.dont_filter
-    assert retry.meta == {'page': 1, 'proxy_attempts': 1}
+    assert retry.meta == {'page': 1, 'proxy_attempts': 1, 'download_timeout': 40}
     assert instance.pool.get('p1').blocked_until['daraz.pk'] == instance.pool.clock() + 120
 
     send(instance, retry)
@@ -272,3 +272,24 @@ def test_settings_read_the_environment(monkeypatch):
 def test_store_of_ignores_www_and_case():
     assert store_of('https://WWW.Daraz.pk/phones/') == 'daraz.pk'
     assert store_of('https://my.daraz.pk/pdp') == 'my.daraz.pk'
+
+
+# Fixes after the first real crawl (10 Dec 2026)
+
+
+def test_repeated_blocks_double_the_rest_and_success_resets_it():
+    pool, clock = make_pool(urls=['http://10.0.0.1:1'], cooldown_base=30, cooldown_max=100)
+    proxy = pool.proxies[0]
+    assert [pool.mark_blocked(proxy, 'priceoye.pk') for _ in range(3)] == [30, 60, 100]
+    # A longer Retry-After still wins; the streak is per store.
+    assert pool.mark_blocked(proxy, 'daraz.pk', 90) == 90
+    pool.mark_success(proxy, 10, 'priceoye.pk')
+    assert pool.mark_blocked(proxy, 'priceoye.pk') == 30
+    assert pool.mark_blocked(proxy, 'daraz.pk') == 60
+
+
+def test_requests_through_a_proxy_get_a_shorter_timeout():
+    instance, _, _ = make_middleware(PROXY_DOWNLOAD_TIMEOUT=40)
+    assert send(instance, Request('https://priceoye.pk/', meta={'download_timeout': 180})).meta['download_timeout'] == 40
+    assert send(instance, Request('https://priceoye.pk/a', meta={'download_timeout': 15})).meta['download_timeout'] == 15
+    assert send(instance, Request('https://priceoye.pk/b')).meta['download_timeout'] == 40

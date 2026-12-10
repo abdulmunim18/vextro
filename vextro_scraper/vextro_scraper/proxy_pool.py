@@ -98,6 +98,7 @@ class Proxy:
     failure_streak: int = 0
     resting_until: float = 0.0
     blocked_until: dict[str, float] = field(default_factory=dict)
+    block_streak: dict[str, int] = field(default_factory=dict)
 
     @property
     def masked_url(self) -> str:
@@ -198,9 +199,11 @@ class ProxyPool:
     def get(self, proxy_id: str | None) -> Proxy | None:
         return next((p for p in self.proxies if p.id == proxy_id), None)
 
-    def mark_success(self, proxy: Proxy, latency_ms: float = 0.0) -> None:
+    def mark_success(self, proxy: Proxy, latency_ms: float = 0.0, store: str | None = None) -> None:
         proxy.successes += 1
         proxy.failure_streak = 0
+        if store:
+            proxy.block_streak.pop(store, None)
         proxy.latency_total_ms += max(latency_ms, 0.0)
 
     def mark_failure(self, proxy: Proxy) -> float:
@@ -213,10 +216,17 @@ class ProxyPool:
         return rest
 
     def mark_blocked(self, proxy: Proxy, store: str, seconds: float | None = None) -> float:
-        """The store refused this proxy; rest it for that store only."""
+        """The store refused this proxy; rest it for that store only.
+
+        Each block in a row doubles the rest, so an address a store has
+        banned is soon tried only every few minutes. Retry-After, when the
+        store sends a longer one, wins.
+        """
 
         proxy.blocks += 1
-        rest = min(seconds if seconds else self.cooldown_base, self.cooldown_max)
+        streak = proxy.block_streak.get(store, 0) + 1
+        proxy.block_streak[store] = streak
+        rest = min(max(seconds or 0.0, self.cooldown_base * 2 ** (streak - 1)), self.cooldown_max)
         proxy.blocked_until[store] = self.clock() + rest
         return rest
 

@@ -1,5 +1,9 @@
 import os
 
+from vextro_scraper.local_env import load_local_env
+
+# vextro_scraper/.env, so every way of starting a crawl gets the same settings.
+load_local_env()
 
 # Scrapy settings for vextro_scraper project
 #
@@ -87,6 +91,8 @@ PROXY_MAX_ATTEMPTS = int(os.getenv("PROXY_MAX_ATTEMPTS", "5"))
 PROXY_COOLDOWN_BASE = float(os.getenv("PROXY_COOLDOWN_BASE", "30"))
 PROXY_COOLDOWN_MAX = float(os.getenv("PROXY_COOLDOWN_MAX", "600"))
 PROXY_MAX_WAIT = float(os.getenv("PROXY_MAX_WAIT", "300"))
+# Seconds a request through a proxy may take before the next proxy is tried.
+PROXY_DOWNLOAD_TIMEOUT = float(os.getenv("PROXY_DOWNLOAD_TIMEOUT", "40"))
 USER_AGENT_ROTATION = _env_flag("USER_AGENT_ROTATION", "true")
 # python -m vextro_scraper.proxy_check asks this IP echo service through
 # every proxy; the scheduler does the same when it starts.

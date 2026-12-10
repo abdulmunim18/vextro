@@ -68,6 +68,9 @@ class ProxyRotationMiddleware:
         self.max_attempts = max(settings.getint('PROXY_MAX_ATTEMPTS', 5), 1)
         self.max_wait = settings.getfloat('PROXY_MAX_WAIT', 300)
         self.slot_per_proxy = settings.getbool('PROXY_SLOT_PER_PROXY', True)
+        # Scrapy's own limit is 180 s; a proxy that has not answered by
+        # this time is treated as failed and the next one is tried.
+        self.download_timeout = settings.getfloat('PROXY_DOWNLOAD_TIMEOUT', 40)
 
     @classmethod
     def from_crawler(cls, crawler):
@@ -109,6 +112,9 @@ class ProxyRotationMiddleware:
         request.meta['proxy'] = proxy.url
         request.meta['vextro_proxy_id'] = proxy.id
         request.meta['vextro_proxy_started'] = time.monotonic()
+        if self.download_timeout > 0:
+            current = request.meta.get('download_timeout')
+            request.meta['download_timeout'] = min(current, self.download_timeout) if current else self.download_timeout
         if self.slot_per_proxy:
             request.meta['download_slot'] = f'{store}|{proxy.id}'
             request.meta['vextro_proxy_slot'] = True
@@ -180,7 +186,7 @@ class ProxyRotationMiddleware:
 
         started = request.meta.get('vextro_proxy_started')
         latency_ms = (time.monotonic() - started) * 1000 if started else 0.0
-        self.pool.mark_success(proxy, latency_ms)
+        self.pool.mark_success(proxy, latency_ms, store)
         self._inc(f'{proxy.id}/successes')
         return response
 

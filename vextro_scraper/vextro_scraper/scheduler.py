@@ -40,6 +40,7 @@ from pathlib import Path
 
 from apscheduler.schedulers.blocking import BlockingScheduler
 
+from vextro_scraper.local_env import load_local_env
 from vextro_scraper.single_instance import (
     SchedulerAlreadyRunningError,
     SingleInstanceLock,
@@ -463,6 +464,9 @@ def build_scheduler(
 
 def main() -> int:
     """Start the scheduler process, enforcing a single instance."""
+
+    # The spiders it starts inherit these, including the proxy settings.
+    load_local_env()
 
     if not _environment_flag("SCRAPER_ENABLED", default=True):
         _log("SCRAPER_ENABLED is false; the scheduler will not start.")
