@@ -88,6 +88,10 @@ PROXY_COOLDOWN_BASE = float(os.getenv("PROXY_COOLDOWN_BASE", "30"))
 PROXY_COOLDOWN_MAX = float(os.getenv("PROXY_COOLDOWN_MAX", "600"))
 PROXY_MAX_WAIT = float(os.getenv("PROXY_MAX_WAIT", "300"))
 USER_AGENT_ROTATION = _env_flag("USER_AGENT_ROTATION", "true")
+# python -m vextro_scraper.proxy_check asks this IP echo service through
+# every proxy; the scheduler does the same when it starts.
+PROXY_CHECK_URL = os.getenv("PROXY_CHECK_URL", "https://api.ipify.org?format=json")
+PROXY_CHECK_TIMEOUT = float(os.getenv("PROXY_CHECK_TIMEOUT", "15"))
 RETRY_HTTP_CODES = [500, 502, 504, 522, 524, 408]
 RATE_LIMIT_MAX_RETRIES = 3
 RATE_LIMIT_DEFAULT_WAIT = 60

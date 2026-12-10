@@ -64,6 +64,11 @@ def parse_proxy_list(text: str) -> list[str]:
             url = entry.strip()
             if not url:
                 continue
+            fields = url.split(':', 3)
+            if '://' not in url and '@' not in url and len(fields) == 4:
+                # host:port:user:pass, as providers such as Webshare export it.
+                host, port, user, password = fields
+                url = f'http://{user}:{password}@{host}:{port}'
             if '://' not in url:
                 url = f'http://{url}'
             parts = urlsplit(url)

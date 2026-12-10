@@ -237,6 +237,24 @@ def _log(message: str) -> None:
     print(f"[SCHEDULER] {message}", flush=True)
 
 
+def _check_proxies() -> None:
+    """Log which proxies work before crawling; never stops the scheduler."""
+
+    if not _environment_flag("PROXY_ENABLED", default=False):
+        return
+    from vextro_scraper import proxy_check
+
+    try:
+        rows = proxy_check.check_pool(proxy_check.project_settings())
+    except Exception as error:  # a bad list must still be visible in the log
+        _log(f"Proxy check failed: {error}")
+        return
+    for line in proxy_check.format_table(rows).splitlines():
+        _log(f"Proxy check: {line}")
+    if not any(row["ok"] for row in rows):
+        _log("No proxy works; store requests will fail until one does.")
+
+
 def _run_spider(spider: str) -> None:
     """Stream output and bound runtime, including Windows launcher children."""
     timeout = int(os.getenv("SCRAPER_SPIDER_TIMEOUT_SECONDS", "14400"))
@@ -464,6 +482,7 @@ def main() -> int:
         return 0
 
     try:
+        _check_proxies()
         if "--once" in sys.argv:
             # A full manual run counts as a refresh. A partial one must not
             # replace the record of the last full crawl.
