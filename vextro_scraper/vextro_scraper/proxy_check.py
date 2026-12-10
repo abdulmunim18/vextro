@@ -21,7 +21,7 @@ from scrapy.settings import Settings
 
 from vextro_scraper.proxy_pool import Proxy, ProxyConfigError, ProxyPool
 
-DEFAULT_CHECK_URL = 'https://api.ipify.org?format=json'
+DEFAULT_CHECK_URL = 'https://icanhazip.com/'
 
 
 def project_settings() -> Settings:
