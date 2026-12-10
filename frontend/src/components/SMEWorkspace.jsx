@@ -230,7 +230,6 @@ export default function SMEWorkspace({
         <WorkspaceSearch key={pathname} organizationId={organization?.id} />
       }
       settingsPath="/sme/settings"
-      upgradeText="Advanced analytics, custom reports and priority support."
       user={user}
       utilityNavigation={UTILITY_NAVIGATION}
     >

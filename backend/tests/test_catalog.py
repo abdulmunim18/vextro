@@ -1,4 +1,11 @@
+from uuid import uuid4
+
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
+from app.models.brand import Brand
+from app.models.canonical_product import CanonicalProduct
+from app.models.category import Category
 
 
 def test_list_platforms(
@@ -110,3 +117,69 @@ def test_list_brands_in_alphabetical_order(
         brand["is_active"] is True
         for brand in items
     )
+
+
+def test_categories_report_how_many_products_they_hold(
+    client: TestClient,
+    database_session: Session,
+) -> None:
+    """Each category gives the count the product list returns for it.
+
+    A parent counts the products of the categories under it, inactive
+    products are not counted, and a category with none reports 0.
+    """
+
+    suffix = uuid4().hex[:10]
+    parent = Category(name=f"Count Parent {suffix}", slug=f"count-parent-{suffix}")
+    database_session.add(parent)
+    database_session.flush()
+    child = Category(name=f"Count Child {suffix}", slug=f"count-child-{suffix}", parent_id=parent.id)
+    empty = Category(name=f"Count Empty {suffix}", slug=f"count-empty-{suffix}", parent_id=parent.id)
+    brand = Brand(name=f"Count Brand {suffix}", slug=f"count-brand-{suffix}")
+    database_session.add_all([child, empty, brand])
+    database_session.flush()
+
+    def product(category: Category, number: int, *, is_active: bool = True) -> CanonicalProduct:
+        return CanonicalProduct(
+            category_id=category.id,
+            brand_id=brand.id,
+            name=f"Count Product {number} {suffix}",
+            slug=f"count-product-{number}-{suffix}",
+            is_active=is_active,
+        )
+
+    products = [
+        product(child, 1),
+        product(child, 2),
+        product(child, 3, is_active=False),
+        product(parent, 4),
+    ]
+    database_session.add_all(products)
+    database_session.commit()
+
+    try:
+        response = client.get("/api/v1/categories")
+
+        assert response.status_code == 200
+        counts = {
+            category["slug"]: category["product_count"]
+            for category in response.json()["items"]
+        }
+        assert counts[child.slug] == 2
+        assert counts[empty.slug] == 0
+        assert counts[parent.slug] == 3
+
+        for category in (parent, child, empty):
+            listed = client.get(
+                "/api/v1/products",
+                params={"category_slug": category.slug},
+            )
+            assert listed.json()["total"] == counts[category.slug]
+    finally:
+        # Products first, then children before their parent: the foreign
+        # keys forbid any other order.
+        for rows in (products, [child, empty], [parent, brand]):
+            for row in rows:
+                database_session.delete(row)
+            database_session.flush()
+        database_session.commit()

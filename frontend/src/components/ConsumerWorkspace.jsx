@@ -59,7 +59,6 @@ export default function ConsumerWorkspace({
         />
       }
       settingsPath="/settings"
-      upgradeText="Get deeper analytics, advanced alerts & export reports."
       user={user}
       utilityNavigation={UTILITY_NAVIGATION}
     >

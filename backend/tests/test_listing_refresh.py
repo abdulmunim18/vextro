@@ -8,6 +8,7 @@ from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.request_rate_limit import RequestRateLimit
 from app.models.scrape_run import ScrapeRun
 from app.services.listing_refresh_service import (
     TARGETED_SPIDERS,
@@ -315,6 +316,38 @@ def test_an_unknown_product_starts_nothing(
     assert result["refreshing"] is False
     assert result["platforms"] == []
     assert launcher.calls == []
+
+
+def test_one_address_may_ask_for_refreshes_only_so_often(
+    client: TestClient,
+    launcher: RecordingLauncher,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The endpoint is public, so one client cannot call it without end."""
+
+    monkeypatch.setattr(settings, "on_demand_refresh_per_address_per_minute", 3)
+
+    for _ in range(3):
+        refresh(client, 999_999_999)
+    response = client.post("/api/v1/products/999999999/refresh")
+
+    assert response.status_code == 429
+    assert 1 <= int(response.headers["Retry-After"]) <= 61
+    assert launcher.calls == []
+
+
+def test_the_refresh_limit_counts_each_address_on_its_own() -> None:
+    now = [1000.0]
+    limit = RequestRateLimit(clock=lambda: now[0])
+
+    assert [limit.hit("10.0.0.1", 2) for _ in range(3)] == [None, None, 61]
+    # Another address is not held back by the first one's requests.
+    assert limit.hit("10.0.0.2", 2) is None
+    # Once the first requests leave the 60-second window, it may ask again.
+    now[0] += 60
+    assert limit.hit("10.0.0.1", 2) is None
+    # A limit of 0 switches the check off.
+    assert all(limit.hit("10.0.0.3", 0) is None for _ in range(50))
 
 
 def test_each_marketplace_says_how_its_spider_takes_one_product() -> None:

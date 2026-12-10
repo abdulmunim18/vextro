@@ -14,7 +14,8 @@ import SMEWorkspaceProvider from "../context/SMEWorkspaceProvider";
 import WatchlistProvider from "../context/WatchlistProvider";
 import WorkspacePreferencesProvider from "../context/WorkspacePreferencesProvider";
 import { useAuth } from "../context/useAuth";
-import { headerCategoryLinks } from "../utils/categories";
+import { useCategoryCounts } from "../context/useCategoryCounts";
+import { headerCategoryLinks, linksWithProducts } from "../utils/categories";
 import { saveComparisonSelection } from "../utils/comparisonSelection";
 
 const footerGroups = [
@@ -70,6 +71,8 @@ function MainLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const activeCategory = new URLSearchParams(location.search).get("category");
+  const categoryCounts = useCategoryCounts();
+  const categoryLinks = linksWithProducts(headerCategoryLinks, categoryCounts);
   const shoppingReturn = ["/compare", "/products"].includes(location.pathname)
     ? { from: location.pathname + location.search }
     : undefined;
@@ -396,7 +399,7 @@ if (
               ☰ &nbsp; All categories
             </NavLink>
 
-            {headerCategoryLinks.map((category) => {
+            {categoryLinks.map((category) => {
               const isCurrent =
                 location.pathname === "/products" &&
                 activeCategory === category.slug;
@@ -454,7 +457,7 @@ if (
                 </NavLink>
               ))}
               <div className="mt-3 grid grid-cols-2 gap-2">
-                {headerCategoryLinks.map((category) => {
+                {categoryLinks.map((category) => {
                   const isCurrent =
                     location.pathname === "/products" &&
                     activeCategory === category.slug;

@@ -9,6 +9,7 @@ import app.models  # noqa: F401
 from app.core.config import settings
 from app.core.database import Base, get_db
 from app.core.login_throttle import login_throttle
+from app.core.request_rate_limit import product_refresh_rate_limit
 from app.main import app
 from app.models.brand import Brand
 from app.models.category import Category
@@ -92,12 +93,14 @@ def stub_auth_email_delivery(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture(autouse=True)
 def reset_login_throttle() -> Generator[None, None, None]:
-    """Every test client shares one address, so failed logins of one test
-    must not lock out the next."""
+    """Every test client shares one address, so failed logins (or refresh
+    calls) of one test must not lock out the next."""
 
     login_throttle.clear()
+    product_refresh_rate_limit.clear()
     yield
     login_throttle.clear()
+    product_refresh_rate_limit.clear()
 
 
 @pytest.fixture(scope="session", autouse=True)

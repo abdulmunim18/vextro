@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import { shopCategoryGroups } from "../utils/categories";
+import { useCategoryCounts } from "../context/useCategoryCounts";
+import { groupsWithProducts, shopCategoryGroups } from "../utils/categories";
 
 const popularSearches = [
   "iPhone 16 Pro Max",
@@ -34,6 +35,8 @@ const howItWorks = [
 function HomePage() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
+  const categoryCounts = useCategoryCounts();
+  const categoryGroups = groupsWithProducts(shopCategoryGroups, categoryCounts);
 
   function goToSearch(searchQuery) {
     const normalizedQuery = searchQuery.trim();
@@ -246,7 +249,7 @@ function HomePage() {
           </div>
 
           <div className="mt-9 space-y-10">
-            {shopCategoryGroups.map((group) => (
+            {categoryGroups.map((group) => (
               <div key={group.title}>
                 <h3 className="text-sm font-black uppercase tracking-[0.12em] text-vextro-muted">
                   {group.title}

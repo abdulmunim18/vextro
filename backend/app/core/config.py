@@ -77,6 +77,9 @@ class Settings(BaseSettings):
     on_demand_refresh_failure_backoff_minutes: int = 60
     on_demand_refresh_max_parallel: int = 2
     on_demand_refresh_expected_seconds: int = 10
+    # Refresh requests one client address may make per minute. The
+    # endpoint is public, so this keeps one client from flooding it.
+    on_demand_refresh_per_address_per_minute: int = 20
     # Where the refresh delivers what it reads; defaults to this API.
     on_demand_refresh_api_url: str | None = None
 

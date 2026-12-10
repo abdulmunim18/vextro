@@ -4,6 +4,7 @@ from fastapi import (
     HTTPException,
     Path,
     Query,
+    Request,
     status,
 )
 from decimal import Decimal
@@ -15,7 +16,9 @@ from app.schemas.product_comparison import (
     ProductComparisonResponse,
 )
 
+from app.core.config import settings
 from app.core.database import get_db
+from app.core.request_rate_limit import product_refresh_rate_limit
 from app.schemas.product_catalog import (
     ProductDetailResponse,
     ProductListResponse,
@@ -284,6 +287,7 @@ def read_product_community_opinions(
     status_code=status.HTTP_200_OK,
 )
 def refresh_product_offers(
+    request: Request,
     product_id: int = Path(..., ge=1),
     database_session: Session = Depends(get_db),
 ) -> ProductRefreshResponse:
@@ -292,8 +296,22 @@ def refresh_product_offers(
     Public and safe to call on every page view: a product whose offers
     were confirmed recently is left alone, and one refresh serves everyone
     who opens the page while it runs. The call returns at once; the page
-    reads the offers again after ``retry_after_seconds``.
+    reads the offers again after ``retry_after_seconds``. One client
+    address may call it ``ON_DEMAND_REFRESH_PER_ADDRESS_PER_MINUTE`` times
+    a minute; past that it answers 429 with ``Retry-After``.
     """
+
+    address = request.client.host if request.client else "unknown"
+    retry_after = product_refresh_rate_limit.hit(
+        address,
+        settings.on_demand_refresh_per_address_per_minute,
+    )
+    if retry_after is not None:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many refresh requests. Please wait a moment and try again.",
+            headers={"Retry-After": str(retry_after)},
+        )
 
     return listing_refresh_service.refresh_product(
         database_session,

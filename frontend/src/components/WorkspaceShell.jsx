@@ -4,7 +4,6 @@ import { Link, NavLink } from "react-router-dom";
 import "../sme-workspace.css";
 import { useWorkspacePreferences } from "../context/useWorkspacePreferences";
 import NotificationBell from "./NotificationBell";
-import { SMEDialog } from "./SMEDashboardParts";
 import SMEIcon from "./SMEIcon";
 import SMEMarketplaceFilters from "./SMEMarketplaceFilters";
 
@@ -55,9 +54,7 @@ function Sidebar({
   label,
   navigation,
   utilityNavigation,
-  upgradeText,
   onNavigate,
-  onUpgrade,
 }) {
   return (
     <div className="flex min-h-full flex-col bg-(--sme-card) px-3.5 py-6">
@@ -89,28 +86,6 @@ function Sidebar({
           label={`${label} account`}
           onNavigate={onNavigate}
         />
-      </div>
-
-      <div className="mt-auto pt-7">
-        <section className="rounded-lg p-4" data-tone="purple">
-          <h2 className="flex items-center gap-3 text-sm font-semibold text-(--sme-ink)">
-            <SMEIcon
-              className="size-5 text-(--sme-accent-text)"
-              name="sparkle"
-            />
-            Unlock Pro Insights
-          </h2>
-          <p className="mt-3 text-[13px] leading-6 text-(--sme-muted)">
-            {upgradeText}
-          </p>
-          <button
-            className="sme-primary-button mt-4 min-h-10 w-full text-sm"
-            onClick={onUpgrade}
-            type="button"
-          >
-            Upgrade to Pro
-          </button>
-        </section>
       </div>
     </div>
   );
@@ -204,7 +179,6 @@ export default function WorkspaceShell({
   label,
   navigation,
   utilityNavigation,
-  upgradeText,
   settingsPath,
   notificationsPath,
   search,
@@ -216,14 +190,8 @@ export default function WorkspaceShell({
 }) {
   const { theme, toggleTheme } = useWorkspacePreferences();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
   const isDark = theme === "dark";
-  const sidebar = { label, navigation, utilityNavigation, upgradeText };
-
-  function openUpgrade() {
-    setIsSidebarOpen(false);
-    setIsUpgradeOpen(true);
-  }
+  const sidebar = { label, navigation, utilityNavigation };
 
   return (
     <div
@@ -231,7 +199,7 @@ export default function WorkspaceShell({
       data-theme={theme}
     >
       <aside className="fixed inset-y-0 left-0 hidden w-[264px] overflow-y-auto border-r border-(--sme-line) bg-(--sme-card) lg:block">
-        <Sidebar {...sidebar} onUpgrade={openUpgrade} />
+        <Sidebar {...sidebar} />
       </aside>
 
       {isSidebarOpen ? (
@@ -246,7 +214,6 @@ export default function WorkspaceShell({
             <Sidebar
               {...sidebar}
               onNavigate={() => setIsSidebarOpen(false)}
-              onUpgrade={openUpgrade}
             />
           </aside>
         </div>
@@ -296,26 +263,6 @@ export default function WorkspaceShell({
 
         <main className="min-w-0 px-4 py-6 sm:px-6 xl:px-8">{children}</main>
       </div>
-
-      {isUpgradeOpen ? (
-        <SMEDialog
-          onClose={() => setIsUpgradeOpen(false)}
-          title="VEXTRO Pro is not available yet"
-        >
-          <p className="text-sm leading-6 text-(--sme-muted)">
-            There is no Pro plan or billing in VEXTRO at the moment, so nothing
-            will be charged. Every feature in this workspace is included in
-            your current account.
-          </p>
-          <button
-            className="sme-primary-button mt-5 min-h-10 px-5 text-sm"
-            onClick={() => setIsUpgradeOpen(false)}
-            type="button"
-          >
-            Got it
-          </button>
-        </SMEDialog>
-      ) : null}
     </div>
   );
 }

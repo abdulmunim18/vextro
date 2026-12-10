@@ -5,11 +5,13 @@ from app.core.database import get_db
 from app.schemas.catalog import (
     BrandListResponse,
     CategoryListResponse,
+    CategoryResponse,
     PlatformListResponse,
 )
 from app.services.catalog_service import (
     get_brands,
     get_categories,
+    get_category_product_counts,
     get_platforms,
 )
 
@@ -28,14 +30,22 @@ router = APIRouter(
 def list_categories(
     database_session: Session = Depends(get_db),
 ) -> CategoryListResponse:
-    """Return active product categories."""
+    """Return active product categories with their product counts."""
 
     categories = get_categories(
         database_session
     )
+    product_counts = get_category_product_counts(
+        database_session
+    )
 
     return CategoryListResponse(
-        items=list(categories)
+        items=[
+            CategoryResponse.model_validate(category).model_copy(
+                update={"product_count": product_counts.get(category.id, 0)}
+            )
+            for category in categories
+        ]
     )
 
 

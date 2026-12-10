@@ -13,6 +13,9 @@ class CategoryResponse(BaseModel):
     name: str
     slug: str
     is_active: bool
+    # Active products the product list returns for this category, so the
+    # site can leave empty categories out of its navigation.
+    product_count: int = 0
 
 
 class CategoryListResponse(BaseModel):

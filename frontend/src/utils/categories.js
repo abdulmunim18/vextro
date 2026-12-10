@@ -51,15 +51,43 @@ export const headerCategoryLinks = [
   { label: "Appliances", slug: "home-appliances" },
 ];
 
+// Product counts from GET /categories, keyed by category slug. A count the
+// API does not send (an API older than the count) is null: unknown.
+export function productCountsBySlug(categories = []) {
+  return Object.fromEntries(
+    categories.map((category) => [category.slug, category.product_count ?? null]),
+  );
+}
+
+// The links whose category holds products: it must be in the API's list
+// and not have a count of 0. Without counts (still loading, or the request
+// failed) none are shown: a link to an empty category is worse than none.
+export function linksWithProducts(links, counts) {
+  if (!counts) {
+    return [];
+  }
+
+  return links.filter((link) => link.slug in counts && counts[link.slug] !== 0);
+}
+
+// shopCategoryGroups trimmed the same way; a group left empty is dropped.
+export function groupsWithProducts(groups, counts) {
+  return groups
+    .map((group) => ({ ...group, items: linksWithProducts(group.items, counts) }))
+    .filter((group) => group.items.length > 0);
+}
+
 export const SHOP_CATEGORY_SLUGS = new Set(
   shopCategoryGroups.flatMap((group) => group.items.map((item) => item.slug)),
 );
 
 // Shown categories in filter order: each one whose parent is shown sits
 // under it (Air Conditioners under Home Appliances); the rest stand alone.
+// A category with no products is left out.
 export function nestCategories(categories) {
   const shown = categories.filter(
-    (category) => SHOP_CATEGORY_SLUGS.has(category.slug),
+    (category) =>
+      SHOP_CATEGORY_SLUGS.has(category.slug) && category.product_count !== 0,
   );
   const shownIds = new Set(shown.map((category) => category.id));
 

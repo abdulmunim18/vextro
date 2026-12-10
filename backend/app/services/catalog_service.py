@@ -6,6 +6,7 @@ from app.models.brand import Brand
 from app.models.category import Category
 from app.models.platform import Platform
 from app.repositories.catalog_repository import (
+    count_active_products_by_category,
     list_active_brands,
     list_active_categories,
     list_active_platforms,
@@ -18,6 +19,16 @@ def get_categories(
     """Return categories available to application users."""
 
     return list_active_categories(
+        database_session
+    )
+
+
+def get_category_product_counts(
+    database_session: Session,
+) -> dict[int, int]:
+    """Return active product counts by category id; empty ones are absent."""
+
+    return count_active_products_by_category(
         database_session
     )
 

@@ -18,6 +18,17 @@ export function isPushSupported() {
   );
 }
 
+// The public key browser subscriptions are made with: the one the API
+// sends, else the build's VITE_VAPID_PUBLIC_KEY. Empty when web push is
+// not configured.
+function vapidKey(vapidPublicKey) {
+  return vapidPublicKey || import.meta.env.VITE_VAPID_PUBLIC_KEY || "";
+}
+
+export function isPushConfigured() {
+  return Boolean(vapidKey());
+}
+
 export function readPushPermission() {
   if (!isPushSupported()) {
     return PUSH_PERMISSION.unsupported;
@@ -105,10 +116,7 @@ export async function enableBrowserPush({ vapidPublicKey }) {
     };
   }
 
-  const applicationServerKey =
-    vapidPublicKey ||
-    import.meta.env.VITE_VAPID_PUBLIC_KEY ||
-    "";
+  const applicationServerKey = vapidKey(vapidPublicKey);
 
   if (!applicationServerKey) {
     return {
