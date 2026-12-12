@@ -27,6 +27,7 @@ from vextro_scraper.pipelines import (
 from vextro_scraper.spiders.daraz_spider import (
     DarazReviewParserError,
     DarazSpider,
+    strip_daraz_review_labels,
 )
 from vextro_scraper.spiders.priceoye_spider import PriceoyeSpider
 
@@ -286,6 +287,49 @@ def test_daraz_review_parser_builds_a_deduplicable_batch():
     assert review["raw_metadata"]["image_urls"] == [
         "https://lzd-u.slatic.net/review-one.jpg"
     ]
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        (
+            "Content:good Subcategory:good Depth:good bohot acha hai",
+            "good good good bohot acha hai",
+        ),
+        (
+            "packaging could be better. Content: 4/5 Subcategory: 4/5 Depth: 4/5",
+            "packaging could be better. 4/5 4/5 4/5",
+        ),
+        ("Depth:10/10 Subcategory:10/10 Content:10/10 very good", "10/10 10/10 10/10 very good"),
+        ("Content:good", "good"),
+        ("Content: Subcategory: Depth:", None),
+        # Not Daraz's labels: a buyer's own words stay as written.
+        ("Original: 100% best. I am content: yes", "Original: 100% best. I am content: yes"),
+        ("fast delivery, packing is good", "fast delivery, packing is good"),
+        ("", None),
+        (None, None),
+    ],
+)
+def test_daraz_review_form_labels_are_removed(raw, expected):
+    """Daraz's guided form adds its box names to the buyer's answers."""
+
+    assert strip_daraz_review_labels(raw) == expected
+
+
+def test_daraz_review_parser_stores_text_without_form_labels():
+    payload = json.loads(json.dumps(DARAZ_REVIEW_PAYLOAD))
+    payload["model"]["items"][0]["reviewContent"] = (
+        "Content:original Subcategory:good Depth:good Bought this phone"
+    )
+
+    batch = next(
+        DarazSpider().parse_reviews(
+            daraz_review_response(payload),
+            external_listing_id="1968128816",
+        )
+    )
+
+    assert batch["reviews"][0]["review_text"] == "original good good Bought this phone"
 
 
 def test_daraz_review_parser_rejects_a_broken_contract():
