@@ -15,8 +15,8 @@ from pathlib import Path
 from typing import Mapping
 
 from personalization.schema import (
-    ABSENT_EVENT_TABLES,
     CATALOG_TABLES,
+    PLANNED_EVENT_TABLES,
     RELATED_BUT_DIFFERENT,
 )
 
@@ -59,8 +59,8 @@ def schema_inventory(table_names: list[str] | None = None) -> dict[str, object]:
         field: {"table": table, "defined": table in present}
         for field, table in CATALOG_TABLES.items()
     }
-    absent = [name for name in ABSENT_EVENT_TABLES if name not in present]
-    unexpected = [name for name in ABSENT_EVENT_TABLES if name in present]
+    absent = [name for name in PLANNED_EVENT_TABLES if name not in present]
+    found = [name for name in PLANNED_EVENT_TABLES if name in present]
     related = {
         table: {"defined": table in present, "meaning": meaning}
         for table, meaning in RELATED_BUT_DIFFERENT.items()
@@ -69,9 +69,9 @@ def schema_inventory(table_names: list[str] | None = None) -> dict[str, object]:
         "model_tables": sorted(present),
         "catalog": catalog,
         "absent_event_tables": absent,
-        "event_tables_found": unexpected,
+        "event_tables_found": found,
         "related_tables": related,
-        "consumer_events_available": len(unexpected) > 0,
+        "consumer_events_available": len(found) > 0,
     }
 
 

@@ -1,5 +1,8 @@
 # Module 6.6 data inspection
 
+This describes the schema before module 6.6 added the `user_events` table; see
+`MODULE_6_6_COMPLETION.md` for the current state.
+
 No recommender was trained. No user activity was generated.
 
 ## Database connection

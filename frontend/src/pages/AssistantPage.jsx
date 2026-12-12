@@ -17,6 +17,23 @@ const quickPrompts = [
 
 const activeConversationStorageKey = "vextro_assistant_active_conversation";
 
+// Buttons for the assistant's "create this price alert?" question, in the
+// language the shopper used.
+const confirmationReplies = {
+  en: [
+    { label: "Yes, create it", text: "yes", primary: true },
+    { label: "No", text: "no" },
+  ],
+  roman_ur: [
+    { label: "Haan, laga do", text: "haan", primary: true },
+    { label: "Nahi", text: "nahi" },
+  ],
+  ur: [
+    { label: "ہاں، لگا دیں", text: "ہاں", primary: true },
+    { label: "نہیں", text: "نہیں" },
+  ],
+};
+
 function AssistantPage() {
   const [conversations, setConversations] = useState([]);
   const [activeConversation, setActiveConversation] = useState(null);
@@ -132,9 +149,9 @@ function AssistantPage() {
     }
   }
 
-  async function handleSend(event) {
+  async function handleSend(event, quickReply) {
     event?.preventDefault();
-    const content = draft.trim();
+    const content = (quickReply ?? draft).trim();
 
     if (!content || isSending || sendLockRef.current) {
       return;
@@ -153,7 +170,9 @@ function AssistantPage() {
         setConversations((current) => [created, ...current]);
       }
 
-      setDraft("");
+      if (quickReply === undefined) {
+        setDraft("");
+      }
       await sendAssistantMessage(conversationId, content);
       const [detail, listData] = await Promise.all([
         getAssistantConversation(conversationId),
@@ -166,7 +185,9 @@ function AssistantPage() {
       );
       setConversations(listData.items || []);
     } catch (requestError) {
-      setDraft(content);
+      if (quickReply === undefined) {
+        setDraft(content);
+      }
       setError(getApiErrorMessage(requestError));
     } finally {
       sendLockRef.current = false;
@@ -225,17 +246,26 @@ function AssistantPage() {
               ) : null}
 
               <div className="space-y-5">
-                {messages.map((message) => (
+                {messages.map((message, messageIndex) => (
                   <article key={message.id} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
                     <div className={`max-w-[85%] break-words rounded-2xl px-5 py-4 text-sm leading-7 [overflow-wrap:anywhere] ${message.role === "user" ? "bg-blue-600 text-white" : "border border-slate-200 bg-slate-50 text-slate-800"}`}>
                       {message.role === "assistant" && message.intent ? <span className="mb-2 inline-flex rounded-full bg-blue-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-blue-700">{message.intent.replaceAll("_", " ")}</span> : null}
-                      <p>{message.content}</p>
+                      <p dir="auto">{message.content}</p>
+                      {message.role === "assistant" && message.grounded_data?.pending_confirmation && messageIndex === messages.length - 1 ? (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {(confirmationReplies[message.entities?.language] || confirmationReplies.en).map((reply) => (
+                            <button key={reply.text} type="button" disabled={isSending} onClick={(event) => handleSend(event, reply.text)} className={`rounded-xl px-4 py-2 text-xs font-black transition disabled:opacity-50 ${reply.primary ? "bg-blue-600 text-white hover:bg-blue-700" : "border border-slate-300 bg-white text-slate-700 hover:border-slate-400"}`}>
+                              {reply.label}
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
                       {message.role === "assistant" && Array.isArray(message.grounded_data?.recommendations) && message.grounded_data.recommendations.length > 0 ? (
                         <div className="mt-4 grid gap-2 sm:grid-cols-2">
                           {message.grounded_data.recommendations.slice(0, 4).map((product) => (
                             <Link key={product.id} to={`/products/${product.id}`} className="rounded-xl border border-slate-200 bg-white p-3 transition hover:border-blue-300 hover:bg-blue-50">
                               <span className="block font-black text-slate-950">{product.name}</span>
-                              {product.lowest_price ? <span className="mt-1 block text-xs font-bold text-blue-700">From PKR {product.lowest_price}</span> : null}
+                              {product.lowest_price ? <span className="mt-1 block text-xs font-bold text-blue-700">From PKR {Number(product.lowest_price).toLocaleString("en-PK", { maximumFractionDigits: 0 })}</span> : null}
                             </Link>
                           ))}
                         </div>

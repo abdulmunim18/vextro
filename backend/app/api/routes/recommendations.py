@@ -1,9 +1,11 @@
 """Personalized recommendations for the authenticated consumer.
 
-`GET /api/v1/recommendations` uses the access token's user id and the
-existing catalog. It does not accept a different user id. There is no
-consumer interaction table yet, so an account with no stated category,
-brand, budget, or search is a cold start.
+`GET /api/v1/recommendations` uses the access token's user id, the existing
+catalog and recorded shopping actions. It does not accept a different user
+id. `strategy` says whether the list is personalised.
+
+`POST /api/v1/recommendations/events` records one action of the signed-in
+consumer; `DELETE` on the same path erases that account's actions.
 
 `POST /api/v1/internal/ml/recommendations/infer` ranks a catalog supplied in
 the request. It uses the ingestion key and does not open the database.
@@ -25,11 +27,13 @@ from app.schemas.recommendations import (
     RecommendationQuery,
     RecommendationResponse,
 )
+from app.schemas.user_events import ErasedEventsResponse, UserEventRequest, UserEventResponse
 from app.services.recommendation_service import (
     PersonalizationDataError,
     recommend_for_account,
     recommend_from_records,
 )
+from app.services.user_event_service import ProductNotFoundError, erase_events, record_event
 
 logger = logging.getLogger(__name__)
 
@@ -78,6 +82,7 @@ def recommendation_query(
 @public_router.get(
     "/recommendations",
     response_model=RecommendationResponse,
+    response_model_exclude_none=True,
 )
 def read_recommendations(
     query: Annotated[RecommendationQuery, Depends(recommendation_query)],
@@ -97,9 +102,47 @@ def read_recommendations(
     return RecommendationResponse.model_validate(result)
 
 
+@public_router.post(
+    "/recommendations/events",
+    response_model=UserEventResponse,
+)
+def record_user_event(
+    payload: UserEventRequest,
+    current_user: User = Depends(consumer_only),
+    database_session: Session = Depends(get_db),
+) -> UserEventResponse:
+    """Record one action of the signed-in consumer."""
+
+    try:
+        recorded = record_event(
+            database_session,
+            user_id=current_user.id,
+            event_type=payload.event_type,
+            product_id=payload.product_id,
+            search_query=payload.search_query,
+        )
+    except ProductNotFoundError as error:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(error)) from error
+    return UserEventResponse(recorded=recorded)
+
+
+@public_router.delete(
+    "/recommendations/events",
+    response_model=ErasedEventsResponse,
+)
+def erase_user_events(
+    current_user: User = Depends(consumer_only),
+    database_session: Session = Depends(get_db),
+) -> ErasedEventsResponse:
+    """Forget the signed-in consumer's recorded actions."""
+
+    return ErasedEventsResponse(deleted=erase_events(database_session, user_id=current_user.id))
+
+
 @infer_router.post(
     "/recommendations/infer",
     response_model=RecommendationResponse,
+    response_model_exclude_none=True,
 )
 def infer_recommendations(payload: RecommendationInferRequest) -> RecommendationResponse:
     """Rank the catalog in the request. The result is not stored."""

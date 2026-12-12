@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, sessionmaker
 import app.models  # noqa: F401
 from app.core.config import settings
 from app.core.database import Base, get_db
+from app.core.login_throttle import login_throttle
 from app.main import app
 from app.models.brand import Brand
 from app.models.category import Category
@@ -83,6 +84,20 @@ def stub_auth_email_delivery(monkeypatch: pytest.MonkeyPatch) -> None:
         "app.services.auth_service.send_password_reset_email",
         lambda **_kwargs: None,
     )
+    monkeypatch.setattr(
+        "app.services.auth_service.send_existing_account_email",
+        lambda **_kwargs: None,
+    )
+
+
+@pytest.fixture(autouse=True)
+def reset_login_throttle() -> Generator[None, None, None]:
+    """Every test client shares one address, so failed logins of one test
+    must not lock out the next."""
+
+    login_throttle.clear()
+    yield
+    login_throttle.clear()
 
 
 @pytest.fixture(scope="session", autouse=True)

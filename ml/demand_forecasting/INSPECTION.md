@@ -2,7 +2,7 @@
 
 No forecasting model was trained. The measurements below come from the file downloaded in this workspace:
 
-`D:\Work\kashif\.cache\kagglehub\datasets\rohiteng\amazon-sales-dataset\versions\1\Amazon.csv`
+`.cache/kagglehub/datasets/rohiteng/amazon-sales-dataset/versions/1/Amazon.csv`
 
 The file is 17,377,579 bytes. The publisher's page is [rohiteng/amazon-sales-dataset](https://www.kaggle.com/datasets/rohiteng/amazon-sales-dataset). That page describes the file as 100,000 synthetic Amazon-style transactions and lists the license as CC BY 4.0. The counts in this note were calculated from the CSV, not copied from the page.
 

@@ -1,6 +1,8 @@
 """Request and response contracts for the personalization service.
 
-The response has the five fields the VEXTRO route returns. Scores are the
+The response has the five fields the VEXTRO route returns, and the account
+route also reports ``strategy``: behaviour, ratings, context, popular or
+catalog. Only "behaviour" and "ratings" are personalised lists. Scores are the
 ranker's scores. This module does not invent a ranking.
 
 Age, gender, and location are not fields. VEXTRO does not store them for
@@ -9,6 +11,7 @@ recommendations, and this service does not infer them.
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator, model_validator
@@ -16,6 +19,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_valida
 MODEL_VERSION: Literal["hybrid_v1"] = "hybrid_v1"
 INTERACTION_TYPES = (
     "view",
+    "compare",
     "click",
     "review",
     "wishlist",
@@ -25,6 +29,7 @@ INTERACTION_TYPES = (
 )
 InteractionType = Literal[
     "view",
+    "compare",
     "click",
     "review",
     "wishlist",
@@ -86,6 +91,7 @@ class RatingEvent(BaseModel):
     product_id: Identifier
     rating: float | None = Field(default=None, ge=1, le=5)
     interaction_type: InteractionType = "review"
+    timestamp: datetime | None = None
 
     @field_validator("rating")
     @classmethod
@@ -151,7 +157,8 @@ class RecommendationResponse(BaseModel):
     product_ids: list[Identifier]
     scores: list[float]
     reason: str = Field(min_length=1)
-    model_version: Literal["hybrid_v1"]
+    model_version: Literal["hybrid_v1", "behaviour_v1"]
+    strategy: Literal["behaviour", "ratings", "context", "popular", "catalog"] | None = None
 
     @model_validator(mode="after")
     def scores_match_products(self) -> "RecommendationResponse":

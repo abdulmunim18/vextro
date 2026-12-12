@@ -46,6 +46,14 @@ class RefreshToken(Base):
         nullable=False,
     )
 
+    # One sign-in keeps this id through every rotation. Access tokens carry
+    # it, so logging out (which leaves no active row for it) ends them too.
+    session_id: Mapped[str | None] = mapped_column(
+        String(36),
+        nullable=True,
+        index=True,
+    )
+
     revoked_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,

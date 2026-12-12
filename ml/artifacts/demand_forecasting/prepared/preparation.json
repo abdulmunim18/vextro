@@ -453,21 +453,21 @@
     "demand_lines": 93923,
     "daily_rows": 91199
   },
-  "source_file": "D:\\Work\\kashif\\.cache\\kagglehub\\datasets\\rohiteng\\amazon-sales-dataset\\versions\\1\\Amazon.csv",
+  "source_file": ".cache/kagglehub/datasets/rohiteng/amazon-sales-dataset/versions/1/Amazon.csv",
   "outputs": {
-    "daily_demand": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\prepared\\daily_demand.csv",
-    "catalog": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\prepared\\product_catalog.csv",
-    "train": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\prepared\\daily_demand_train.csv",
-    "validation": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\prepared\\daily_demand_validation.csv",
-    "test": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\prepared\\daily_demand_test.csv",
+    "daily_demand": "ml/artifacts/demand_forecasting/prepared/daily_demand.csv",
+    "catalog": "ml/artifacts/demand_forecasting/prepared/product_catalog.csv",
+    "train": "ml/artifacts/demand_forecasting/prepared/daily_demand_train.csv",
+    "validation": "ml/artifacts/demand_forecasting/prepared/daily_demand_validation.csv",
+    "test": "ml/artifacts/demand_forecasting/prepared/daily_demand_test.csv",
     "figures": [
-      "D:\\Work\\kashif\\ml\\figures\\demand_by_category.png",
-      "D:\\Work\\kashif\\ml\\figures\\demand_by_product.png",
-      "D:\\Work\\kashif\\ml\\figures\\demand_daily_trend.png",
-      "D:\\Work\\kashif\\ml\\figures\\demand_distribution.png",
-      "D:\\Work\\kashif\\ml\\figures\\demand_monthly_pattern.png",
-      "D:\\Work\\kashif\\ml\\figures\\demand_seasonality.png",
-      "D:\\Work\\kashif\\ml\\figures\\demand_weekly_pattern.png"
+      "ml/figures/demand_by_category.png",
+      "ml/figures/demand_by_product.png",
+      "ml/figures/demand_daily_trend.png",
+      "ml/figures/demand_distribution.png",
+      "ml/figures/demand_monthly_pattern.png",
+      "ml/figures/demand_seasonality.png",
+      "ml/figures/demand_weekly_pattern.png"
     ]
   }
 }

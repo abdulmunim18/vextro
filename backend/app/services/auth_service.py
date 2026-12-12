@@ -1,7 +1,9 @@
 import logging
 import secrets
+import time
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
+from uuid import uuid4
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -40,6 +42,7 @@ from app.repositories.user_repository import (
 )
 from app.schemas.auth import UserLogin, UserRegister
 from app.services.auth_email_service import (
+    send_existing_account_email,
     send_password_reset_email,
     send_verification_otp_email,
 )
@@ -47,6 +50,25 @@ from app.services.user_name_service import derive_full_name_from_email
 
 
 logger = logging.getLogger(__name__)
+
+# When each existing account was last told about a signup attempt, so the
+# notice keeps the same resend cooldown as a real verification code.
+_existing_account_notices: dict[str, float] = {}
+
+
+def _notify_existing_account(user: User, email: str) -> None:
+    now = time.monotonic()
+    last = _existing_account_notices.get(email)
+    if last is not None and now - last < settings.email_otp_resend_cooldown_seconds:
+        raise OtpResendCooldownError
+    base = settings.frontend_base_url_normalized
+    send_existing_account_email(
+        recipient=email,
+        full_name=user.full_name or derive_full_name_from_email(email),
+        login_url=f"{base}/login",
+        reset_url=f"{base}/forgot-password",
+    )
+    _existing_account_notices[email] = now
 
 
 class EmailAlreadyRegisteredError(Exception):
@@ -122,7 +144,11 @@ def start_registration(
     )
 
     if existing_user is not None:
-        raise EmailAlreadyRegisteredError
+        # Answer exactly as for a new email, so signup cannot be used to
+        # find out who has an account. The owner gets an email instead.
+        hash_password(registration_data.password)
+        _notify_existing_account(existing_user, normalized_email)
+        return normalized_email, settings.email_otp_expire_minutes * 60
 
     selected_role = get_role_by_name(
         database_session,
@@ -457,8 +483,12 @@ def issue_refresh_token(
     database_session: Session,
     *,
     user_id: int,
+    session_id: str | None = None,
 ) -> str:
-    """Create a refresh-token session and return the raw token."""
+    """Create a refresh-token session and return the raw token.
+
+    Pass the same ``session_id`` to the access token issued with it.
+    """
 
     raw_refresh_token = generate_refresh_token()
 
@@ -475,17 +505,28 @@ def issue_refresh_token(
             raw_refresh_token
         ),
         expires_at=expires_at,
+        session_id=session_id,
     )
 
     return raw_refresh_token
+
+
+def new_session_id() -> str:
+    """A fresh id for one sign-in session."""
+
+    return str(uuid4())
 
 
 def refresh_user_session(
     database_session: Session,
     *,
     raw_refresh_token: str,
-) -> tuple[User, str]:
-    """Rotate a valid refresh token and return a new session."""
+) -> tuple[User, str, str]:
+    """Rotate a valid refresh token.
+
+    Returns the user, the new raw refresh token and the session id the new
+    access token must carry.
+    """
 
     current_token = get_refresh_token_by_hash(
         database_session,
@@ -525,7 +566,7 @@ def refresh_user_session(
         days=settings.refresh_token_expire_days
     )
 
-    rotate_refresh_token_record(
+    new_token = rotate_refresh_token_record(
         database_session,
         current_token=current_token,
         new_token_hash=hash_refresh_token(
@@ -534,7 +575,7 @@ def refresh_user_session(
         new_expires_at=new_expires_at,
     )
 
-    return user, new_raw_refresh_token
+    return user, new_raw_refresh_token, new_token.session_id
 
 
 def logout_user_session(

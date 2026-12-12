@@ -10,6 +10,8 @@ from __future__ import annotations
 import json
 import logging
 import re
+import time
+from dataclasses import dataclass, field
 from typing import Literal, Protocol, Sequence
 
 from google import genai
@@ -29,6 +31,7 @@ AssistantIntent = Literal[
     "comparison",
     "price_history",
     "buy_or_wait",
+    "product_reviews",
     "recommendation",
     "product_details",
     "lowest_price",
@@ -171,6 +174,29 @@ class AssistantNLUResult(BaseModel):
         return result
 
 
+@dataclass
+class NLUCallReport:
+    """What happened during one interpretation, for logs. Holds no message text."""
+
+    provider: str | None = None
+    attempts: list[str] = field(default_factory=list)
+    failures: list[str] = field(default_factory=list)
+    latency_ms: int = 0
+    prompt_tokens: int | None = None
+    output_tokens: int | None = None
+
+    @property
+    def used_fallback(self) -> bool:
+        return bool(self.failures)
+
+
+@dataclass
+class ProviderAnswer:
+    result: AssistantNLUResult | None
+    prompt_tokens: int | None = None
+    output_tokens: int | None = None
+
+
 class AssistantNLUProvider(Protocol):
     """Provider contract; a future Qwen provider can implement this directly."""
 
@@ -247,7 +273,9 @@ def _build_nlu_prompt(
         "choices return one-based selection_indices; 'previous two' means "
         "reference=previous_two. Use recommendation for a budget/category or "
         "use-case request, product_details for requested specifications, and "
-        "buy_or_wait for purchase-timing questions. Extract only explicit facts "
+        "buy_or_wait for purchase-timing questions, product_reviews for "
+        "questions about a product's customer reviews or ratings. "
+        "Extract only explicit facts "
         "or unambiguous context references. Never invent a product, category, "
         "brand, price, specification, attribute, or filter. Return structured "
         "classification only; never answer the shopper. Return only one valid "
@@ -277,20 +305,33 @@ class GeminiAssistantNLUService:
         context: dict[str, object] | None = None,
         categories: Sequence[dict[str, object]] | None = None,
     ) -> AssistantNLUResult | None:
+        return self.analyze_with_usage(
+            message, context=context, categories=categories
+        ).result
+
+    def analyze_with_usage(
+        self,
+        message: str,
+        *,
+        context: dict[str, object] | None = None,
+        categories: Sequence[dict[str, object]] | None = None,
+        timeout_seconds: float | None = None,
+    ) -> ProviderAnswer:
         if not self.is_configured:
-            return None
+            return ProviderAnswer(None)
 
         prompt = _build_nlu_prompt(
             message,
             context=context,
             categories=categories,
         )
+        timeout = timeout_seconds or max(settings.assistant_ai_timeout_seconds, 1)
 
         try:
             client = genai.Client(
                 api_key=settings.gemini_api_key,
                 http_options=types.HttpOptions(
-                    timeout=max(settings.assistant_ai_timeout_seconds, 1) * 1000,
+                    timeout=int(max(timeout, 1) * 1000),
                 ),
             )
             try:
@@ -306,19 +347,29 @@ class GeminiAssistantNLUService:
                         ),
                     ),
                 )
+                usage = getattr(response, "usage_metadata", None)
+                prompt_tokens = getattr(usage, "prompt_token_count", None)
+                output_tokens = getattr(usage, "candidates_token_count", None)
                 if isinstance(response.parsed, AssistantNLUResult):
-                    return response.parsed
+                    return ProviderAnswer(
+                        response.parsed, prompt_tokens, output_tokens
+                    )
                 if response.text:
-                    return AssistantNLUResult.model_validate_json(response.text)
+                    return ProviderAnswer(
+                        AssistantNLUResult.model_validate_json(response.text),
+                        prompt_tokens,
+                        output_tokens,
+                    )
             finally:
                 client.close()
         except Exception as error:  # API/network/quota errors must not break chat.
+            # Only the error type is logged: provider messages can quote the
+            # request, and the request contains the shopper's text.
             logger.warning(
-                "Gemini assistant interpretation failed; using local fallback: %s: %s",
+                "Gemini assistant interpretation failed; using local fallback: %s",
                 type(error).__name__,
-                error,
             )
-        return None
+        return ProviderAnswer(None)
 
 
 class QwenAssistantNLUService:
@@ -341,8 +392,20 @@ class QwenAssistantNLUService:
         context: dict[str, object] | None = None,
         categories: Sequence[dict[str, object]] | None = None,
     ) -> AssistantNLUResult | None:
+        return self.analyze_with_usage(
+            message, context=context, categories=categories
+        ).result
+
+    def analyze_with_usage(
+        self,
+        message: str,
+        *,
+        context: dict[str, object] | None = None,
+        categories: Sequence[dict[str, object]] | None = None,
+        timeout_seconds: float | None = None,
+    ) -> ProviderAnswer:
         if not self.is_configured:
-            return None
+            return ProviderAnswer(None)
 
         prompt = _build_nlu_prompt(
             message,
@@ -374,14 +437,22 @@ class QwenAssistantNLUService:
                     "temperature": 0,
                     "response_format": {"type": "json_object"},
                 },
-                timeout=max(settings.assistant_ai_timeout_seconds, 1),
+                timeout=(
+                    timeout_seconds
+                    or max(settings.assistant_ai_timeout_seconds, 1)
+                ),
             )
             response.raise_for_status()
             body = response.json()
             content = body["choices"][0]["message"]["content"]
             if not isinstance(content, str) or not content.strip():
-                return None
-            return AssistantNLUResult.model_validate_json(content)
+                return ProviderAnswer(None)
+            usage = body.get("usage") or {}
+            return ProviderAnswer(
+                AssistantNLUResult.model_validate_json(content),
+                usage.get("prompt_tokens"),
+                usage.get("completion_tokens"),
+            )
         except (
             httpx.HTTPError,
             KeyError,
@@ -390,12 +461,10 @@ class QwenAssistantNLUService:
             ValueError,
         ) as error:
             logger.warning(
-                "Qwen assistant interpretation failed; using local fallback: "
-                "%s: %s",
+                "Qwen assistant interpretation failed; using local fallback: %s",
                 type(error).__name__,
-                error,
             )
-            return None
+            return ProviderAnswer(None)
 
 
 class AssistantNLUService:
@@ -425,29 +494,74 @@ class AssistantNLUService:
         context: dict[str, object] | None = None,
         categories: Sequence[dict[str, object]] | None = None,
     ) -> AssistantNLUResult | None:
+        return self.analyze_with_report(
+            message, context=context, categories=categories
+        )[0]
+
+    def analyze_with_report(
+        self,
+        message: str,
+        *,
+        context: dict[str, object] | None = None,
+        categories: Sequence[dict[str, object]] | None = None,
+    ) -> tuple[AssistantNLUResult | None, NLUCallReport]:
+        """Try providers in order within one overall time budget."""
+
+        report = NLUCallReport()
+        answer: ProviderAnswer | None = None
+        started = time.monotonic()
+        budget = max(float(settings.assistant_ai_total_timeout_seconds), 1.0)
         for provider in self.providers:
             if not provider.is_configured:
                 continue
+            remaining = budget - (time.monotonic() - started)
+            if remaining < 1:
+                report.failures.append(f"{provider.provider_name}:no_time_left")
+                break
+            report.attempts.append(provider.provider_name)
             try:
-                result = provider.analyze(
-                    message,
-                    context=context,
-                    categories=categories,
-                )
+                if hasattr(provider, "analyze_with_usage"):
+                    answer = provider.analyze_with_usage(
+                        message,
+                        context=context,
+                        categories=categories,
+                        timeout_seconds=min(
+                            remaining,
+                            max(settings.assistant_ai_timeout_seconds, 1),
+                        ),
+                    )
+                else:
+                    answer = ProviderAnswer(
+                        provider.analyze(
+                            message,
+                            context=context,
+                            categories=categories,
+                        )
+                    )
             except Exception as error:  # Provider bugs must not break chat.
                 logger.warning(
-                    "%s assistant provider failed; trying fallback: %s: %s",
+                    "%s assistant provider failed; trying fallback: %s",
                     provider.provider_name,
                     type(error).__name__,
-                    error,
+                )
+                report.failures.append(
+                    f"{provider.provider_name}:{type(error).__name__}"
                 )
                 continue
-            if result is not None:
-                return result
-        return None
+            if answer.result is not None:
+                report.provider = provider.provider_name
+                report.prompt_tokens = answer.prompt_tokens
+                report.output_tokens = answer.output_tokens
+                break
+            report.failures.append(f"{provider.provider_name}:no_result")
+        report.latency_ms = int((time.monotonic() - started) * 1000)
+        result = answer.result if report.provider and answer else None
+        return result, report
 
 
 __all__ = [
+    "NLUCallReport",
+    "ProviderAnswer",
     "AssistantAttributeFilter",
     "AssistantNLUProvider",
     "AssistantNLUResult",

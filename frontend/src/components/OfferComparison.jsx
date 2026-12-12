@@ -26,6 +26,7 @@ function StoreLink({ offer, className = "" }) {
   return (
     <a
       className={`sme-primary-button inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap px-3 text-xs ${className}`}
+      data-store-link
       href={destination.url}
       rel="noopener noreferrer"
       target="_blank"

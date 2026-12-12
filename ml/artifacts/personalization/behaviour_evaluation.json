@@ -1,0 +1,249 @@
+{
+  "generated_at": "2026-12-08T11:36:37.330271+00:00",
+  "dataset": "UCI Online Retail II (UK online gift retailer, 2009-2011), purchases as actions",
+  "protocol": "global time split; history is the 180 days before each window; settings chosen on validation NDCG@10 of the full site and of sites where only 100 customers have history (5 draws)",
+  "validation": {
+    "history_rows": 138193,
+    "window_rows": 79943,
+    "catalog_products": 3371,
+    "products_without_history": 279,
+    "users_evaluated": 1261,
+    "users_without_history": 592,
+    "window": [
+      "2011-06-10",
+      "2011-09-09"
+    ]
+  },
+  "validation_search_ndcg@10": {
+    "alpha=0.1 half_life=30 shrinkage=0": {
+      "large_site": 0.1477,
+      "small_site": 0.0893
+    },
+    "alpha=0.1 half_life=30 shrinkage=10": {
+      "large_site": 0.1529,
+      "small_site": 0.1352
+    },
+    "alpha=0.25 half_life=30 shrinkage=0": {
+      "large_site": 0.1413,
+      "small_site": 0.1106
+    },
+    "alpha=0.25 half_life=30 shrinkage=10": {
+      "large_site": 0.1441,
+      "small_site": 0.1246
+    },
+    "alpha=0.5 half_life=30 shrinkage=0": {
+      "large_site": 0.1229,
+      "small_site": 0.114
+    },
+    "alpha=0.5 half_life=30 shrinkage=10": {
+      "large_site": 0.1216,
+      "small_site": 0.1129
+    },
+    "alpha=0.75 half_life=30 shrinkage=0": {
+      "large_site": 0.1096,
+      "small_site": 0.1126
+    },
+    "alpha=0.75 half_life=30 shrinkage=10": {
+      "large_site": 0.1084,
+      "small_site": 0.1069
+    },
+    "alpha=0.1 half_life=90 shrinkage=0": {
+      "large_site": 0.1465,
+      "small_site": 0.0898
+    },
+    "alpha=0.1 half_life=90 shrinkage=10": {
+      "large_site": 0.1463,
+      "small_site": 0.1367
+    },
+    "alpha=0.25 half_life=90 shrinkage=0": {
+      "large_site": 0.1406,
+      "small_site": 0.1151
+    },
+    "alpha=0.25 half_life=90 shrinkage=10": {
+      "large_site": 0.1422,
+      "small_site": 0.1285
+    },
+    "alpha=0.5 half_life=90 shrinkage=0": {
+      "large_site": 0.1229,
+      "small_site": 0.1173
+    },
+    "alpha=0.5 half_life=90 shrinkage=10": {
+      "large_site": 0.1238,
+      "small_site": 0.1183
+    },
+    "alpha=0.75 half_life=90 shrinkage=0": {
+      "large_site": 0.1118,
+      "small_site": 0.119
+    },
+    "alpha=0.75 half_life=90 shrinkage=10": {
+      "large_site": 0.1107,
+      "small_site": 0.1126
+    }
+  },
+  "validation_new_product_share": {
+    "0.0": {
+      "ndcg@10": 0.1529,
+      "new_product_recall@10": 0.0
+    },
+    "0.1": {
+      "ndcg@10": 0.1505,
+      "new_product_recall@10": 0.019
+    },
+    "0.2": {
+      "ndcg@10": 0.1476,
+      "new_product_recall@10": 0.0486
+    }
+  },
+  "chosen": {
+    "alpha": 0.1,
+    "half_life_days": 30.0,
+    "shrinkage": 10.0,
+    "new_product_share": 0.1
+  },
+  "test": {
+    "history_rows": 157533,
+    "window_rows": 162106,
+    "catalog_products": 3488,
+    "products_without_history": 282,
+    "users_evaluated": 1667,
+    "users_without_history": 1173,
+    "window": [
+      "2011-09-09",
+      "2011-12-09"
+    ]
+  },
+  "test_metrics": {
+    "popularity": {
+      "precision@10": 0.0566,
+      "recall@10": 0.0174,
+      "ndcg@10": 0.0567,
+      "hit_rate@10": 0.3305,
+      "catalog_coverage": 0.0163
+    },
+    "collaborative (item-item) only": {
+      "precision@10": 0.088,
+      "recall@10": 0.0384,
+      "ndcg@10": 0.1019,
+      "hit_rate@10": 0.4445,
+      "catalog_coverage": 0.1855
+    },
+    "content only": {
+      "precision@10": 0.0899,
+      "recall@10": 0.0415,
+      "ndcg@10": 0.1014,
+      "hit_rate@10": 0.4391,
+      "catalog_coverage": 0.5579
+    },
+    "blend without new-product places": {
+      "precision@10": 0.0961,
+      "recall@10": 0.045,
+      "ndcg@10": 0.1126,
+      "hit_rate@10": 0.4775,
+      "catalog_coverage": 0.2635
+    },
+    "blend (served)": {
+      "precision@10": 0.0999,
+      "recall@10": 0.0459,
+      "ndcg@10": 0.115,
+      "hit_rate@10": 0.4937,
+      "catalog_coverage": 0.2953
+    }
+  },
+  "test_small_site_metrics": {
+    "popularity": {
+      "precision@10": 0.0536,
+      "recall@10": 0.0145,
+      "ndcg@10": 0.0554,
+      "hit_rate@10": 0.288,
+      "catalog_coverage": 0.0088
+    },
+    "collaborative (item-item) only": {
+      "precision@10": 0.0672,
+      "recall@10": 0.0243,
+      "ndcg@10": 0.075,
+      "hit_rate@10": 0.362,
+      "catalog_coverage": 0.064
+    },
+    "content only": {
+      "precision@10": 0.088,
+      "recall@10": 0.0382,
+      "ndcg@10": 0.1006,
+      "hit_rate@10": 0.414,
+      "catalog_coverage": 0.1519
+    },
+    "blend without new-product places": {
+      "precision@10": 0.0882,
+      "recall@10": 0.0377,
+      "ndcg@10": 0.1049,
+      "hit_rate@10": 0.458,
+      "catalog_coverage": 0.1166
+    },
+    "blend (served)": {
+      "precision@10": 0.0912,
+      "recall@10": 0.0381,
+      "ndcg@10": 0.1068,
+      "hit_rate@10": 0.466,
+      "catalog_coverage": 0.1218
+    }
+  },
+  "test_new_product_recall": {
+    "popularity": {
+      "users": 1158,
+      "recall@10": 0.0
+    },
+    "collaborative (item-item) only": {
+      "users": 1158,
+      "recall@10": 0.0
+    },
+    "content only": {
+      "users": 1158,
+      "recall@10": 0.0389
+    },
+    "blend without new-product places": {
+      "users": 1158,
+      "recall@10": 0.0
+    },
+    "blend (served)": {
+      "users": 1158,
+      "recall@10": 0.0313
+    }
+  },
+  "test_new_users_popularity": {
+    "precision@10": 0.0633,
+    "recall@10": 0.0253,
+    "ndcg@10": 0.0675,
+    "hit_rate@10": 0.3828,
+    "catalog_coverage": 0.0029
+  },
+  "test_differences": {
+    "served_minus_popularity": {
+      "ndcg_difference": 0.0583,
+      "ci95": [
+        0.0513,
+        0.0654
+      ]
+    },
+    "served_minus_collaborative (item-item) only": {
+      "ndcg_difference": 0.0131,
+      "ci95": [
+        0.0094,
+        0.0166
+      ]
+    },
+    "served_minus_content only": {
+      "ndcg_difference": 0.0136,
+      "ci95": [
+        0.0069,
+        0.0201
+      ]
+    },
+    "served_minus_blend without new-product places": {
+      "ndcg_difference": 0.0024,
+      "ci95": [
+        0.0012,
+        0.0036
+      ]
+    }
+  },
+  "seconds": 605.3
+}

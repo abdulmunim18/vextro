@@ -1,5 +1,10 @@
 # Proposed interaction table
 
+**Superseded.** The `user_events` table (migration `b7e3d9a4c1f2`) now stores
+views, searches, comparisons and store clicks; saved products and price alerts
+are read from their own tables. See `MODULE_6_6_COMPLETION.md`. The proposal
+below is kept for the record and was not applied.
+
 This is a proposal for the backend owner. It is not a migration, and it has
 not been applied.
 

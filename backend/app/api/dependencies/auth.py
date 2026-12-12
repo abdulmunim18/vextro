@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import get_db
 from app.models.user import User
+from app.repositories.refresh_token_repository import session_is_active
 from app.repositories.user_repository import get_user_by_id
 
 
@@ -75,6 +76,16 @@ def get_current_user(
         user_id = int(subject)
     except (TypeError, ValueError) as error:
         raise authentication_error() from error
+
+    # A token tied to a sign-in session stops working once that session is
+    # logged out (or ended by a password change). Tokens issued before
+    # sessions were recorded carry no "sid" and simply run out.
+    session_id = payload.get("sid")
+    if session_id is not None and not session_is_active(
+        database_session,
+        str(session_id),
+    ):
+        raise authentication_error("This session has ended. Please log in again.")
 
     user = get_user_by_id(
         database_session,

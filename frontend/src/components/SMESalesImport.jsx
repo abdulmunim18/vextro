@@ -291,7 +291,7 @@ function RowErrorsTable({ rowErrors }) {
         </p>
       </div>
 
-      <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200">
+      <div className="mt-6 relative overflow-x-auto rounded-2xl border border-slate-200">
         <table className="min-w-full divide-y divide-slate-200 text-left">
           <thead className="bg-slate-50">
             <tr>
@@ -698,7 +698,7 @@ function SMESalesImport({
         </div>
       </div>
 
-      <section className="mt-6 grid gap-6 rounded-3xl border border-slate-200 bg-white p-7 shadow-sm lg:grid-cols-[0.9fr_1.1fr] sm:p-9">
+      <section className="mt-6 grid grid-cols-1 gap-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-9 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
           <p className="text-xs font-black uppercase tracking-[0.18em] text-emerald-600">
             CSV format
@@ -718,7 +718,7 @@ function SMESalesImport({
               Required CSV header
             </div>
 
-            <pre className="overflow-x-auto bg-slate-50 p-5 text-xs font-bold leading-6 text-slate-700">
+            <pre className="relative overflow-x-auto bg-slate-50 p-5 text-xs font-bold leading-6 text-slate-700">
               {acceptedColumns.join(",")}
             </pre>
           </div>
@@ -842,7 +842,7 @@ function SMESalesImport({
         </div>
 
         {isLoadingImports ? (
-          <div className="mt-6 grid gap-5">
+          <div className="mt-6 grid grid-cols-1 gap-5">
             {[1, 2].map((item) => (
               <div
                 key={item}
@@ -890,7 +890,7 @@ function SMESalesImport({
         {!isLoadingImports &&
         !importsError &&
         imports.length > 0 ? (
-          <div className="mt-6 grid gap-5">
+          <div className="mt-6 grid grid-cols-1 gap-5">
             {imports.map((salesImport) => {
               const statusDetails = getStatusDetails(
                 salesImport.status,
@@ -1037,7 +1037,7 @@ function SMESalesImport({
           {!isLoadingRecords &&
           !recordsError &&
           records.length > 0 ? (
-            <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200">
+            <div className="mt-6 relative overflow-x-auto rounded-2xl border border-slate-200">
               <table className="min-w-full divide-y divide-slate-200 text-left">
                 <thead className="bg-slate-50">
                   <tr>

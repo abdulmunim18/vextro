@@ -74,6 +74,7 @@ function ReviewInsightsCard({ productId }) {
 
   const analysis = insight?.insight;
   const percentages = analysis?.percentages;
+  const sentimentModel = analysis?.models?.sentiment?.label;
 
   return (
     <section
@@ -129,22 +130,45 @@ function ReviewInsightsCard({ productId }) {
           </div>
           <div>
             <div className="grid gap-3 sm:grid-cols-3">
-              {ASPECT_LABELS.map(([key, label]) => (
-                <div
-                  className="rounded-2xl border border-vextro-border p-4"
-                  key={key}
-                >
-                  <span className="text-[10px] font-black uppercase tracking-wide text-vextro-muted">
-                    {label}
-                  </span>
-                  <strong className="mt-2 block text-sm font-black capitalize text-vextro-ink">
-                    {titleCase(analysis.aspects?.[key])}
-                  </strong>
-                </div>
-              ))}
+              {ASPECT_LABELS.map(([key, label]) => {
+                const detail = analysis.aspects_detail?.[key];
+                return (
+                  <div
+                    className="rounded-2xl border border-vextro-border p-4"
+                    key={key}
+                  >
+                    <span className="text-[10px] font-black uppercase tracking-wide text-vextro-muted">
+                      {label}
+                    </span>
+                    <strong className="mt-2 block text-sm font-black capitalize text-vextro-ink">
+                      {titleCase(analysis.aspects?.[key])}
+                    </strong>
+                    {detail?.support ? (
+                      <>
+                        <p className="mt-1 text-xs text-vextro-muted">
+                          Mentioned in {detail.support}{" "}
+                          {detail.support === 1 ? "review" : "reviews"}
+                          {detail.counts
+                            ? ` · ${detail.counts.positive} positive, ${detail.counts.negative} negative`
+                            : ""}
+                        </p>
+                        <p className="mt-2 line-clamp-3 text-xs italic leading-5 text-vextro-muted">
+                          “{detail.evidence?.[0]}”
+                        </p>
+                      </>
+                    ) : null}
+                  </div>
+                );
+              })}
             </div>
             <p className="mt-5 text-sm leading-7 text-vextro-ink">
               {analysis.summary}
+            </p>
+            <p className="mt-3 text-xs text-vextro-muted">
+              {analysis.summary_source === "abstractive"
+                ? "Summary written by DistilBART from these reviews."
+                : "Summary made of sentences from the reviews."}
+              {sentimentModel ? ` Sentiment model: ${sentimentModel}.` : ""}
             </p>
           </div>
         </div>

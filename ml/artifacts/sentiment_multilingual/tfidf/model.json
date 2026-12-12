@@ -1,0 +1,12 @@
+{
+  "model_name": "tfidf_logreg_multilingual",
+  "model_version": "v2",
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "configuration": "characters_words",
+  "C": 1.0,
+  "validation_macro_f1": 0.7207
+}

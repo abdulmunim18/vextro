@@ -1652,19 +1652,19 @@
   },
   "elapsed_seconds": 296.563,
   "artifacts": {
-    "configuration": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\forecast\\model_configuration.json",
-    "evaluation": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\forecast\\evaluation.json",
-    "forecasts": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\forecast\\forecasts.csv",
-    "product_metrics": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\forecast\\product_metrics.csv",
-    "models": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\forecast\\models",
+    "configuration": "ml/artifacts/demand_forecasting/forecast/model_configuration.json",
+    "evaluation": "ml/artifacts/demand_forecasting/forecast/evaluation.json",
+    "forecasts": "ml/artifacts/demand_forecasting/forecast/forecasts.csv",
+    "product_metrics": "ml/artifacts/demand_forecasting/forecast/product_metrics.csv",
+    "models": "ml/artifacts/demand_forecasting/forecast/models",
     "figures": [
-      "D:\\Work\\kashif\\ml\\figures\\demand_forecast_validation.png",
-      "D:\\Work\\kashif\\ml\\figures\\demand_forecast_comparison.png",
-      "D:\\Work\\kashif\\ml\\figures\\demand_forecast_actual_vs_predicted.png",
-      "D:\\Work\\kashif\\ml\\figures\\demand_forecast_forward.png",
-      "D:\\Work\\kashif\\ml\\figures\\demand_forecast_trend.png",
-      "D:\\Work\\kashif\\ml\\figures\\demand_forecast_seasonal.png",
-      "D:\\Work\\kashif\\ml\\figures\\demand_forecast_residuals.png"
+      "ml/figures/demand_forecast_validation.png",
+      "ml/figures/demand_forecast_comparison.png",
+      "ml/figures/demand_forecast_actual_vs_predicted.png",
+      "ml/figures/demand_forecast_forward.png",
+      "ml/figures/demand_forecast_trend.png",
+      "ml/figures/demand_forecast_seasonal.png",
+      "ml/figures/demand_forecast_residuals.png"
     ]
   }
 }

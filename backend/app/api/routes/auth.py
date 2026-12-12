@@ -3,6 +3,7 @@ from fastapi import (
     Depends,
     HTTPException,
     Query,
+    Request,
     Response,
     status,
 )
@@ -10,7 +11,9 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.api.dependencies.auth import get_current_user
+from app.core.config import settings
 from app.core.database import get_db
+from app.core.login_throttle import login_throttle
 from app.core.security import create_access_token
 from app.models.user import User
 from app.schemas.auth import (
@@ -48,6 +51,7 @@ from app.services.auth_service import (
     change_password,
     issue_refresh_token,
     logout_user_session,
+    new_session_id,
     refresh_user_session,
     request_password_reset,
     resend_registration_otp,
@@ -114,16 +118,6 @@ def register_account(
             database_session,
             registration_data,
         )
-    except EmailAlreadyRegisteredError as error:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail={
-                "code": "EMAIL_ALREADY_REGISTERED",
-                "message": (
-                    "An account with this email already exists."
-                ),
-            },
-        ) from error
     except RegistrationRoleNotFoundError as error:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -132,6 +126,14 @@ def register_account(
                 "message": (
                     "The selected account role is unavailable."
                 ),
+            },
+        ) from error
+    except OtpResendCooldownError as error:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail={
+                "code": "OTP_RESEND_COOLDOWN",
+                "message": "A verification code was just sent. Please wait before requesting another one.",
             },
         ) from error
     except (EmailNotConfiguredError, EmailDeliveryError) as error:
@@ -241,9 +243,34 @@ def resend_verification(
 )
 def login_account(
     login_data: UserLogin,
+    request: Request,
     database_session: Session = Depends(get_db),
 ) -> TokenResponse:
     """Authenticate a user and issue access and refresh tokens."""
+
+    email = str(login_data.email)
+    address = request.client.host if request.client else None
+    retry_after = login_throttle.retry_after(
+        email=email,
+        address=address,
+        max_per_account=settings.login_max_failures_per_account,
+        max_per_address=settings.login_max_failures_per_address,
+        window_seconds=settings.login_failure_window_seconds,
+    )
+    if retry_after is not None:
+        minutes = max(1, -(-retry_after // 60))
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail={
+                "code": "TOO_MANY_LOGIN_ATTEMPTS",
+                "message": (
+                    "Too many incorrect login attempts. "
+                    f"Try again in {minutes} minute{'s' if minutes != 1 else ''}, "
+                    "or reset your password."
+                ),
+            },
+            headers={"Retry-After": str(retry_after)},
+        )
 
     try:
         user = authenticate_user(
@@ -251,6 +278,7 @@ def login_account(
             login_data,
         )
     except InvalidCredentialsError as error:
+        login_throttle.record_failure(email=email, address=address)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail={
@@ -280,18 +308,23 @@ def login_account(
             },
         ) from error
 
+    login_throttle.record_success(email=email)
+
     role_names = sorted(
         role.name for role in user.roles
+    )
+
+    session_id = new_session_id()
+    refresh_token = issue_refresh_token(
+        database_session,
+        user_id=user.id,
+        session_id=session_id,
     )
 
     access_token, expires_in = create_access_token(
         user_id=user.id,
         roles=role_names,
-    )
-
-    refresh_token = issue_refresh_token(
-        database_session,
-        user_id=user.id,
+        session_id=session_id,
     )
 
     return TokenResponse(
@@ -394,13 +427,16 @@ def change_current_password(
             },
         ) from error
 
-    access_token, expires_in = create_access_token(
-        user_id=current_user.id,
-        roles=sorted(role.name for role in current_user.roles),
-    )
+    session_id = new_session_id()
     refresh_token = issue_refresh_token(
         database_session,
         user_id=current_user.id,
+        session_id=session_id,
+    )
+    access_token, expires_in = create_access_token(
+        user_id=current_user.id,
+        roles=sorted(role.name for role in current_user.roles),
+        session_id=session_id,
     )
 
     return TokenResponse(
@@ -424,7 +460,7 @@ def refresh_access_token(
     """Rotate a refresh token and issue a new session."""
 
     try:
-        user, new_refresh_token = refresh_user_session(
+        user, new_refresh_token, session_id = refresh_user_session(
             database_session,
             raw_refresh_token=token_data.refresh_token,
         )
@@ -470,6 +506,7 @@ def refresh_access_token(
     access_token, expires_in = create_access_token(
         user_id=user.id,
         roles=role_names,
+        session_id=session_id,
     )
 
     return TokenResponse(
@@ -619,8 +656,9 @@ def exchange_oauth_code(
         ) from error
 
     roles = sorted(role.name for role in user.roles)
-    access_token, expires_in = create_access_token(user_id=user.id, roles=roles)
-    refresh_token = issue_refresh_token(database_session, user_id=user.id)
+    session_id = new_session_id()
+    refresh_token = issue_refresh_token(database_session, user_id=user.id, session_id=session_id)
+    access_token, expires_in = create_access_token(user_id=user.id, roles=roles, session_id=session_id)
     return TokenResponse(
         access_token=access_token,
         refresh_token=refresh_token,

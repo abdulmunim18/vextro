@@ -214,13 +214,13 @@
       "mean": 56.4280169679177
     }
   },
-  "output_dir": "D:\\Work\\kashif\\ml\\datasets\\amazon_cell_phones\\prepared",
+  "output_dir": "ml/datasets/amazon_cell_phones/prepared",
   "figures": {
-    "rating": "D:\\Work\\kashif\\ml\\figures\\sentiment_rating_distribution.png",
-    "labels": "D:\\Work\\kashif\\ml\\figures\\sentiment_label_distribution.png",
-    "length": "D:\\Work\\kashif\\ml\\figures\\sentiment_review_length.png",
-    "coverage": "D:\\Work\\kashif\\ml\\figures\\sentiment_product_coverage.png",
-    "language": "D:\\Work\\kashif\\ml\\figures\\sentiment_language_distribution.png",
-    "splits": "D:\\Work\\kashif\\ml\\figures\\sentiment_split_labels.png"
+    "rating": "ml/figures/sentiment_rating_distribution.png",
+    "labels": "ml/figures/sentiment_label_distribution.png",
+    "length": "ml/figures/sentiment_review_length.png",
+    "coverage": "ml/figures/sentiment_product_coverage.png",
+    "language": "ml/figures/sentiment_language_distribution.png",
+    "splits": "ml/figures/sentiment_split_labels.png"
   }
 }

@@ -86,7 +86,7 @@
   "models": {
     "sentiment": {
       "name": "bert-base-uncased",
-      "checkpoint": "D:\\Work\\kashif\\ml\\artifacts\\sentiment_bert\\fine_tuned",
+      "checkpoint": "ml/artifacts/sentiment_bert/fine_tuned",
       "fine_tuned": true,
       "device": "cuda",
       "parameters": 109484547,

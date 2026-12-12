@@ -1,0 +1,621 @@
+{
+  "generated_at": "2026-12-08T11:58:48.782814+00:00",
+  "engine_version": "demand-engine-v2",
+  "dataset": "UCI Online Retail II daily units per product (UK, 2009-12-01 to 2011-12-09)",
+  "products": 150,
+  "eligible_products": 1904,
+  "horizon_days": 14,
+  "validation_windows": 6,
+  "test_windows": 6,
+  "chosen_margin": 1.0,
+  "chosen_safety_rule": "weekly",
+  "validation": {
+    "last_week": {
+      "mae": 8.795,
+      "rmse": 46.1845,
+      "wape": 147.69,
+      "window_total_wape": 86.61,
+      "median_total_error_vs_last_week": 1.0
+    },
+    "moving_average": {
+      "mae": 7.4881,
+      "rmse": 32.3098,
+      "wape": 125.74,
+      "window_total_wape": 66.79,
+      "median_total_error_vs_last_week": 0.7918
+    },
+    "historical_mean": {
+      "mae": 9.0585,
+      "rmse": 32.4196,
+      "wape": 152.11,
+      "window_total_wape": 85.41,
+      "median_total_error_vs_last_week": 1.0693
+    },
+    "weekday_mean": {
+      "mae": 7.2709,
+      "rmse": 32.6452,
+      "wape": 122.09,
+      "window_total_wape": 64.24,
+      "median_total_error_vs_last_week": 0.7633
+    },
+    "exponential_smoothing": {
+      "mae": 7.7001,
+      "rmse": 32.2862,
+      "wape": 129.3,
+      "window_total_wape": 66.58,
+      "median_total_error_vs_last_week": 0.7866
+    },
+    "combined": {
+      "mae": 7.3599,
+      "rmse": 31.9349,
+      "wape": 123.59,
+      "window_total_wape": 64.86,
+      "median_total_error_vs_last_week": 0.7562
+    },
+    "croston": {
+      "mae": 7.7449,
+      "rmse": 32.353,
+      "wape": 130.05,
+      "window_total_wape": 69.45,
+      "median_total_error_vs_last_week": 0.7847
+    },
+    "calendar": {
+      "mae": 7.1901,
+      "rmse": 32.4024,
+      "wape": 120.74,
+      "window_total_wape": 66.25,
+      "median_total_error_vs_last_week": 0.7884
+    },
+    "holt_winters": {
+      "mae": 7.575,
+      "rmse": 31.8875,
+      "wape": 127.2,
+      "window_total_wape": 66.89,
+      "median_total_error_vs_last_week": 0.8349
+    },
+    "sarima": {
+      "mae": 7.4454,
+      "rmse": 32.0987,
+      "wape": 125.03,
+      "window_total_wape": 64.26,
+      "median_total_error_vs_last_week": 0.7747
+    },
+    "weekday_index (calendar model without the calendar)": {
+      "mae": 7.2129,
+      "rmse": 32.4336,
+      "wape": 121.12,
+      "window_total_wape": 66.79,
+      "median_total_error_vs_last_week": 0.7918
+    },
+    "engine margin=0.0": {
+      "mae": 7.6025,
+      "rmse": 33.6606,
+      "wape": 127.66,
+      "window_total_wape": 67.74,
+      "median_total_error_vs_last_week": 0.8049
+    },
+    "engine margin=0.1": {
+      "mae": 7.5622,
+      "rmse": 33.5295,
+      "wape": 126.99,
+      "window_total_wape": 68.0,
+      "median_total_error_vs_last_week": 0.807
+    },
+    "engine margin=0.2": {
+      "mae": 7.6018,
+      "rmse": 33.4109,
+      "wape": 127.65,
+      "window_total_wape": 68.28,
+      "median_total_error_vs_last_week": 0.7835
+    },
+    "engine margin=0.3": {
+      "mae": 7.5493,
+      "rmse": 32.7002,
+      "wape": 126.77,
+      "window_total_wape": 67.38,
+      "median_total_error_vs_last_week": 0.7758
+    },
+    "engine margin=1.0": {
+      "mae": 7.3599,
+      "rmse": 31.9349,
+      "wape": 123.59,
+      "window_total_wape": 64.86,
+      "median_total_error_vs_last_week": 0.7562
+    },
+    "engine without sarima, margin=0.0": {
+      "mae": 7.5994,
+      "rmse": 33.6381,
+      "wape": 127.61,
+      "window_total_wape": 67.98,
+      "median_total_error_vs_last_week": 0.826
+    }
+  },
+  "test": {
+    "last_week": {
+      "mae": 10.9771,
+      "rmse": 57.0932,
+      "wape": 124.13,
+      "window_total_wape": 76.12,
+      "median_total_error_vs_last_week": 1.0
+    },
+    "moving_average": {
+      "mae": 10.1085,
+      "rmse": 47.1024,
+      "wape": 114.31,
+      "window_total_wape": 69.18,
+      "median_total_error_vs_last_week": 0.8471
+    },
+    "historical_mean": {
+      "mae": 10.4253,
+      "rmse": 47.8574,
+      "wape": 117.89,
+      "window_total_wape": 76.39,
+      "median_total_error_vs_last_week": 0.9197
+    },
+    "weekday_mean": {
+      "mae": 9.7961,
+      "rmse": 48.2541,
+      "wape": 110.77,
+      "window_total_wape": 65.79,
+      "median_total_error_vs_last_week": 0.8383
+    },
+    "exponential_smoothing": {
+      "mae": 10.1492,
+      "rmse": 46.7675,
+      "wape": 114.77,
+      "window_total_wape": 66.57,
+      "median_total_error_vs_last_week": 0.8378
+    },
+    "combined": {
+      "mae": 9.794,
+      "rmse": 46.5768,
+      "wape": 110.75,
+      "window_total_wape": 65.55,
+      "median_total_error_vs_last_week": 0.8355
+    },
+    "croston": {
+      "mae": 10.0343,
+      "rmse": 46.9759,
+      "wape": 113.47,
+      "window_total_wape": 66.96,
+      "median_total_error_vs_last_week": 0.8145
+    },
+    "calendar": {
+      "mae": 13.7435,
+      "rmse": 63.0109,
+      "wape": 155.41,
+      "window_total_wape": 114.84,
+      "median_total_error_vs_last_week": 0.9783
+    },
+    "holt_winters": {
+      "mae": 9.5934,
+      "rmse": 46.2822,
+      "wape": 108.48,
+      "window_total_wape": 65.02,
+      "median_total_error_vs_last_week": 0.8323
+    },
+    "sarima": {
+      "mae": 9.648,
+      "rmse": 46.6258,
+      "wape": 109.1,
+      "window_total_wape": 63.74,
+      "median_total_error_vs_last_week": 0.8667
+    },
+    "weekday_index (calendar model without the calendar)": {
+      "mae": 9.8412,
+      "rmse": 48.664,
+      "wape": 111.29,
+      "window_total_wape": 69.18,
+      "median_total_error_vs_last_week": 0.8471
+    },
+    "engine margin=0.0": {
+      "mae": 9.9872,
+      "rmse": 49.9395,
+      "wape": 112.94,
+      "window_total_wape": 67.52,
+      "median_total_error_vs_last_week": 0.9028
+    },
+    "engine margin=0.1": {
+      "mae": 9.7824,
+      "rmse": 48.6282,
+      "wape": 110.62,
+      "window_total_wape": 65.37,
+      "median_total_error_vs_last_week": 0.8856
+    },
+    "engine margin=0.2": {
+      "mae": 9.6081,
+      "rmse": 47.9882,
+      "wape": 108.65,
+      "window_total_wape": 62.44,
+      "median_total_error_vs_last_week": 0.8407
+    },
+    "engine margin=0.3": {
+      "mae": 9.8393,
+      "rmse": 48.1509,
+      "wape": 111.26,
+      "window_total_wape": 65.65,
+      "median_total_error_vs_last_week": 0.8468
+    },
+    "engine margin=1.0": {
+      "mae": 9.794,
+      "rmse": 46.5768,
+      "wape": 110.75,
+      "window_total_wape": 65.55,
+      "median_total_error_vs_last_week": 0.8355
+    },
+    "engine without sarima, margin=0.0": {
+      "mae": 10.259,
+      "rmse": 50.55,
+      "wape": 116.01,
+      "window_total_wape": 69.36,
+      "median_total_error_vs_last_week": 0.8931
+    }
+  },
+  "test_differences": {
+    "engine margin=1.0 minus last_week": {
+      "products": 136,
+      "mean_difference": 0.0344,
+      "ci95": [
+        -0.1359,
+        0.2273
+      ],
+      "share_better": 0.721
+    },
+    "engine margin=1.0 minus moving_average": {
+      "products": 136,
+      "mean_difference": 0.0481,
+      "ci95": [
+        -0.0409,
+        0.1728
+      ],
+      "share_better": 0.654
+    },
+    "engine margin=1.0 minus historical_mean": {
+      "products": 136,
+      "mean_difference": -1.8012,
+      "ci95": [
+        -3.1114,
+        -0.7398
+      ],
+      "share_better": 0.515
+    },
+    "engine margin=1.0 minus combined": {
+      "products": 136,
+      "mean_difference": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "share_better": 0.0
+    }
+  },
+  "test_total_wape_differences": {
+    "engine margin=1.0 minus last_week": {
+      "difference": -10.58,
+      "ci95": [
+        -18.15,
+        -4.72
+      ]
+    },
+    "engine margin=1.0 minus moving_average": {
+      "difference": -3.64,
+      "ci95": [
+        -5.72,
+        -1.88
+      ]
+    },
+    "engine margin=1.0 minus historical_mean": {
+      "difference": -10.84,
+      "ci95": [
+        -24.27,
+        2.85
+      ]
+    },
+    "engine margin=1.0 minus combined": {
+      "difference": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "calendar_ablation": {
+    "validation": {
+      "products": 140,
+      "mean_difference": 0.0038,
+      "ci95": [
+        -0.003,
+        0.0131
+      ],
+      "share_better": 0.564,
+      "total_wape": {
+        "difference": -0.54,
+        "ci95": [
+          -0.89,
+          -0.12
+        ]
+      }
+    },
+    "test": {
+      "products": 136,
+      "mean_difference": 0.3872,
+      "ci95": [
+        0.225,
+        0.5723
+      ],
+      "share_better": 0.368,
+      "total_wape": {
+        "difference": 45.66,
+        "ci95": [
+          26.09,
+          63.55
+        ]
+      }
+    }
+  },
+  "engine_choices_test": {
+    "combined": 900
+  },
+  "inventory_simulation": {
+    "lead_days": 7,
+    "review_days": 7,
+    "service_level_target": 0.95,
+    "validation": {
+      "previous_rule": {
+        "fill_rate": 0.9063,
+        "share_of_days_short": 0.0127,
+        "median_days_of_stock_held": 31.98
+      },
+      "engine_daily": {
+        "fill_rate": 0.8313,
+        "share_of_days_short": 0.0318,
+        "median_days_of_stock_held": 13.88
+      },
+      "engine_weekly": {
+        "fill_rate": 0.8373,
+        "share_of_days_short": 0.0296,
+        "median_days_of_stock_held": 15.54
+      }
+    },
+    "test": {
+      "previous_rule": {
+        "fill_rate": 0.7516,
+        "share_of_days_short": 0.0297,
+        "median_days_of_stock_held": 31.55
+      },
+      "engine_daily": {
+        "fill_rate": 0.7791,
+        "share_of_days_short": 0.04,
+        "median_days_of_stock_held": 16.47
+      },
+      "engine_weekly": {
+        "fill_rate": 0.7921,
+        "share_of_days_short": 0.0363,
+        "median_days_of_stock_held": 18.97
+      }
+    }
+  },
+  "seconds": 733.9,
+  "stock_trade_off": {
+    "validation": [
+      {
+        "service_level": 0.8,
+        "previous_rule": {
+          "fill_rate": 0.8399,
+          "share_of_days_short": 0.0225,
+          "median_days_of_stock_held": 20.64
+        },
+        "engine": {
+          "fill_rate": 0.7697,
+          "share_of_days_short": 0.043,
+          "median_days_of_stock_held": 10.58
+        }
+      },
+      {
+        "service_level": 0.9,
+        "previous_rule": {
+          "fill_rate": 0.8813,
+          "share_of_days_short": 0.0166,
+          "median_days_of_stock_held": 26.66
+        },
+        "engine": {
+          "fill_rate": 0.8104,
+          "share_of_days_short": 0.0352,
+          "median_days_of_stock_held": 13.51
+        }
+      },
+      {
+        "service_level": 0.95,
+        "previous_rule": {
+          "fill_rate": 0.9063,
+          "share_of_days_short": 0.0127,
+          "median_days_of_stock_held": 31.98
+        },
+        "engine": {
+          "fill_rate": 0.8373,
+          "share_of_days_short": 0.0296,
+          "median_days_of_stock_held": 15.54
+        }
+      },
+      {
+        "service_level": 0.99,
+        "previous_rule": {
+          "fill_rate": 0.9369,
+          "share_of_days_short": 0.0089,
+          "median_days_of_stock_held": 41.88
+        },
+        "engine": {
+          "fill_rate": 0.8683,
+          "share_of_days_short": 0.0235,
+          "median_days_of_stock_held": 19.36
+        }
+      },
+      {
+        "service_level": 0.999,
+        "previous_rule": {
+          "fill_rate": 0.9582,
+          "share_of_days_short": 0.0057,
+          "median_days_of_stock_held": 52.92
+        },
+        "engine": {
+          "fill_rate": 0.8913,
+          "share_of_days_short": 0.0201,
+          "median_days_of_stock_held": 23.39
+        }
+      }
+    ],
+    "test": [
+      {
+        "service_level": 0.8,
+        "previous_rule": {
+          "fill_rate": 0.6815,
+          "share_of_days_short": 0.0486,
+          "median_days_of_stock_held": 19.97
+        },
+        "engine": {
+          "fill_rate": 0.7448,
+          "share_of_days_short": 0.0533,
+          "median_days_of_stock_held": 12.88
+        }
+      },
+      {
+        "service_level": 0.9,
+        "previous_rule": {
+          "fill_rate": 0.7238,
+          "share_of_days_short": 0.0371,
+          "median_days_of_stock_held": 26.14
+        },
+        "engine": {
+          "fill_rate": 0.7735,
+          "share_of_days_short": 0.0432,
+          "median_days_of_stock_held": 16.22
+        }
+      },
+      {
+        "service_level": 0.95,
+        "previous_rule": {
+          "fill_rate": 0.7516,
+          "share_of_days_short": 0.0297,
+          "median_days_of_stock_held": 31.55
+        },
+        "engine": {
+          "fill_rate": 0.7921,
+          "share_of_days_short": 0.0363,
+          "median_days_of_stock_held": 18.97
+        }
+      },
+      {
+        "service_level": 0.99,
+        "previous_rule": {
+          "fill_rate": 0.7959,
+          "share_of_days_short": 0.0217,
+          "median_days_of_stock_held": 41.59
+        },
+        "engine": {
+          "fill_rate": 0.8204,
+          "share_of_days_short": 0.0273,
+          "median_days_of_stock_held": 23.51
+        }
+      },
+      {
+        "service_level": 0.999,
+        "previous_rule": {
+          "fill_rate": 0.832,
+          "share_of_days_short": 0.0158,
+          "median_days_of_stock_held": 52.15
+        },
+        "engine": {
+          "fill_rate": 0.8439,
+          "share_of_days_short": 0.0213,
+          "median_days_of_stock_held": 28.69
+        }
+      }
+    ]
+  },
+  "weather_ablation": {
+    "weather": "London daily max temperature and rainfall, Open-Meteo (ERA5), CC BY 4.0",
+    "validation": {
+      "metrics": {
+        "combined": {
+          "mae": 7.3599,
+          "rmse": 31.9349,
+          "wape": 123.59,
+          "window_total_wape": 64.86,
+          "median_total_error_vs_last_week": 0.7562
+        },
+        "with_expected_weather": {
+          "mae": 7.5284,
+          "rmse": 32.0269,
+          "wape": 126.42,
+          "window_total_wape": 68.56,
+          "median_total_error_vs_last_week": 0.8149
+        },
+        "with_observed_weather": {
+          "mae": 7.5244,
+          "rmse": 31.9583,
+          "wape": 126.35,
+          "window_total_wape": 67.06,
+          "median_total_error_vs_last_week": 0.7757
+        }
+      },
+      "total_wape_minus_combined": {
+        "with_expected_weather": {
+          "difference": 3.7,
+          "ci95": [
+            1.24,
+            7.04
+          ]
+        },
+        "with_observed_weather": {
+          "difference": 2.2,
+          "ci95": [
+            0.68,
+            4.24
+          ]
+        }
+      }
+    },
+    "test": {
+      "metrics": {
+        "combined": {
+          "mae": 9.794,
+          "rmse": 46.5768,
+          "wape": 110.75,
+          "window_total_wape": 65.55,
+          "median_total_error_vs_last_week": 0.8355
+        },
+        "with_expected_weather": {
+          "mae": 10.1126,
+          "rmse": 46.5522,
+          "wape": 114.35,
+          "window_total_wape": 67.98,
+          "median_total_error_vs_last_week": 0.8372
+        },
+        "with_observed_weather": {
+          "mae": 9.9323,
+          "rmse": 46.5574,
+          "wape": 112.31,
+          "window_total_wape": 66.99,
+          "median_total_error_vs_last_week": 0.8268
+        }
+      },
+      "total_wape_minus_combined": {
+        "with_expected_weather": {
+          "difference": 2.43,
+          "ci95": [
+            -0.43,
+            6.57
+          ]
+        },
+        "with_observed_weather": {
+          "difference": 1.45,
+          "ci95": [
+            0.36,
+            2.79
+          ]
+        }
+      }
+    },
+    "keep_weather": false
+  }
+}

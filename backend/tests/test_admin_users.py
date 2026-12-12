@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.security import hash_password
 from app.models.role import Role
 from app.models.user import User
+from app.services.user_name_service import derive_full_name_from_email
 
 
 TEST_PASSWORD = "StrongPassword123!"
@@ -207,20 +208,19 @@ def test_admin_can_search_and_filter_users(
         database_session,
     )
 
-    unique_name = (
-        f"Searchable SME {uuid4().hex}"
-    )
-
+    # Registration takes no full name; the display name is derived from
+    # the email address, so the unique email is what the admin searches.
     sme_user = register_user(
         client,
-        full_name=unique_name,
+        full_name="Searchable SME",
         account_type="sme",
     )
+    sme_email = str(sme_user["email"])
 
     response = client.get(
         "/api/v1/admin/users",
         params={
-            "q": unique_name,
+            "q": sme_email,
             "role": "sme",
             "is_active": True,
         },
@@ -237,7 +237,10 @@ def test_admin_can_search_and_filter_users(
     returned_user = response_data["items"][0]
 
     assert returned_user["id"] == sme_user["id"]
-    assert returned_user["full_name"] == unique_name
+    assert returned_user["email"] == sme_email
+    assert returned_user["full_name"] == (
+        derive_full_name_from_email(sme_email)
+    )
     assert returned_user["roles"] == ["sme"]
     assert returned_user["is_active"] is True
 

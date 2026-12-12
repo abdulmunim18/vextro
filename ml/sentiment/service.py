@@ -40,9 +40,9 @@ MAX_ASPECT_EVIDENCE = 5
 LIMITATIONS = (
     "overall_sentiment and percentages count predictions for the supplied reviews.",
     "Aspect sentiment classifies only clauses that mention quality, shipping, or durability. An aspect that is absent is not_mentioned.",
-    "There is no labelled aspect test set, so this response has no aspect accuracy.",
+    "Aspect words are matched in English and Roman Urdu. There is no labelled aspect test set, so this response has no aspect accuracy.",
     "The summary is built only from the reviews in this request.",
-    "The sentiment model reads the first 128 tokens of each review. The summarizer reads at most 512 tokens of the evidence packet.",
+    "The abstractive summarizer reads at most 512 tokens of the evidence packet.",
     "product_id is the id supplied by the caller. This call does not query the product database.",
 )
 
@@ -295,7 +295,6 @@ def _aspects(
             for row in per_review
             if aspect in row
         ]
-        evidence = [row[aspect] for row in per_review if aspect in row]
         if not aspect_predictions:
             details[aspect] = {
                 "sentiment": NOT_MENTIONED,
@@ -319,12 +318,15 @@ def _aspects(
                 / len(agreed),
                 4,
             )
+        # Quote clauses that agree with the aspect's label first; copies once.
+        quotes = list(dict.fromkeys(row[aspect] for row in per_review if aspect in row))
+        quotes.sort(key=lambda quote: by_text[quote]["predicted_sentiment"] != sentiment)
         details[aspect] = {
             "sentiment": sentiment,
             "support": len(aspect_predictions),
             "confidence": confidence,
             "counts": _count_labels(aspect_predictions),
-            "evidence": evidence[:MAX_ASPECT_EVIDENCE],
+            "evidence": quotes[:MAX_ASPECT_EVIDENCE],
         }
     return details
 

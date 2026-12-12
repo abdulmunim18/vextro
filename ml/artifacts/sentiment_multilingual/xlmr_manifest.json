@@ -1,0 +1,10 @@
+{
+  "sha256": {
+    "config.json": "0eb899010863e9605fe00a16fd58f942f1da5ad35f93e6fab93ac522cc68b882",
+    "model.safetensors": "ed6a5c13e4cada93256b2de3194bae6e27baff35acfe46ccb604365edf7db07a",
+    "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+    "special_tokens_map.json": "8574792bfefae68f2ce2eae93a4145d95b1232c59e71094bcdcb49dbcb549c97",
+    "tokenizer.json": "86374e466899fdb51ce18275a75aeac363736504290b7f294f02d9ed7d43dc0f",
+    "tokenizer_config.json": "5ea071e31cef414d6e6c55a90e80fd27a4308095eb12a4bfe83653863e66a367"
+  }
+}

@@ -513,7 +513,8 @@ def _detect_languages(texts: list[str]) -> list[tuple[str, float]]:
 
 
 def _combine_text(title: str | None, body: str | None) -> str | None:
-    parts = [part for part in (title, body) if part]
+    # pandas 3 reads a missing title as NaN, which is truthy and not text.
+    parts = [part for part in (title, body) if isinstance(part, str) and part]
     if not parts:
         return None
     return "\n".join(parts)

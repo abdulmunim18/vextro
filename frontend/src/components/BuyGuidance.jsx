@@ -23,7 +23,7 @@ import { SMEContent, SMEInfo } from "./SMEDashboardParts";
 import SMEIcon from "./SMEIcon";
 
 const INFO =
-  "VEXTRO compares the lowest in-stock price with the prices it has recorded. If you have an active alert, it uses your target instead. It is a rule and does not predict future prices.";
+  "VEXTRO compares the cheapest in-stock offer with the prices recorded for that same offer. If you have an active alert, it uses your target instead. It is a rule and does not predict future prices.";
 
 function ConfidenceBadge({ confidence }) {
   if (!confidence) return null;
@@ -122,7 +122,7 @@ export function RecommendationCard({ product }) {
               className="size-5 text-(--sme-accent-text)"
               name="sparkle"
             />
-            AI Recommendation
+            Buy Recommendation
           </h2>
           <div className="grid flex-1 place-content-center justify-items-center py-8 text-center">
             <span
@@ -162,7 +162,7 @@ function Recommendation({ product }) {
             className="size-5 text-(--sme-accent-text)"
             name="sparkle"
           />
-          AI Recommendation
+          Buy Recommendation
           <SMEInfo alignEnd text={INFO} />
         </h2>
         <ConfidenceBadge confidence={confidence} />
@@ -238,7 +238,7 @@ function PriceGuidance({ productId }) {
     <>
       <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-[15px] font-bold">
-          AI Price Guidance
+          Price Guidance
           <SMEInfo text={INFO} />
         </h2>
         <ConfidenceBadge confidence={confidence} />
@@ -292,7 +292,7 @@ function PriceGuidance({ productId }) {
         className="sme-primary-button mt-3 flex min-h-10 items-center justify-center gap-3 text-sm"
         to={`/products/${productId}#insights`}
       >
-        View Full AI Insight
+        View Full Price Insight
         <SMEIcon className="size-4" name="arrowRight" />
       </Link>
     </>

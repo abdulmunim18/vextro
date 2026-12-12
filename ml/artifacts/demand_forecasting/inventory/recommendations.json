@@ -637,12 +637,12 @@
     }
   ],
   "artifacts": {
-    "recommendations": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\inventory\\recommendations.json",
-    "scenarios": "D:\\Work\\kashif\\ml\\artifacts\\demand_forecasting\\inventory\\scenarios.csv",
+    "recommendations": "ml/artifacts/demand_forecasting/inventory/recommendations.json",
+    "scenarios": "ml/artifacts/demand_forecasting/inventory/scenarios.csv",
     "figures": [
-      "D:\\Work\\kashif\\ml\\figures\\inventory_reorder_comparison.png",
-      "D:\\Work\\kashif\\ml\\figures\\inventory_safety_stock.png",
-      "D:\\Work\\kashif\\ml\\figures\\inventory_stock_position.png"
+      "ml/figures/inventory_reorder_comparison.png",
+      "ml/figures/inventory_safety_stock.png",
+      "ml/figures/inventory_stock_position.png"
     ]
   }
 }

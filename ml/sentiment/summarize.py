@@ -196,6 +196,21 @@ COMPLAINT_NOTE = (
 )
 
 REQUIRED_COLUMNS = ("product_id", "source_row", "model_text", "sentiment_label")
+# Latin and Urdu marks that already end a sentence.
+SENTENCE_END = (".", "!", "?", "…", "۔", "؟")
+
+
+def _join_sentences(texts: Sequence[str]) -> str:
+    """Keep quoted sentences apart: many Roman Urdu reviews have no full stop."""
+
+    if len(texts) < 2:
+        return " ".join(texts)
+    return " ".join(
+        text
+        if text.rstrip("\"')]}»”’ ").endswith(SENTENCE_END)
+        else f"{text.rstrip(' ,;:-')}."
+        for text in texts
+    )
 
 
 def summarize_product(
@@ -212,7 +227,7 @@ def summarize_product(
     ranking_sentences = _sentences_for_summary(sentences)
     ranking, scores = _rank_sentences(ranking_sentences)
     selected = _select_sentences(ranking_sentences, scores, max_sentences)
-    extractive = " ".join(sentence.text for sentence in selected)
+    extractive = _join_sentences([sentence.text for sentence in selected])
     name_stops = _name_stops(frame)
     positives = _frequent_points(sentences, "positive", min_support, name_stops)
     negatives = _frequent_points(sentences, "negative", min_support, name_stops)
@@ -430,13 +445,15 @@ def _summarizer_libraries():
 def load_summarizer(
     model_name: str = MODEL_NAME,
     device: torch.device | None = None,
+    *,
+    local_files_only: bool = False,
 ) -> tuple[object, object, object, int]:
     """Load the pretrained summarizer. This does not fine-tune it."""
 
     torch, AutoTokenizer, AutoModelForSeq2SeqLM = _summarizer_libraries()
     selected = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    tokenizer = AutoTokenizer.from_pretrained(model_name)
-    model = AutoModelForSeq2SeqLM.from_pretrained(model_name)
+    tokenizer = AutoTokenizer.from_pretrained(model_name, local_files_only=local_files_only)
+    model = AutoModelForSeq2SeqLM.from_pretrained(model_name, local_files_only=local_files_only)
     model.to(selected)
     model.eval()
     parameters = sum(parameter.numel() for parameter in model.parameters())

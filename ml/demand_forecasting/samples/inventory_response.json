@@ -52,7 +52,9 @@
     "demand_source_counts": {
       "observed": 1177,
       "zero_on_operating_day": 648
-    }
+    },
+    "longest_run_without_sales": 0,
+    "warnings": []
   },
   "seasonality": {
     "available": true,
@@ -91,6 +93,9 @@
     "note": "Weekday means use this daily series, including zero-demand days that the series contains. No holiday calendar is joined, and these means are not model regressors."
   },
   "forecast_days_filled_by_average": 0.0,
+  "daily_forecast": [],
+  "forecast_start": null,
+  "backtest": null,
   "assumptions": [
     "Daily demands are treated as independent.",
     "Supplier lead time is constant. The formula has no lead-time variability because no lead-time history is available.",

@@ -300,7 +300,7 @@ export default function SMESkuComparison({
         isEmpty={items.length === 0}
         request={request}
       >
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[780px] text-xs">
             <thead>
               <tr className="border-y border-(--sme-line) bg-(--sme-soft) text-[11px]">

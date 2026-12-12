@@ -30,7 +30,9 @@ Team-dependent modules still in development:
 
 - Daraz and PriceOye data acquisition
 - Data normalization and product matching
-- AI forecasting, sentiment, recommendation-model training, demand forecasting and trust verification
+- Trust verification
+
+AI price forecasting, review sentiment, recommendations and demand forecasting (modules 6.4, 6.5, 6.6 and 6.9) are integrated; see [Trained models](#trained-models-modules-64-65-66-and-69).
 
 ## Technology Stack
 
@@ -94,7 +96,7 @@ cd vextro
 
 ## Trained models and datasets
 
-The saved ARIMA price model, the fifty SARIMA demand models, the recommendation model, the Amazon review CSVs, and the sentiment metrics are ordinary project files.
+The saved models, the Amazon review CSVs and the sentiment metrics are project files. The section below, **Trained models (modules 6.4, 6.5, 6.6 and 6.9)**, lists them.
 
 Three originals are larger than GitHub allows in one file: the fine-tuned sentiment weights, the sentiment training checkpoint, and the retail parquet. Their bytes are the pieces in `ml/github_parts/`. From the repository root, join them once:
 
@@ -104,7 +106,79 @@ python ml/restore_github_models.py
 
 That command only puts the saved files back. It does not train a model.
 
-The API imports the code in `ml/` when it starts, so keep `ml/` next to `backend/`. `backend/requirements.txt` installs the packages it needs. Only review sentiment also needs PyTorch, transformers and the joined weights. Without them the API still starts, and shows sentiment as unavailable.
+The API imports the code in `ml/` when it starts, so keep `ml/` next to `backend/`. `backend/requirements.txt` installs the packages it needs. PyTorch and transformers are optional; without them the API still starts and uses the lighter models.
+
+## Trained models (modules 6.4, 6.5, 6.6 and 6.9)
+
+Everything needed to run the saved models is in this repository. Nothing has to be retrained.
+
+| Module | Saved files | How it arrives |
+|---|---|---|
+| 6.4 Price forecasting | `ml/artifacts/price_forecasting/lstm/` (LSTM weights, scaler, configuration), `ml/artifacts/price_arima/` | normal Git |
+| 6.5 Review sentiment | `ml/artifacts/sentiment_multilingual/tfidf/`, `selection.json` | normal Git |
+| 6.5 Review sentiment | `ml/artifacts/sentiment_multilingual/xlmr/model.safetensors` (about 1.1 GB) and its tokenizer | **Git LFS** (weights), normal Git (tokenizer) |
+| 6.5 English fallback | `ml/artifacts/sentiment_bert/fine_tuned/` | pieces in `ml/github_parts/` |
+| 6.6 Personalization | `ml/artifacts/personalization/` (the app ranker has no weights: it scores from stored activity) | normal Git |
+| 6.9 Inventory and demand | `ml/artifacts/demand_forecasting/` (policy file and the fifty SARIMA models; the app forecasts from each product's own sales) | normal Git |
+
+### Get the large files
+
+Install [Git LFS](https://git-lfs.com) once (Git for Windows already includes it). Then, from the repository root:
+
+```powershell
+git lfs install
+git lfs pull
+```
+
+```powershell
+python ml/restore_github_models.py
+```
+
+The first pair downloads the XLM-RoBERTa weights. The second command joins the files that were split into pieces. Neither trains anything.
+
+If you skip `git lfs pull`, the app still runs and uses the smaller TF-IDF sentiment model.
+
+### Install the model packages
+
+`backend/requirements.txt` (installed in step 4) is enough to run the API with the TF-IDF sentiment model and the statistical price forecasts. For the LSTM and XLM-RoBERTa models, also install PyTorch and transformers into the same virtual environment, from the repository root.
+
+**CPU (any computer, no GPU needed):**
+
+```powershell
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+```
+
+```powershell
+pip install -r ml/requirements.txt
+```
+
+**NVIDIA GPU:** install the CUDA build of PyTorch that matches your driver, using the command from <https://pytorch.org/get-started/locally/>, then run `pip install -r ml/requirements.txt`.
+
+### Choosing CPU or GPU
+
+The device is picked automatically: an NVIDIA GPU if PyTorch can use one, otherwise the CPU. To force one:
+
+```powershell
+$env:VEXTRO_DEVICE = "cpu"
+```
+
+`auto` (default), `cpu` and `cuda` are accepted. Asking for `cuda` without a usable GPU falls back to the CPU. The scikit-learn, statsmodels and NumPy models always run on the CPU.
+
+The CPU path is tested. The GPU path has **not** been run on a real GPU yet.
+
+On a CPU, the first review analysis of a product with about 100 reviews takes several seconds; later views are cached.
+
+### Check that the models load
+
+From the repository root:
+
+```powershell
+python ml/check_models.py
+```
+
+It loads the saved models of all four modules, runs one small prediction with each, and prints the device used.
+
+`transformers` 4.57 may print a warning that suggests `fix_mistral_regex=True` for this tokenizer. Leave the tokenizer as it is: the model was trained and measured with it.
 
 ## 3. Create the PostgreSQL Database
 

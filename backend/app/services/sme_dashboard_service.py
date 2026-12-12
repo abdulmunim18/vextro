@@ -95,15 +95,18 @@ HUNDRED = Decimal("100")
 CENT = Decimal("0.01")
 TENTH = Decimal("0.1")
 
-WEEKDAYS = (
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-    "Sunday",
-)
+FORECAST_METHOD_NAMES = {
+    "last_week": "last week's sales",
+    "moving_average": "28-day average",
+    "historical_mean": "all-time average",
+    "weekday_mean": "weekday averages",
+    "exponential_smoothing": "exponential smoothing",
+    "combined": "combined averages",
+    "croston": "Croston (slow movers)",
+    "calendar": "Ramadan/Eid calendar",
+    "holt_winters": "Holt-Winters",
+    "sarima": "SARIMA",
+}
 
 
 @dataclass(frozen=True)
@@ -131,6 +134,21 @@ def _optional(value: Decimal | float | None, places: Decimal = TENTH):
 
 def _mean(values: Sequence[Decimal]) -> Decimal:
     return sum(values, Decimal("0")) / Decimal(len(values))
+
+
+def _forecast_method_note(methods: dict[str, int]) -> str:
+    """Say which methods the included products' forecasts used."""
+
+    used = ", ".join(
+        f"{FORECAST_METHOD_NAMES.get(name, name)} ({count})"
+        for name, count in sorted(methods.items(), key=lambda entry: -entry[1])
+    )
+    left_out = "Weather" if "calendar" in methods else "Holidays, weather"
+    return (
+        "Each product is forecast from its own past sales"
+        + (f" using {used}." if used else ".")
+        + f" {left_out} and market prices are not included."
+    )
 
 
 def score_label(score: int | None) -> ScoreLabel | None:
@@ -1002,7 +1020,7 @@ class SMEDashboardService:
         ]
         daily_totals = [0.0] * horizon_days
         included_sales: list[list[tuple[date, int]]] = []
-        uses_weekday_pattern = False
+        methods: dict[str, int] = {}
 
         for item in selected:
             sales = sales_by_product.get(item.product.id, [])
@@ -1016,26 +1034,11 @@ class SMEDashboardService:
                 continue
 
             included_sales.append(sales)
-            seasonality = advice["seasonality"]
-            weights = [1.0] * horizon_days
+            method = advice["selected_model_name"]
+            methods[method] = methods.get(method, 0) + 1
 
-            if seasonality["available"]:
-                means = {
-                    entry["weekday"]: entry["mean_demand"]
-                    for entry in seasonality["weekday_means"]
-                }
-                weekday_weights = [
-                    means.get(WEEKDAYS[day.weekday()], 0.0) for day in days
-                ]
-
-                if sum(weekday_weights) > 0:
-                    weights = weekday_weights
-                    uses_weekday_pattern = True
-
-            scale = advice["expected_units"] / sum(weights)
-
-            for index, weight in enumerate(weights):
-                daily_totals[index] += weight * scale
+            for index, units in enumerate(advice["daily_forecast"]):
+                daily_totals[index] += units
 
         total = sum(daily_totals)
         previous_units: int | None = None
@@ -1086,16 +1089,11 @@ class SMEDashboardService:
                 len(selected) - len(included_sales)
             ),
             history_end=history_end,
-            uses_weekday_pattern=uses_weekday_pattern,
-            method_note=(
-                "Estimate from each product's average daily sales"
-                + (
-                    ", spread by its weekday pattern."
-                    if uses_weekday_pattern
-                    else "."
-                )
-                + " Market trends and holidays are not included."
+            uses_weekday_pattern=any(
+                method in {"last_week", "weekday_mean", "combined", "holt_winters", "sarima", "calendar"}
+                for method in methods
             ),
+            method_note=_forecast_method_note(methods),
         )
 
     @staticmethod
@@ -1128,6 +1126,8 @@ class SMEDashboardService:
             stock_source="business_products.stock_level",
             stored_reorder_level=item.product.reorder_level,
             is_active=item.product.is_active,
+            forecast_method="auto",
+            as_of=datetime.now(settings.digest_zoneinfo).date(),
         )
 
     def list_reorder_recommendations(
@@ -1215,6 +1215,8 @@ class SMEDashboardService:
                 continue
 
             average = advice["average_daily_demand"]
+            # Days of cover follow the forecast, not the all-time average.
+            forecast_per_day = advice["expected_units"] / horizon_days
             items.append(
                 ReorderItem(
                     product=workspace.reference(item),
@@ -1231,8 +1233,8 @@ class SMEDashboardService:
                         advice["recommended_order_quantity"],
                     ),
                     days_of_cover=(
-                        _optional(product.stock_level / average)
-                        if average > 0
+                        _optional(product.stock_level / forecast_per_day)
+                        if forecast_per_day > 0
                         else None
                     ),
                     reason=(

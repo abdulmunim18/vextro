@@ -1,4 +1,4 @@
-"""Unit tests for saved-model inference and the internal forecast route."""
+"""Unit tests for price inference and the internal forecast route."""
 
 from __future__ import annotations
 
@@ -33,7 +33,6 @@ from price_forecasting.inference import (
     infer_price_forecast,
     load_price_model,
 )
-from statsmodels.tsa.arima.model import ARIMA
 
 TRAIN_PATH = REPO_ROOT / "ml" / "datasets" / "price_train_tesco_nescafe_300g.csv"
 SAMPLE_DIR = REPO_ROOT / "ml" / "price_forecasting" / "samples"
@@ -70,7 +69,7 @@ def test_saved_model_confidence_comes_from_the_holdout_smape() -> None:
     assert model["confidence"] == expected.quantize(Decimal("0.0001"))
 
 
-def test_tesco_history_forecasts_the_last_price_and_is_stable() -> None:
+def test_tesco_history_is_forecast_by_a_model_tested_on_that_history() -> None:
     observations = _train_observations()
     result = infer_price_forecast(
         101,
@@ -81,19 +80,26 @@ def test_tesco_history_forecasts_the_last_price_and_is_stable() -> None:
 
     assert result["product_id"] == 101
     assert result["current_price"] == Decimal("5.40")
-    assert result["forecast_price"] == Decimal("5.40")
-    assert result["trend"] == "stable"
-    assert result["percent_change"] == Decimal("0.0000")
-    assert result["confidence"] == pytest.approx(0.8571)
-    assert result["model_version"] == "price-arima-v1"
+    assert result["model_version"] == "price-engine-v2"
     assert result["currency"] == "GBP"
     assert result["as_of_date"] == date(2024, 3, 30)
-    prices = [float(row["price"]) for row in observations]
-    library_forecast = [float(value) for value in ARIMA(prices, order=(0, 1, 0), trend="n").fit().forecast(14)]
-    assert library_forecast == [prices[-1]] * 14
-    assert [point["predicted_price"] for point in result["forecast"]] == [Decimal("5.40")] * 14
     assert result["forecast"][0]["forecast_date"] == date(2024, 3, 31)
     assert result["forecast"][-1]["forecast_date"] == date(2024, 4, 13)
+    assert len(result["forecast"]) == 14
+    # Errors come from this history's own test windows, for every model.
+    comparison = result["model_comparison"]
+    assert {"naive", "arima", "exponential_smoothing", "drift"} <= set(comparison)
+    assert comparison[result["model_name"]]["smape"] == result["holdout_smape"]
+    assert result["holdout_points"] > 0
+    assert result["confidence"] == pytest.approx(1 - result["holdout_smape"] / 100, abs=1e-4)
+    # A shelf price that moves in rare steps: when no model beats the last
+    # price, the response must say so and show exactly that price.
+    if result["is_baseline"]:
+        assert [point["predicted_price"] for point in result["forecast"]] == [Decimal("5.40")] * 14
+        assert result["trend"] == "stable"
+        assert any("repeats the last observed price" in item for item in result["limitations"])
+    else:
+        assert result["holdout_relative_mae"] is not None
     assert [point["observed_date"] for point in result["anomalies"]] == [
         date(2024, 1, 23),
         date(2024, 2, 20),
@@ -104,8 +110,7 @@ def test_tesco_history_forecasts_the_last_price_and_is_stable() -> None:
     assert "not a data error" in limitation_text
     assert "does not check" in limitation_text
     validated = PriceForecastDecisionResponse.model_validate(result)
-    assert validated.forecast_price == Decimal("5.40")
-    assert validated.confidence == pytest.approx(0.8571)
+    assert validated.forecast_price == result["forecast_price"]
 
     SAMPLE_DIR.mkdir(parents=True, exist_ok=True)
     request = {
@@ -124,7 +129,7 @@ def test_tesco_history_forecasts_the_last_price_and_is_stable() -> None:
     )
 
 
-def test_a_falling_history_is_still_forecast_as_stable() -> None:
+def test_a_falling_history_is_forecast_to_keep_falling() -> None:
     observations = [
         {
             "observed_date": date(2024, 1, 1) + timedelta(days=offset),
@@ -135,8 +140,14 @@ def test_a_falling_history_is_still_forecast_as_stable() -> None:
     result = infer_price_forecast(7, observations, currency="GBP", horizon_days=3)
 
     assert result["current_price"] == Decimal("41.00")
-    assert result["forecast_price"] == Decimal("41.00")
-    assert result["trend"] == "stable"
+    assert result["is_baseline"] is False
+    assert [point["predicted_price"] for point in result["forecast"]] == [
+        Decimal("40.00"),
+        Decimal("39.00"),
+        Decimal("38.00"),
+    ]
+    assert result["trend"] == "decreasing"
+    assert result["holdout_relative_mae"] < 0.1
 
 
 def test_invalid_histories_are_rejected() -> None:
@@ -162,12 +173,12 @@ def test_invalid_histories_are_rejected() -> None:
         infer_price_forecast(1, _constant_history(40), currency="GB")
 
 
-def test_a_non_gbp_request_keeps_the_gbp_confidence_limitation() -> None:
+def test_the_currency_and_confidence_come_from_the_request() -> None:
     result = infer_price_forecast(101, _train_observations(), currency="PKR")
 
     assert result["currency"] == "PKR"
-    assert result["confidence"] == pytest.approx(0.8571)
-    assert any("PKR" in item and "GBP" in item for item in result["limitations"])
+    assert 0 <= result["confidence"] <= 1
+    assert not any("GBP" in item for item in result["limitations"])
 
 
 def test_schema_requires_forty_observations_and_a_positive_price() -> None:
@@ -223,6 +234,9 @@ def test_infer_route_requires_the_ingestion_key_and_returns_the_decision() -> No
     assert payload["current_price"] == "5.40"
     assert payload["forecast_price"] == "5.40"
     assert payload["trend"] == "stable"
-    assert payload["confidence"] == pytest.approx(0.8571)
-    assert payload["model_version"] == "price-arima-v1"
+    # A price that never changed gives no evidence about changes: low label.
+    assert payload["confidence"] == pytest.approx(1.0)
+    assert payload["model_version"] == "price-engine-v2"
     assert payload["confidence_label"] == "low"
+    assert payload["is_baseline"] is True
+    assert payload["model_order"] == [0, 1, 0]

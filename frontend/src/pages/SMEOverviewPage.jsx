@@ -172,7 +172,7 @@ function PricingGapCard({ request }) {
         isEmpty={gaps.length === 0}
         request={request}
       >
-        <div className="flex-1 overflow-x-auto">
+        <div className="flex-1 relative overflow-x-auto">
           <table className="w-full min-w-[390px] text-[11px]">
             <thead>
               <tr className="border-y border-(--sme-line) bg-(--sme-soft) text-[10px]">

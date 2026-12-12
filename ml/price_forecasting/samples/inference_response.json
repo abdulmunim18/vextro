@@ -3,24 +3,106 @@
   "current_price": "5.40",
   "forecast_price": "5.40",
   "trend": "stable",
-  "confidence": 0.8571,
-  "model_version": "price-arima-v1",
-  "model_name": "ARIMA",
+  "confidence": 0.9581,
+  "model_version": "price-engine-v2",
+  "model_name": "naive",
   "currency": "GBP",
   "as_of_date": "2024-03-30",
   "horizon_days": 14,
   "percent_change": "0.0000",
   "stability_threshold_percent": "2.00",
-  "confidence_label": "low",
-  "confidence_calculation": "confidence = round(clip(1 - holdout_sMAPE / 100, 0, 1), 4). holdout_sMAPE is the symmetric mean absolute percentage error of model_version price-arima-v1 on its chronological test, stored in evaluation.json. The value is a property of that saved evaluation. It is not sampled, not a probability, and not recalculated from the request.",
-  "holdout_smape": 14.285714285714294,
-  "holdout_points": 14,
+  "confidence_label": "medium",
+  "confidence_calculation": "confidence = round(clip(1 - test_sMAPE / 100, 0, 1), 4), where test_sMAPE is the chosen model's error on this product's own test windows. The label is high for at most 3% error over at least 28 test days, medium for at most 10% over at least 14 days, otherwise low; low if the price never changed; at most medium beyond the tested number of days. It is not a probability.",
+  "holdout_smape": 4.19,
+  "holdout_points": 42,
+  "holdout_mae": 0.24,
+  "holdout_rmse": 0.38,
+  "holdout_wape": 4.15,
+  "holdout_mape": 4.42,
+  "holdout_relative_mae": 1.0,
+  "model_label": "Last price (baseline)",
+  "is_baseline": true,
+  "selection_reason": "No model was reliably more accurate than 'the price stays the same' on past data (closest: Exponential smoothing, 1.00x the error), so the last price is shown.",
+  "model_comparison": {
+    "naive": {
+      "points": 42,
+      "mae": 0.24,
+      "rmse": 0.38,
+      "wape": 4.15,
+      "mape": 4.42,
+      "smape": 4.19,
+      "relative_mae": 1.0
+    },
+    "moving_average": {
+      "points": 42,
+      "mae": 0.24,
+      "rmse": 0.38,
+      "wape": 4.15,
+      "mape": 4.42,
+      "smape": 4.19,
+      "relative_mae": 1.0
+    },
+    "seasonal_naive": {
+      "points": 42,
+      "mae": 0.24,
+      "rmse": 0.38,
+      "wape": 4.15,
+      "mape": 4.42,
+      "smape": 4.19,
+      "relative_mae": 1.0
+    },
+    "drift": {
+      "points": 42,
+      "mae": 0.37,
+      "rmse": 0.5,
+      "wape": 6.52,
+      "mape": 6.82,
+      "smape": 6.43,
+      "relative_mae": 1.57
+    },
+    "exponential_smoothing": {
+      "points": 42,
+      "mae": 0.24,
+      "rmse": 0.38,
+      "wape": 4.15,
+      "mape": 4.42,
+      "smape": 4.19,
+      "relative_mae": 1.0
+    },
+    "arima": {
+      "points": 42,
+      "mae": 0.24,
+      "rmse": 0.38,
+      "wape": 4.15,
+      "mape": 4.42,
+      "smape": 4.19,
+      "relative_mae": 1.0
+    },
+    "lstm": {
+      "points": 42,
+      "mae": 0.38,
+      "rmse": 0.5,
+      "wape": 6.69,
+      "mape": 6.99,
+      "smape": 6.6,
+      "relative_mae": 1.6119
+    },
+    "arima_lstm_ensemble": {
+      "points": 42,
+      "mae": 0.29,
+      "rmse": 0.42,
+      "wape": 5.1,
+      "mape": 5.38,
+      "smape": 5.1,
+      "relative_mae": 1.2277
+    }
+  },
   "model_order": [
     0,
     1,
     0
   ],
-  "model_source": "arima_model.pkl",
+  "model_source": "chosen and fitted on the request history, with the saved global LSTM as one candidate",
   "anomalies": [
     {
       "observed_date": "2024-01-23",
@@ -56,68 +138,97 @@
   ],
   "limitations": [
     "product_id is copied from the request. This call does not check that the id exists in the VEXTRO database.",
-    "ARIMA(0, 1, 0) with no constant forecasts the last observed price at every horizon step. The expected move is stable when that price is compared with itself.",
-    "Confidence 0.8571 comes from hold-out sMAPE 14.285714285714294 on 14 chronological test days for price-arima-v1. The database label is low because that test is shorter than 40 observations.",
-    "The hold-out was Tesco Nescafe Original Instant Coffee 300g in GBP. It is not a Daraz or PriceOye result, and on that test ARIMA matched the naive last-price forecast.",
+    "No model was reliably more accurate than 'the price stays the same' on past data (closest: Exponential smoothing, 1.00x the error), so the last price is shown.",
+    "Error on 28 recent days the model did not see (windows of 14 days): sMAPE 4.19%, last-price baseline 4.19%.",
     "3 unusual moves were found in the supplied history. A large decrease is a sudden-discount candidate, not a data error.",
-    "Forecast dates are the next calendar days after the last observation. The model forecasts future observed steps."
+    "Forecast dates are the calendar days after the last observation.",
+    "The forecast repeats the last observed price; it does not predict a change.",
+    "7 days without a captured price were filled with the previous price."
   ],
   "forecast": [
     {
       "forecast_date": "2024-03-31",
-      "predicted_price": "5.40"
+      "predicted_price": "5.40",
+      "lower_price": "5.40",
+      "upper_price": "6.87"
     },
     {
       "forecast_date": "2024-04-01",
-      "predicted_price": "5.40"
+      "predicted_price": "5.40",
+      "lower_price": "5.40",
+      "upper_price": "6.87"
     },
     {
       "forecast_date": "2024-04-02",
-      "predicted_price": "5.40"
+      "predicted_price": "5.40",
+      "lower_price": "5.40",
+      "upper_price": "6.87"
     },
     {
       "forecast_date": "2024-04-03",
-      "predicted_price": "5.40"
+      "predicted_price": "5.40",
+      "lower_price": "5.40",
+      "upper_price": "6.87"
     },
     {
       "forecast_date": "2024-04-04",
-      "predicted_price": "5.40"
+      "predicted_price": "5.40",
+      "lower_price": "5.40",
+      "upper_price": "6.87"
     },
     {
       "forecast_date": "2024-04-05",
-      "predicted_price": "5.40"
+      "predicted_price": "5.40",
+      "lower_price": "5.40",
+      "upper_price": "6.87"
     },
     {
       "forecast_date": "2024-04-06",
-      "predicted_price": "5.40"
+      "predicted_price": "5.40",
+      "lower_price": "5.40",
+      "upper_price": "6.87"
     },
     {
       "forecast_date": "2024-04-07",
-      "predicted_price": "5.40"
+      "predicted_price": "5.40",
+      "lower_price": "5.40",
+      "upper_price": "6.87"
     },
     {
       "forecast_date": "2024-04-08",
-      "predicted_price": "5.40"
+      "predicted_price": "5.40",
+      "lower_price": "5.40",
+      "upper_price": "6.87"
     },
     {
       "forecast_date": "2024-04-09",
-      "predicted_price": "5.40"
+      "predicted_price": "5.40",
+      "lower_price": "5.40",
+      "upper_price": "6.87"
     },
     {
       "forecast_date": "2024-04-10",
-      "predicted_price": "5.40"
+      "predicted_price": "5.40",
+      "lower_price": "5.40",
+      "upper_price": "6.87"
     },
     {
       "forecast_date": "2024-04-11",
-      "predicted_price": "5.40"
+      "predicted_price": "5.40",
+      "lower_price": "5.40",
+      "upper_price": "6.87"
     },
     {
       "forecast_date": "2024-04-12",
-      "predicted_price": "5.40"
+      "predicted_price": "5.40",
+      "lower_price": "5.40",
+      "upper_price": "6.87"
     },
     {
       "forecast_date": "2024-04-13",
-      "predicted_price": "5.40"
+      "predicted_price": "5.40",
+      "lower_price": "5.40",
+      "upper_price": "6.87"
     }
   ]
 }

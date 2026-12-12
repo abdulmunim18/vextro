@@ -1,0 +1,65 @@
+{
+  "model_name": "global_lstm",
+  "model_version": "lstm-v3",
+  "config": {
+    "window": 28,
+    "horizon": 30,
+    "hidden_size": 48,
+    "num_layers": 1,
+    "learning_rate": 0.002,
+    "weight_decay": 1e-05,
+    "batch_size": 256,
+    "max_epochs": 40,
+    "patience": 8,
+    "seed": 42
+  },
+  "scale": 0.4214853284759749,
+  "training": {
+    "train_windows": 57416,
+    "validation_windows": 15138,
+    "epochs_run": 14,
+    "best_epoch": 6,
+    "best_validation_loss": 0.416537,
+    "scale": 0.4214853284759749,
+    "seconds": 93.8,
+    "trained_at": "2026-12-08T10:32:36.333577+00:00",
+    "train_loss": [
+      0.367526,
+      0.352561,
+      0.35084,
+      0.349744,
+      0.348697,
+      0.348729,
+      0.347373,
+      0.347039,
+      0.346541,
+      0.346089,
+      0.345813,
+      0.3456,
+      0.345588,
+      0.345138
+    ],
+    "validation_loss": [
+      0.426156,
+      0.422033,
+      0.424443,
+      0.425251,
+      0.424053,
+      0.416537,
+      0.418865,
+      0.418975,
+      0.424474,
+      0.418676,
+      0.418419,
+      0.426595,
+      0.417924,
+      0.424233
+    ]
+  },
+  "metadata": {
+    "data": "UCI Online Retail II",
+    "data_licence": "CC BY 4.0",
+    "prices_before": "2011-03-30",
+    "daily_price": "most common unit price of the day (GBP)"
+  }
+}

@@ -7,6 +7,7 @@ import ProductCard from "../components/ProductCard";
 import ProductFilters from "../components/ProductFilters";
 import { SMEContent } from "../components/SMEDashboardParts";
 import SMEIcon from "../components/SMEIcon";
+import { useActivityTracking } from "../context/useActivityTracking";
 import { useSMERequest } from "../context/useSMERequest";
 import { useToast } from "../context/useToast";
 import { useWorkspacePreferences } from "../context/useWorkspacePreferences";
@@ -174,6 +175,14 @@ function Catalog({ search, onSearch, options }) {
   }, [selected]);
 
   const address = writeSearch(search).toString();
+  const trackActivity = useActivityTracking();
+  const searchedFor = search.filters.query;
+
+  useEffect(() => {
+    if (searchedFor) {
+      trackActivity({ eventType: "search", searchQuery: searchedFor });
+    }
+  }, [searchedFor, trackActivity]);
   const request = useSMERequest(
     useCallback(
       () =>

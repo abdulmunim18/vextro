@@ -36,6 +36,8 @@ Thumbs.db
 !ml/artifacts/price_arima/arima_model.pkl
 !ml/artifacts/demand_forecasting/forecast/models/*.pkl
 !ml/artifacts/fake_review_classifier/model.joblib
+!ml/artifacts/price_forecasting/lstm/model.pt
+!ml/artifacts/sentiment_multilingual/tfidf/model.joblib
 
 # Local PyTorch install. C: has no room for the CUDA wheel.
 .pydeps/
@@ -53,10 +55,34 @@ ml/artifacts/sentiment_bert/best_checkpoint.pt
 ml/artifacts/sentiment_bert/fine_tuned/model.safetensors
 ml/datasets/*.parquet
 
+# Downloaded sentiment datasets stay local. The fine-tuned XLM-R weights are
+# committed with Git LFS (see .gitattributes).
+ml/datasets/sentiment_multilingual/
+ml/artifacts/sentiment_multilingual/xlmr.partial/
+
 # Backups
 backups/*.sql
 backups/*.dump
 backups/*.tar
 backups/*.json
 backups/*.partial
+# Review text for hand labelling (third-party and stored reviews)
+ml/datasets/aspect_labels/
 
+# Virtual environments, packages and caches anywhere in the project
+.venv/
+venv/
+node_modules/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.mlcache/
+
+# Local databases, temporary files and per-machine tool settings
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.tmp
+*.restoring
+.claude/

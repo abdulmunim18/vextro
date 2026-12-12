@@ -1,14 +1,16 @@
 """Turn one product's demand into a forecast and an inventory recommendation.
 
-The reorder point uses the historical mean when that method has the lower
-30-day test error, which it does on the saved evaluation. The saved SARIMA
-is loaded only for a synthetic product id that has a model file. It is not
-applied to a different product's sales.
+``forecast_method="auto"`` (what the SME screens use) chooses a method on the
+product's own past sales with ``demand_forecasting.engine`` and sizes safety
+stock from that method's past errors. ``historical_mean`` and the saved SARIMA
+remain for the method-proof sample; the saved SARIMA is loaded only for a
+synthetic product id that has a model file, never for another product's sales.
 """
 
 from __future__ import annotations
 
 import json
+import math
 import re
 from collections import defaultdict
 from datetime import date, datetime, timedelta
@@ -21,6 +23,7 @@ from demand_forecasting.contracts import (
     SmartInventoryResponse,
     WeekdayMean,
 )
+from demand_forecasting.engine import ENGINE_VERSION, forecast_demand, load_policy
 from demand_forecasting.forecast import FORECAST_DIR, forecast_saved_model
 from demand_forecasting.inventory import (
     ASSUMPTIONS,
@@ -50,6 +53,13 @@ CONFIDENCE_CALCULATION = (
     "contributes about 200 to sMAPE, so the percentage does not measure the unit error. "
     "The score is that saved comparison. It is not a probability, not a fill rate, "
     "and it is not recalculated from the sales in the request."
+)
+ENGINE_CONFIDENCE_CALCULATION = (
+    "confidence = round(clip(1 - method_MAE / naive_MAE, 0, 1), 6). Both are daily "
+    "mean absolute errors on this product's own past windows, each forecast from the "
+    "days before it (when a method is chosen per product, only the windows not used "
+    "to choose it); naive_MAE is the same weekday last week. With too little history "
+    "to evaluate, confidence is 0. It is not a probability."
 )
 SERIES_LABELS = {
     "sales": "request_sales",
@@ -136,12 +146,14 @@ def advise_inventory(
     is_active: bool | None = None,
     artifact_dir: Path | None = None,
     panel_csv: Path | None = None,
+    as_of: date | None = None,
 ) -> dict[str, object]:
     """Forecast demand and calculate stock for one business-product id.
 
     The id is the caller's id. This function does not look it up. A trained
     product id uses that synthetic series and does not replace the caller's id
-    with a database row.
+    with a database row. With ``auto``, ``as_of`` is today: the forecast starts
+    on the day after it, even if the newest sale is older.
     """
 
     if isinstance(business_product_id, bool) or not isinstance(business_product_id, int):
@@ -150,8 +162,8 @@ def advise_inventory(
         raise InventoryServiceError("business_product_id must be a positive integer.")
     if horizon_days not in PERIODS:
         raise InventoryServiceError("horizon_days must be 7, 14, or 30.")
-    if forecast_method not in {"historical_mean", "saved_sarima"}:
-        raise InventoryServiceError("forecast_method must be historical_mean or saved_sarima.")
+    if forecast_method not in {"auto", "historical_mean", "saved_sarima"}:
+        raise InventoryServiceError("forecast_method must be auto, historical_mean or saved_sarima.")
     if gap_policy not in {"zero_inside_own_window", "observed_days_only"}:
         raise InventoryServiceError(
             "gap_policy must be zero_inside_own_window or observed_days_only."
@@ -174,8 +186,15 @@ def advise_inventory(
     ):
         raise InventoryServiceError("stored_reorder_level must be a whole number of zero or more.")
 
-    model = load_demand_model(artifact_dir)
+    engine_requested = forecast_method == "auto"
+    # The engine needs consecutive days to place weekdays and calendar events.
+    use_engine = engine_requested and gap_policy == "zero_inside_own_window"
+    if engine_requested and not use_engine:
+        forecast_method = "historical_mean"
+    model = None if use_engine else load_demand_model(artifact_dir)
     trained = _clean_product_id(trained_product_id) if trained_product_id is not None else None
+    if engine_requested and trained is not None:
+        raise InventoryServiceError("auto forecasts a product's own sales, not a saved series.")
     if trained is not None and (sales is not None or daily_demand is not None):
         raise InventoryServiceError(
             "The saved series is not applied to another product's sales. Provide one demand source."
@@ -199,13 +218,26 @@ def advise_inventory(
 
     forecast: list[float] | None = None
     product_model_loaded = False
-    limitations = [
-        "Confidence is the forecasting method's skill against the last-value naive forecast on the synthetic 50-product test. It is not a probability and it is not a holdout of this business product.",
-        "Supplier lead time is supplied on the request. business_products has stock_level and a stored reorder_level, and it has no lead-time column. This calculation does not write reorder_level.",
-        "No order cost or holding cost is available, so the recommended order quantity is the gap from inventory position up to the target stock. It is not an economic order quantity and it is not the reorder point.",
-        "No holiday calendar is joined. Weekday means are descriptive and are not regressors.",
-        "The saved SARIMA is not refit on this request.",
-    ]
+    lead_note = "Supplier lead time is supplied on the request. business_products has stock_level and a stored reorder_level, and it has no lead-time column. This calculation does not write reorder_level."
+    cost_note = "No order cost or holding cost is available, so the recommended order quantity is the gap from inventory position up to the target stock. It is not an economic order quantity and it is not the reorder point."
+    if use_engine:
+        policy = load_policy()
+        limitations = [
+            lead_note,
+            cost_note,
+            "Recorded sales are not demand on days the product was out of stock; there is no daily stock history.",
+            "Ramadan, Eid, holidays, weather and market prices are not part of this forecast: holiday calendar effects did not improve forecasts in tests, and there is no Pakistani sales history to measure Ramadan or Eid."
+            if policy["margin"] >= 1
+            else "Ramadan and Eid dates are approximate. Calendar events are used only when they lowered this product's past error. Weather and market prices are not used.",
+        ]
+    else:
+        limitations = [
+            "Confidence is the forecasting method's skill against the last-value naive forecast on the synthetic 50-product test. It is not a probability and it is not a holdout of this business product.",
+            lead_note,
+            cost_note,
+            "No holiday calendar is joined. Weekday means are descriptive and are not regressors.",
+            "The saved SARIMA is not refit on this request.",
+        ]
     if trained is not None:
         if gap_policy != "zero_inside_own_window":
             raise InventoryServiceError(
@@ -245,8 +277,11 @@ def advise_inventory(
         )
     if label == "sales_records":
         limitations.append(
-            "Every accepted sales_records row for this product is included. Overlapping imports are not deduplicated."
+            "Every accepted sales_records row for this product is included. Rows an earlier import already saved are skipped when a file is imported."
         )
+    if trained is None:
+        longest, warnings = _data_quality(series, as_of)
+        preprocessing = {**preprocessing, "longest_run_without_sales": longest, "warnings": warnings}
 
     values = [float(item[1]) for item in series]
     try:
@@ -259,11 +294,35 @@ def advise_inventory(
         raise InventoryServiceError(
             "At least two daily observations are required to estimate demand variability."
         )
-    inventory_method = "forecast" if forecast_method == "saved_sarima" else "average"
+    daily_forecast: list[float] = []
+    forecast_start: date | None = None
+    backtest: dict[str, object] | None = None
+    demand_spread = float(deviation)
+    if use_engine:
+        end = series[-1][0]
+        gap = 0 if as_of is None else max(0, min((as_of - end).days, 365))
+        needed = max(horizon_days, math.ceil(lead + planning_days), 1)
+        result = forecast_demand(values, series[0][0], horizon_days, forecast_days=gap + needed)
+        forecast = [float(item) for item in result.daily[gap : gap + needed]]
+        daily_forecast = [_places(item) for item in forecast[:horizon_days]]
+        forecast_start = end + timedelta(days=gap + 1)
+        if result.error_spread is not None:
+            demand_spread = result.error_spread
+        if result.test_windows:
+            backtest = {
+                "method": result.method,
+                "horizon_days": horizon_days,
+                "validation_windows": result.validation_windows,
+                "test_windows": result.test_windows,
+                "metrics": result.test_metrics,
+            }
+        limitations.append(result.reason)
+
+    inventory_method = "forecast" if forecast_method == "saved_sarima" or use_engine else "average"
     try:
         calculation = calculate_inventory(
             average_daily_demand=float(average),
-            std_daily_demand=float(deviation),
+            std_daily_demand=demand_spread,
             forecast=forecast,
             current_stock=stock,
             lead_time_days=lead,
@@ -278,26 +337,81 @@ def advise_inventory(
         missing = ", ".join(str(item) for item in calculation["missing_fields"])
         raise InventoryServiceError(f"The inventory calculation is missing {missing}.")
 
-    method_name = (
-        str(model["selected_model_name"])
-        if forecast_method == "saved_sarima"
-        else "historical_mean"
-    )
-    evaluation = model["evaluation"]
-    assert isinstance(evaluation, dict)
-    method_mae = _mae(evaluation, method_name, horizon_days)
-    naive_mae = _mae(evaluation, "naive", horizon_days)
-    confidence = skill_confidence(method_mae, naive_mae)
-    horizon_demand = expected_demand(horizon_days, float(average), forecast)
-    if forecast_method == "saved_sarima":
-        expected_units = horizon_demand["from_forecast"]
+    if use_engine:
+        method_name = result.method
+        chosen = result.test_metrics.get(result.method)
+        naive = result.test_metrics.get("last_week")
+        confidence_inputs = None
+        confidence = 0.0
+        confidence_scope = "not_evaluated"
+        if chosen and naive:
+            confidence = skill_confidence(chosen["mae"], naive["mae"])
+            confidence_scope = "product_backtest"
+            confidence_inputs = {
+                "horizon_days": horizon_days,
+                "method_name": method_name,
+                "method_mae": chosen["mae"],
+                "naive_mae": naive["mae"],
+            }
+        expected_units = sum(forecast[:horizon_days])
+        saved_units = None
+        model_version, selected_model_name = ENGINE_VERSION, method_name
+        confidence_calculation = ENGINE_CONFIDENCE_CALCULATION
+        filled = 0.0
     else:
-        expected_units = horizon_demand["from_average"]
-    if expected_units is None:
-        raise InventoryServiceError("The forecast period has no expected demand.")
-    saved_units = None if horizon_demand["from_forecast"] is None else float(horizon_demand["from_forecast"])
+        method_name = (
+            str(model["selected_model_name"])
+            if forecast_method == "saved_sarima"
+            else "historical_mean"
+        )
+        evaluation = model["evaluation"]
+        assert isinstance(evaluation, dict)
+        method_mae = _mae(evaluation, method_name, horizon_days)
+        naive_mae = _mae(evaluation, "naive", horizon_days)
+        confidence = skill_confidence(method_mae, naive_mae)
+        confidence_scope = "method_proof_test_window"
+        confidence_inputs = {
+            "horizon_days": horizon_days,
+            "method_name": method_name,
+            "method_mae": method_mae,
+            "naive_mae": naive_mae,
+        }
+        horizon_demand = expected_demand(horizon_days, float(average), forecast)
+        if forecast_method == "saved_sarima":
+            expected_units = horizon_demand["from_forecast"]
+        else:
+            expected_units = horizon_demand["from_average"]
+        if expected_units is None:
+            raise InventoryServiceError("The forecast period has no expected demand.")
+        saved_units = None if horizon_demand["from_forecast"] is None else float(horizon_demand["from_forecast"])
+        # Without the saved model, the numbers come from this series' average.
+        model_version = str(model["model_version"]) if product_model_loaded else ENGINE_VERSION
+        selected_model_name = str(model["selected_model_name"]) if product_model_loaded else method_name
+        confidence_calculation = CONFIDENCE_CALCULATION
+        filled = 0.0 if forecast is None else horizon_demand["days_filled_by_average"]
     seasonality = _seasonality(series)
+    if backtest is not None and backtest["method"] == "calendar":
+        seasonality = {
+            **seasonality,
+            "holiday_calendar_joined": True,
+            "note": "The forecast uses Pakistan's calendar (Ramadan, Eid, national holidays) because it lowered this product's past error.",
+        }
     assumptions = list(ASSUMPTIONS)
+    if use_engine:
+        measured = (
+            "how far the forecast's past 7-day totals were from the units sold, expressed per day"
+            if policy["safety_rule"] == "weekly"
+            else "the root mean square of the forecast's past daily errors"
+        )
+        replaced = {
+            "Demand variability": f"Safety stock uses {measured}; without a past evaluation, the standard deviation of daily demand.",
+        }
+        if policy["safety_rule"] == "weekly":
+            replaced["Daily demands are treated as independent"] = "Forecast errors of different weeks are treated as independent."
+        assumptions = [
+            next((text for start, text in replaced.items() if item.startswith(start)), item)
+            for item in assumptions
+        ]
     assumptions.append(
         "Expected units cover the forecast horizon. The reorder point covers the supplier lead time. "
         "Recommended stock covers the lead time plus the planning period, which is the review interval."
@@ -315,16 +429,11 @@ def advise_inventory(
         "recommended_order_quantity": _places(calculation["suggested_order_quantity"]),
         "stock_status": calculation["alert"],
         "low_stock": calculation["alert"] == "below_reorder_point",
-        "model_version": model["model_version"],
+        "model_version": model_version,
         "forecast_method": forecast_method,
-        "confidence_calculation": CONFIDENCE_CALCULATION,
-        "confidence_scope": "method_proof_test_window",
-        "confidence_inputs": {
-            "horizon_days": horizon_days,
-            "method_name": method_name,
-            "method_mae": method_mae,
-            "naive_mae": naive_mae,
-        },
+        "confidence_calculation": confidence_calculation,
+        "confidence_scope": confidence_scope,
+        "confidence_inputs": confidence_inputs,
         "demand_series_id": trained,
         "demand_series_label": label,
         "stock_source": stock_source,
@@ -344,15 +453,16 @@ def advise_inventory(
             else _places(calculation["reorder_point_forecast"])
         ),
         "saved_model_expected_units": None if saved_units is None else _places(saved_units),
-        "selected_model_name": model["selected_model_name"],
+        "selected_model_name": selected_model_name,
         "product_model_loaded": product_model_loaded,
         "stored_reorder_level": stored_reorder_level,
         "is_active": is_active,
         "preprocessing": preprocessing,
         "seasonality": seasonality,
-        "forecast_days_filled_by_average": _places(
-            0.0 if forecast is None else horizon_demand["days_filled_by_average"]
-        ),
+        "forecast_days_filled_by_average": _places(filled),
+        "daily_forecast": daily_forecast,
+        "forecast_start": forecast_start,
+        "backtest": backtest,
         "assumptions": assumptions,
         "limitations": limitations,
     }
@@ -441,6 +551,31 @@ def _prepare_rows(
         "demand_source_counts": dict(counts),
     }
     return {"series": series, "preprocessing": preprocessing}
+
+
+def _data_quality(series: Sequence[tuple[date, int]], as_of: date | None) -> tuple[int, list[str]]:
+    """The longest run of days without a sale, and what that may mean."""
+
+    longest, current, run_end = 0, 0, series[0][0]
+    for day, quantity in series:
+        current = current + 1 if quantity == 0 else 0
+        if current > longest:
+            longest, run_end = current, day
+    selling = sum(1 for _day, quantity in series if quantity > 0)
+    warnings: list[str] = []
+    if longest >= max(14, 4 * len(series) / max(selling, 1)):
+        start = run_end - timedelta(days=longest - 1)
+        warnings.append(
+            f"No sales for {longest} days in a row ({start.isoformat()} to {run_end.isoformat()}). "
+            "Check that no sales file is missing."
+        )
+    if as_of is not None and (as_of - series[-1][0]).days > 14:
+        warnings.append(
+            f"The newest recorded sale is {(as_of - series[-1][0]).days} days old. Import recent sales for a current forecast."
+        )
+    if len(series) < 56:
+        warnings.append("There is less than 8 weeks of history, so the forecast is rough.")
+    return longest, warnings
 
 
 def _load_prepared_product(product_id: str, panel_csv: Path) -> dict[str, object]:

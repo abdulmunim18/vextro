@@ -1,32 +1,33 @@
-"""Inference service for the saved ARIMA price model.
+"""Forecast one supplied price history.
 
-The service loads the model selected in the ARIMA notebook and applies that
-fixed order to a new observed-price history. It does not search for a new
-order and it does not fill missing dates.
+``infer_price_forecast`` backtests every model of ``price_forecasting.engine``
+on the supplied history, picks one and forecasts the following days. Errors and
+confidence in the response are measured on that same history. Nothing is
+written to the database.
 
-Calling the saved results object directly would continue the Tesco training
-series. A request therefore refits the saved order on the observations in
-that request. For the saved order, ARIMA(0, 1, 0) with no constant, every
-forecast step is the last observed price.
+``load_price_model`` reads the saved notebook model (price-arima-v1, an
+ARIMA(0, 1, 0) fitted on one Tesco series). It is kept for reference and is no
+longer used to forecast.
 """
 
 from __future__ import annotations
 
 import json
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from decimal import Decimal, ROUND_HALF_UP
 from math import isfinite
 from pathlib import Path
 from typing import Mapping, Sequence
 
+from price_forecasting import engine
 from price_forecasting.anomaly import detect_price_anomalies
+from price_forecasting.series import MAX_FILL_DAYS, build_daily_series
 from price_forecasting.trend import classify_price_trend
 from shared.model_cache import cached, file_stamp
 
 try:
-    from statsmodels.tsa.arima.model import ARIMA, ARIMAResults
-except ImportError:  # The closed form below covers the saved order.
-    ARIMA = None
+    from statsmodels.tsa.arima.model import ARIMAResults
+except ImportError:
     ARIMAResults = None
 
 ML_ROOT = Path(__file__).resolve().parents[1]
@@ -37,17 +38,9 @@ MONEY = Decimal("0.01")
 CONFIDENCE_PLACES = Decimal("0.0001")
 PERCENT_PLACES = Decimal("0.0001")
 
-CONFIDENCE_CALCULATION = (
-    "confidence = round(clip(1 - holdout_sMAPE / 100, 0, 1), 4). "
-    "holdout_sMAPE is the symmetric mean absolute percentage error of "
-    "model_version price-arima-v1 on its chronological test, stored in "
-    "evaluation.json. The value is a property of that saved evaluation. "
-    "It is not sampled, not a probability, and not recalculated from the request."
-)
-
 
 class PriceForecastInferenceError(ValueError):
-    """The request cannot be forecast with the saved model."""
+    """The request cannot be forecast."""
 
 
 def infer_price_forecast(
@@ -56,7 +49,7 @@ def infer_price_forecast(
     *,
     currency: str,
     horizon_days: int = 14,
-    artifact_dir: Path | None = None,
+    lstm_dir: Path | None = None,
 ) -> dict[str, object]:
     """Return the decision contract for one supplied price history."""
 
@@ -68,58 +61,70 @@ def infer_price_forecast(
             f"horizon_days must be from 1 to {MAX_HORIZON_DAYS}."
         )
 
-    model = load_price_model(artifact_dir)
     prepared = preprocess_observations(observations)
-    prices = [row["price"] for row in prepared]
-    current_price = prices[-1]
-    predicted = forecast_saved_order(
-        prices,
-        model["order"],
-        horizon_days,
-        trend=str(model["trend"]),
-    )
+    rows = [(row["date"], row["price"]) for row in prepared]
+    latest = build_daily_series(rows)
+    whole = build_daily_series(rows, keep_latest_stretch=False)
+    # Short gaps are filled. Older data before a long gap is dropped, unless
+    # what remains is too short to test; then every gap is filled and disclosed.
+    use_whole = len(latest) < engine.minimum_days(horizon_days)
+    series = whole if use_whole else latest
+    long_gaps_filled = use_whole and latest.start_date != whole.start_date
+    dropped_before = None if use_whole or latest.start_date == whole.start_date else latest.start_date
+
+    lstm = engine.load_lstm(lstm_dir)
+    try:
+        batch = engine.forecast_batch({"request": series}, horizon=horizon_days, lstm=lstm)
+    except engine.InsufficientHistory as error:
+        raise PriceForecastInferenceError(str(error)) from error
+    item = batch.series["request"]
+    chosen = item.test_metrics[item.selected_model]
+    naive = item.test_metrics[engine.BASELINE]
+    score, label = engine.confidence(item, horizon_days)
+
+    current_price = prepared[-1]["price"]
     trend = classify_price_trend(
         current_price,
-        predicted,
+        item.predictions,
         stability_threshold_percent=2.0,
-        forecast_name=str(model["model_name"]),
+        forecast_name=item.model_label,
         currency=normalized_currency,
     )
     anomaly_report = detect_price_anomalies(
         [{"date": row["date"], "price": row["price"]} for row in prepared]
     )
-    last_date = prepared[-1]["date"]
-    forecast_points = [
-        {
-            "forecast_date": last_date + timedelta(days=step),
-            "predicted_price": _money(price),
-        }
-        for step, price in enumerate(predicted, start=1)
-    ]
-    limitations = _limitations(
-        model,
-        normalized_currency,
-        int(anomaly_report["summary"]["anomaly_count"]),
-    )
+
     return {
         "product_id": product_id,
         "current_price": _money(current_price),
-        "forecast_price": _money(predicted[-1]),
+        "forecast_price": _money(item.predictions[-1]),
         "trend": trend["trend"],
-        "confidence": float(model["confidence"]),
-        "model_version": model["model_version"],
-        "model_name": model["model_name"],
+        "confidence": score,
+        "model_version": engine.ENGINE_VERSION,
+        "model_name": item.selected_model,
+        "model_label": item.model_label,
+        "is_baseline": item.is_baseline,
+        "selection_reason": batch.selection_reason,
         "currency": normalized_currency,
-        "as_of_date": last_date,
+        "as_of_date": prepared[-1]["date"],
         "horizon_days": horizon_days,
         "percent_change": _places(Decimal(str(trend["percent_change"]))),
         "stability_threshold_percent": Decimal("2.00"),
-        "confidence_label": model["confidence_label"],
-        "confidence_calculation": CONFIDENCE_CALCULATION,
-        "holdout_smape": model["holdout_smape"],
-        "holdout_points": model["holdout_points"],
-        "model_order": list(model["order"]),
-        "model_source": model["model_source"],
+        "confidence_label": label,
+        "confidence_calculation": engine.CONFIDENCE_CALCULATION,
+        "holdout_smape": float(chosen["smape"]),
+        "holdout_points": int(chosen["points"]),
+        "holdout_mae": chosen["mae"],
+        "holdout_rmse": chosen["rmse"],
+        "holdout_wape": chosen["wape"],
+        "holdout_mape": chosen["mape"],
+        "holdout_relative_mae": chosen["relative_mae"],
+        "model_comparison": item.test_metrics,
+        "model_order": list(item.arima_order) if item.arima_order else None,
+        "model_source": (
+            "chosen and fitted on the request history"
+            + (", with the saved global LSTM as one candidate" if batch.lstm_used else "")
+        ),
         "anomalies": [
             {
                 "observed_date": date.fromisoformat(str(point["date"])),
@@ -130,13 +135,31 @@ def infer_price_forecast(
             }
             for point in anomaly_report["anomalies"]
         ],
-        "limitations": limitations,
-        "forecast": forecast_points,
+        "limitations": _limitations(
+            batch.selection_reason,
+            item,
+            chosen,
+            naive,
+            horizon_days,
+            filled_days=series.filled_days,
+            long_gaps_filled=long_gaps_filled,
+            dropped_before=dropped_before,
+            anomaly_count=int(anomaly_report["summary"]["anomaly_count"]),
+        ),
+        "forecast": [
+            {
+                "forecast_date": day,
+                "predicted_price": _money(price),
+                "lower_price": _money(item.lower[index]) if item.lower else None,
+                "upper_price": _money(item.upper[index]) if item.upper else None,
+            }
+            for index, (day, price) in enumerate(zip(item.dates, item.predictions))
+        ],
     }
 
 
 def load_price_model(artifact_dir: Path | None = None) -> dict[str, object]:
-    """Load the saved order, trend, and the hold-out score used as confidence."""
+    """Load the saved notebook order, trend and hold-out score (reference only)."""
 
     directory = artifact_dir or DEFAULT_ARTIFACT_DIR
     names = (
@@ -202,7 +225,7 @@ def _load_price_model(directory: Path) -> dict[str, object]:
         "order": order,
         "trend": trend,
         "confidence": confidence,
-        "confidence_label": _confidence_label(confidence, holdout_points),
+        "confidence_label": _saved_confidence_label(confidence, holdout_points),
         "holdout_smape": float(smape),
         "holdout_points": holdout_points,
         "evaluation_currency": str(preprocessing["currency"]),
@@ -258,35 +281,59 @@ def preprocess_observations(
     if len(prepared) < MIN_INFERENCE_OBSERVATIONS:
         raise PriceForecastInferenceError(
             f"At least {MIN_INFERENCE_OBSERVATIONS} observed prices are required. "
-            f"Received {len(prepared)}. The ARIMA rolling-origin check used the same minimum."
+            f"Received {len(prepared)}."
         )
     return prepared
 
 
-def forecast_saved_order(
-    prices: Sequence[float],
-    order: tuple[int, int, int],
-    horizon: int,
+def _limitations(
+    selection_reason: str,
+    item: "engine.SeriesForecast",
+    chosen: Mapping[str, object],
+    naive: Mapping[str, object],
+    horizon_days: int,
     *,
-    trend: str,
-) -> list[float]:
-    """Forecast by refitting the saved order on the request history."""
-
-    if order == (0, 1, 0) and trend == "n":
-        # A no-constant random walk forecasts the last observation. Fitting it
-        # again through maximum likelihood is the same forecast and fails on a
-        # flat history because the innovation variance is zero.
-        return [float(prices[-1])] * horizon
-    if ARIMA is None:
-        raise PriceForecastInferenceError(
-            "statsmodels is required to forecast an order other than ARIMA(0, 1, 0)."
+    filled_days: int,
+    long_gaps_filled: bool,
+    dropped_before: date | None,
+    anomaly_count: int,
+) -> list[str]:
+    limitations = [
+        (
+            "product_id is copied from the request. This call does not check "
+            "that the id exists in the VEXTRO database."
+        ),
+        selection_reason,
+        (
+            f"Error on {item.test_days} recent days the model did not see "
+            f"(windows of {item.backtest_horizon} days): sMAPE {chosen['smape']}%, "
+            f"last-price baseline {naive['smape']}%."
+        ),
+        (
+            f"{anomaly_count} unusual moves were found in the supplied history. "
+            "A large decrease is a sudden-discount candidate, not a data error."
+        ),
+        "Forecast dates are the calendar days after the last observation.",
+    ]
+    if item.is_baseline:
+        limitations.append("The forecast repeats the last observed price; it does not predict a change.")
+    if item.price_changes == 0:
+        limitations.append("The price never changed in this history, so a change cannot be anticipated.")
+    if item.backtest_horizon < horizon_days:
+        limitations.append(
+            f"Accuracy was only measured up to {item.backtest_horizon} days ahead; later days are less certain."
         )
-
-    fitted = ARIMA(list(prices), order=order, trend=trend).fit()
-    predicted = [float(value) for value in fitted.forecast(horizon)]
-    if len(predicted) != horizon or any(value <= 0 or not isfinite(value) for value in predicted):
-        raise PriceForecastInferenceError("The model did not return a positive forecast.")
-    return predicted
+    if filled_days:
+        limitations.append(
+            f"{filled_days} days without a captured price were filled with the previous price"
+            + (f", including gaps longer than {MAX_FILL_DAYS} days." if long_gaps_filled else ".")
+        )
+    if dropped_before is not None:
+        limitations.append(
+            f"Only prices from {dropped_before.isoformat()} were used: older ones are separated by a gap "
+            f"of more than {MAX_FILL_DAYS} days."
+        )
+    return limitations
 
 
 def _confidence_from_smape(smape: Decimal) -> Decimal:
@@ -300,56 +347,14 @@ def _confidence_from_smape(smape: Decimal) -> Decimal:
     return score.quantize(CONFIDENCE_PLACES, rounding=ROUND_HALF_UP)
 
 
-def _confidence_label(score: Decimal, holdout_points: int) -> str:
-    """Map the numeric score to the label stored by the existing forecast table.
-
-    The table accepts only low, medium, or high. A hold-out shorter than the
-    40-observation inference minimum stays low: the numeric score can look
-    strong while the test is too short to support a stronger label.
-    """
+def _saved_confidence_label(score: Decimal, holdout_points: int) -> str:
+    """Label of the saved notebook model (its hold-out is too short to rate above low)."""
 
     if holdout_points < MIN_INFERENCE_OBSERVATIONS or score < Decimal("0.60"):
         return "low"
     if score < Decimal("0.80"):
         return "medium"
     return "high"
-
-
-def _limitations(model: Mapping[str, object], currency: str, anomaly_count: int) -> list[str]:
-    limitations = [
-        (
-            "product_id is copied from the request. This call does not check "
-            "that the id exists in the VEXTRO database."
-        ),
-        (
-            "ARIMA(0, 1, 0) with no constant forecasts the last observed price "
-            "at every horizon step. The expected move is stable when that price "
-            "is compared with itself."
-        ),
-        (
-            f"Confidence {model['confidence']} comes from hold-out sMAPE "
-            f"{model['holdout_smape']} on {model['holdout_points']} chronological "
-            f"test days for {model['model_version']}. The database label is "
-            f"{model['confidence_label']} because that test is shorter than "
-            f"{MIN_INFERENCE_OBSERVATIONS} observations."
-        ),
-        (
-            "The hold-out was Tesco Nescafe Original Instant Coffee 300g in GBP. "
-            "It is not a Daraz or PriceOye result, and on that test ARIMA matched "
-            "the naive last-price forecast."
-        ),
-        (
-            f"{anomaly_count} unusual moves were found in the supplied history. "
-            "A large decrease is a sudden-discount candidate, not a data error."
-        ),
-        "Forecast dates are the next calendar days after the last observation. The model forecasts future observed steps.",
-    ]
-    if currency != model["evaluation_currency"]:
-        limitations.append(
-            f"The request currency is {currency}. The saved confidence was measured in "
-            f"{model['evaluation_currency']}."
-        )
-    return limitations
 
 
 def _read_json(path: Path) -> dict[str, object]:

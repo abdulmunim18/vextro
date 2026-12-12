@@ -40,6 +40,7 @@ from app.models.scrape_run import ScrapeRun
 from app.models.seller import Seller
 from app.models.seller_trust_analysis import SellerTrustAnalysis
 from app.models.user import User
+from app.models.user_event import UserEvent
 from app.models.user_role import user_roles
 
 
@@ -84,5 +85,6 @@ __all__ = [
     "Seller",
     "SellerTrustAnalysis",
     "User",
+    "UserEvent",
     "user_roles",
 ]

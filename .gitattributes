@@ -6,3 +6,6 @@
 ml/github_parts/parts/** binary
 *.joblib binary
 ml/datasets/fake_reviews/fake_reviews_dataset.csv -text
+
+# Over GitHub's 100 MB file limit, so stored with Git LFS.
+ml/artifacts/sentiment_multilingual/xlmr/model.safetensors filter=lfs diff=lfs merge=lfs -text

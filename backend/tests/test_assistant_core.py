@@ -434,8 +434,19 @@ def test_single_product_intent_does_not_silently_pick_first_context_item() -> No
         entities={},
     )
 
-    assert answer.startswith("Which product do you mean?")
+    # The question is asked in the shopper's language.
+    assert answer.startswith("Aap kaunsa product keh rahe hain?")
     assert grounded_data["needs_clarification"] is True
+
+    english_answer, _ = service._build_answer(
+        None,
+        user_id=1,
+        intent="lowest_price",
+        message="what is the price",
+        products=products,
+        entities={},
+    )
+    assert english_answer.startswith("Which product do you mean?")
 
 
 def test_comparison_without_available_offers_never_renders_none(

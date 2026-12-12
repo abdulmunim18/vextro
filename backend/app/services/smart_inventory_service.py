@@ -6,10 +6,12 @@ lead-time column. The stored reorder_level is returned and is not updated.
 """
 
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.repositories.smart_inventory_repository import list_sales_for_business_product
 from app.services.sme_service import SMEService
 
@@ -68,7 +70,8 @@ def advise_for_organization(
         planning_days=planning_days,
         on_order=on_order,
         horizon_days=horizon_days,
-        forecast_method="historical_mean",
+        forecast_method="auto",
+        as_of=datetime.now(settings.digest_zoneinfo).date(),
         gap_policy=gap_policy,
         demand_series_label="sales_records",
         stock_source="business_products.stock_level" if uses_stored_stock else "request",

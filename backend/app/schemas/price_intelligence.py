@@ -133,6 +133,27 @@ class PriceForecastPoint(BaseModel):
         max_digits=14,
         decimal_places=2,
     )
+    # 80% range from the model's past errors, when there were enough of them.
+    lower_price: Decimal | None = Field(
+        default=None,
+        gt=0,
+        max_digits=14,
+        decimal_places=2,
+    )
+    upper_price: Decimal | None = Field(
+        default=None,
+        gt=0,
+        max_digits=14,
+        decimal_places=2,
+    )
+
+    @model_validator(mode="after")
+    def validate_interval(self) -> Self:
+        if self.lower_price is not None and self.lower_price > self.predicted_price:
+            raise ValueError("lower_price cannot be above predicted_price")
+        if self.upper_price is not None and self.upper_price < self.predicted_price:
+            raise ValueError("upper_price cannot be below predicted_price")
+        return self
 
 
 class PriceForecastPublishRequest(BaseModel):
@@ -149,6 +170,9 @@ class PriceForecastPublishRequest(BaseModel):
     mae: Decimal | None = Field(default=None, ge=0)
     rmse: Decimal | None = Field(default=None, ge=0)
     mape: Decimal | None = Field(default=None, ge=0)
+    wape: Decimal | None = Field(default=None, ge=0)
+    relative_mae: Decimal | None = Field(default=None, ge=0)
+    evaluation: dict[str, object] | None = None
     confidence: Literal["low", "medium", "high"]
     forecast: list[PriceForecastPoint] = Field(min_length=1, max_length=90)
     limitations: list[str] = Field(min_length=1, max_length=20)
@@ -230,10 +254,55 @@ class ProductPriceForecastResponse(BaseModel):
     mae: Decimal | None = None
     rmse: Decimal | None = None
     mape: Decimal | None = None
+    wape: Decimal | None = None
+    relative_mae: Decimal | None = None
+    evaluation: dict[str, object] | None = None
     confidence: Literal["low", "medium", "high"] | None = None
     forecast: list[PriceForecastPoint] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
     generated_at: datetime | None = None
+
+
+class OfferValueResponse(BaseModel):
+    """Best-value score (0-100) of one live offer against its own variant."""
+
+    listing_id: int
+    product_variant_id: int
+    variant_label: str | None = None
+    platform_name: str
+    seller_name: str | None = None
+    product_url: str
+    current_price: Decimal
+    score: float = Field(ge=0, le=100)
+    factors: dict[str, float]
+    history_days: int = Field(ge=0)
+    competitor_count: int = Field(ge=0)
+    uses_forecast: bool
+
+
+class VariantAnomalyResponse(BaseModel):
+    """An unusual day-to-day move of a variant's cheapest price."""
+
+    product_variant_id: int
+    variant_label: str | None = None
+    observed_date: date
+    price: Decimal
+    percent_change: Decimal
+    labels: list[str]
+
+
+class ProductPriceInsightsResponse(BaseModel):
+    """Competitor value scores and price anomalies for one product."""
+
+    status: Literal["available", "insufficient_data"]
+    product_id: int
+    product_name: str
+    currency: str = "PKR"
+    offers: list[OfferValueResponse] = Field(default_factory=list)
+    anomalies: list[VariantAnomalyResponse] = Field(default_factory=list)
+    factor_definitions: dict[str, str] = Field(default_factory=dict)
+    limitations: list[str] = Field(default_factory=list)
+    generated_at: datetime
 
 
 class PriceObservation(BaseModel):
@@ -244,7 +313,7 @@ class PriceObservation(BaseModel):
 
 
 class PriceForecastInferenceRequest(BaseModel):
-    """History sent to the saved ARIMA model. This request does not publish."""
+    """History to forecast. This request does not publish."""
 
     product_id: int = Field(ge=1)
     currency: str = Field(min_length=3, max_length=3)
@@ -271,12 +340,13 @@ class PriceAnomalyBrief(BaseModel):
 
 
 class PriceForecastDecisionResponse(BaseModel):
-    """Decision contract produced from the saved model and the supplied history.
+    """Decision contract produced from the supplied history.
 
-    ``confidence`` is ``1 - holdout_sMAPE / 100`` from the chronological test
-    of this model version, clipped to 0–1 and rounded to 4 decimal places.
-    ``confidence_label`` is the low/medium/high value accepted by the existing
-    forecast table. A hold-out shorter than 40 observations remains low.
+    The model is chosen on that history. ``confidence`` is
+    ``1 - holdout_sMAPE / 100`` of that model on the most recent days of the
+    same history, which it did not see; ``confidence_calculation`` states how
+    ``confidence_label`` is derived. ``model_order`` is set for ARIMA (and the
+    naive baseline, a random walk) only.
     """
 
     product_id: int
@@ -295,7 +365,16 @@ class PriceForecastDecisionResponse(BaseModel):
     confidence_calculation: str
     holdout_smape: float = Field(ge=0)
     holdout_points: int = Field(ge=1)
-    model_order: list[int] = Field(min_length=3, max_length=3)
+    holdout_mae: float | None = None
+    holdout_rmse: float | None = None
+    holdout_wape: float | None = None
+    holdout_mape: float | None = None
+    holdout_relative_mae: float | None = None
+    model_label: str | None = None
+    is_baseline: bool = False
+    selection_reason: str | None = None
+    model_comparison: dict[str, dict[str, float | int | None]] = Field(default_factory=dict)
+    model_order: list[int] | None = Field(default=None, min_length=3, max_length=3)
     model_source: str
     anomalies: list[PriceAnomalyBrief] = Field(default_factory=list)
     limitations: list[str] = Field(min_length=1)
