@@ -5,47 +5,21 @@ import {
   getProductReviewAnalysis,
   getProductReviews,
 } from "../services/catalogService";
-import { formatDate } from "../utils/productDisplay";
 import CommunitySourceBox from "./CommunitySourceBox";
+import ReviewEvidence, { StarRating } from "./ReviewEvidence";
 import DarazRatingBox from "./DarazRatingBox";
 import { summariseDarazRatings } from "../utils/darazRatings";
+import {
+  REVIEW_PLATFORM_CODES,
+  summariseStoreReviews,
+} from "../utils/reviewGroups";
 
-// The reviews API only paginates in one direction, so we pull a generous
-// first page and split it client-side by platform. 100 is the server's
-// maximum page_size — enough to cover ~50 reviews per marketplace for a
-// single product without a second request.
+// Each store's reviews are requested on their own (platform_code), so a
+// store with hundreds of reviews cannot push another store's off the page.
+// 100 is the server's maximum page_size: the newest 100 per store are
+// loaded, while the box's counts are the store's totals from the API.
 const FETCH_PAGE_SIZE = 100;
-const REVIEWS_PER_PLATFORM_BOX = 6;
-// Stores whose review text VEXTRO can read: PriceOye's own reviews and the
-// Judge.me reviews on Friends Home's and Jalal's product pages. A store gets
-// a box only where it lists this product or has reviewed it. Daraz closes
-// its review pages to other sites, so it has its rating box instead.
-const SUPPORTED_PLATFORM_CODES = ["priceoye", "friendshome", "jalal"];
 const MIN_REVIEWS_FOR_RECOMMENDATION = 3;
-
-const SUSPICION_STYLES = {
-  low: {
-    text: "text-emerald-700",
-    bg: "bg-emerald-50",
-    border: "border-emerald-200",
-    dot: "bg-emerald-500",
-    label: "Low suspicion",
-  },
-  medium: {
-    text: "text-amber-700",
-    bg: "bg-amber-50",
-    border: "border-amber-200",
-    dot: "bg-amber-500",
-    label: "Medium suspicion",
-  },
-  high: {
-    text: "text-red-700",
-    bg: "bg-red-50",
-    border: "border-red-200",
-    dot: "bg-red-500",
-    label: "High suspicion",
-  },
-};
 
 const PLATFORM_LABELS = {
   daraz: "Daraz",
@@ -53,26 +27,6 @@ const PLATFORM_LABELS = {
   friendshome: "Friends Home",
   jalal: "Jalal Electronics",
 };
-
-function StarRating({ value }) {
-  const rounded = Math.round(value ?? 0);
-
-  return (
-    <span className="inline-flex items-center gap-0.5 text-amber-500">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <span
-          key={star}
-          className={
-            star <= rounded ? "text-amber-500" : "text-slate-300"
-          }
-          aria-hidden="true"
-        >
-          ★
-        </span>
-      ))}
-    </span>
-  );
-}
 
 function DistributionBar({ label, count, total }) {
   const percentage = total > 0 ? (count / total) * 100 : 0;
@@ -95,16 +49,9 @@ function DistributionBar({ label, count, total }) {
   );
 }
 
-function dominantLevel(low, medium, high) {
-  if (high >= medium && high >= low) return "high";
-  if (medium >= low) return "medium";
-  return "low";
-}
-
 // What the marketplace itself reports for this product: its star rating and
-// how many buyers rated it. VEXTRO can read only some of the review text
-// (none of it on Daraz, which closes its review pages to other sites), so
-// these figures are the fuller picture of what buyers think.
+// how many buyers rated it. VEXTRO reads only the newest reviews of each
+// store, so these figures are the fuller picture of what buyers think.
 function summariseMarketplaceRatings(listings) {
   const rated = listings.filter(
     (listing) =>
@@ -277,23 +224,7 @@ function EmptyPlatformCard({ label, marketplace, isListed }) {
 }
 
 function PlatformReviewBox({ label, group }) {
-  const {
-    reviews,
-    marketplace,
-    total,
-    averageRating,
-    distribution,
-    analyzed,
-    low,
-    medium,
-    high,
-    averageSuspicion,
-  } = group;
-
-  const trustLevel = analyzed > 0
-    ? dominantLevel(low, medium, high)
-    : null;
-  const trustStyle = trustLevel ? SUSPICION_STYLES[trustLevel] : null;
+  const { marketplace, total, averageRating, distribution } = group;
 
   return (
     <div className="flex h-full flex-col rounded-3xl border border-vextro-border bg-white p-5 shadow-sm">
@@ -302,7 +233,7 @@ function PlatformReviewBox({ label, group }) {
           {label}
         </span>
         <span className="rounded-full border border-vextro-border bg-white px-3 py-1 text-[10px] font-black text-vextro-muted">
-          {total} {total === 1 ? "review" : "reviews"} shown
+          {total} {total === 1 ? "review" : "reviews"} read
         </span>
       </div>
 
@@ -339,81 +270,7 @@ function PlatformReviewBox({ label, group }) {
         ))}
       </div>
 
-      {trustStyle ? (
-        <div
-          className={`mt-5 rounded-2xl border p-3 ${trustStyle.text} ${trustStyle.bg} ${trustStyle.border}`}
-        >
-          <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.14em]">
-            <span
-              className={`inline-block size-2 rounded-full ${trustStyle.dot}`}
-            />
-            {trustStyle.label} · {analyzed} of {total} analysed
-          </div>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-bold">
-            <span>Low {low}</span>
-            <span>Med {medium}</span>
-            <span>High {high}</span>
-            {averageSuspicion !== null ? (
-              <span>Avg score {averageSuspicion.toFixed(1)}</span>
-            ) : null}
-          </div>
-        </div>
-      ) : (
-        <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-[11px] font-bold text-slate-500">
-          Review-risk analysis has not run for this platform yet.
-        </div>
-      )}
-
-      <div className="mt-5 space-y-3">
-        {reviews.slice(0, REVIEWS_PER_PLATFORM_BOX).map((review) => (
-          <article
-            className="rounded-2xl border border-vextro-border bg-vextro-canvas p-4"
-            key={review.id}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="min-w-0">
-                <strong className="block truncate text-xs font-black text-vextro-ink">
-                  {review.reviewer_display_name || "Anonymous buyer"}
-                </strong>
-                <div className="mt-1 flex flex-wrap items-center gap-2">
-                  <StarRating value={review.rating} />
-                  {review.verified_purchase ? (
-                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-black uppercase tracking-wide text-emerald-700">
-                      Verified
-                    </span>
-                  ) : null}
-                  {review.suspicion ? (
-                    <span className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wide ${SUSPICION_STYLES[review.suspicion.suspicion_level].bg} ${SUSPICION_STYLES[review.suspicion.suspicion_level].text}`}>
-                      {review.suspicion.suspicion_level} suspicion {review.suspicion.suspicion_score}
-                    </span>
-                  ) : null}
-                </div>
-              </div>
-              <span className="text-[10px] font-bold text-vextro-muted">
-                {formatDate(review.reviewed_at)}
-              </span>
-            </div>
-            {review.review_text ? (
-              <p className="mt-3 line-clamp-4 text-xs leading-6 text-vextro-ink">
-                {review.review_text}
-              </p>
-            ) : (
-              <p className="mt-3 text-[11px] italic text-vextro-muted">
-                (Reviewer left only a rating.)
-              </p>
-            )}
-          </article>
-        ))}
-
-        {reviews.length > REVIEWS_PER_PLATFORM_BOX ? (
-          <p className="text-center text-[10px] font-bold text-vextro-muted">
-            + {reviews.length - REVIEWS_PER_PLATFORM_BOX} more{" "}
-            {label} {reviews.length - REVIEWS_PER_PLATFORM_BOX === 1
-              ? "review"
-              : "reviews"}
-          </p>
-        ) : null}
-      </div>
+      <ReviewEvidence label={label} group={group} />
     </div>
   );
 }
@@ -563,8 +420,8 @@ function TrustRecommendation({ groups }) {
 }
 
 function ReviewsPanel({ productId, listings = [], platformNames }) {
-  const [reviewsResponse, setReviewsResponse] = useState(null);
-  const [analysis, setAnalysis] = useState(null);
+  // { [platform code]: { reviews, analysis } }, one entry per store.
+  const [storeReviews, setStoreReviews] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState(null);
   const [communitySources, setCommunitySources] = useState([]);
@@ -604,23 +461,28 @@ function ReviewsPanel({ productId, listings = [], platformNames }) {
       setIsLoading(true);
 
       try {
-        const [reviewsData, analysisData] = await Promise.all([
-          getProductReviews(productId, {
-            page: 1,
-            page_size: FETCH_PAGE_SIZE,
+        // A store's reviews failing to load fails the section, as before;
+        // its analysis failing only hides the suspicion figures.
+        const entries = await Promise.all(
+          REVIEW_PLATFORM_CODES.map(async (code) => {
+            const params = {
+              page: 1,
+              page_size: FETCH_PAGE_SIZE,
+              platform_code: code,
+            };
+            const [reviews, analysisData] = await Promise.all([
+              getProductReviews(productId, params),
+              getProductReviewAnalysis(productId, params).catch(() => null),
+            ]);
+            return [code, { reviews, analysis: analysisData }];
           }),
-          getProductReviewAnalysis(productId, {
-            page: 1,
-            page_size: FETCH_PAGE_SIZE,
-          }).catch(() => null),
-        ]);
+        );
 
         if (!isMounted) {
           return;
         }
 
-        setReviewsResponse(reviewsData);
-        setAnalysis(analysisData);
+        setStoreReviews(Object.fromEntries(entries));
         setErrorMessage(null);
       } catch (error) {
         if (!isMounted) {
@@ -645,94 +507,8 @@ function ReviewsPanel({ productId, listings = [], platformNames }) {
     };
   }, [productId]);
 
-  const platformGroups = useMemo(() => {
-    const reviews = reviewsResponse?.items ?? [];
-    const analysisReviews = analysis?.reviews ?? [];
-    const analysisByReviewId = new Map(
-      analysisReviews.map((item) => [item.review_id, item]),
-    );
-
-    return SUPPORTED_PLATFORM_CODES.map((code) => {
-      const label = PLATFORM_LABELS[code];
-
-      const platformReviews = reviews.filter(
-        (review) => review.platform_code === code,
-      );
-      const total = platformReviews.length;
-
-      const distribution = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-      let sumRating = 0;
-      platformReviews.forEach((review) => {
-        const rating = Number(review.rating);
-        if (rating >= 1 && rating <= 5) {
-          distribution[rating] = (distribution[rating] ?? 0) + 1;
-          sumRating += rating;
-        }
-      });
-      const averageRating = total > 0 ? sumRating / total : null;
-
-      // Correlate analysis items to this platform via listing_id ->
-      // platform_code from the reviews list, since analysis payload
-      // does not include platform_code itself.
-      const reviewIdToPlatform = new Map(
-        reviews.map((review) => [review.id, review.platform_code]),
-      );
-      const platformAnalysis = analysisReviews.filter((item) => {
-        const platformCode = reviewIdToPlatform.get(item.review_id);
-        return platformCode === code;
-      });
-
-      const analyzed = platformAnalysis.length;
-      let low = 0;
-      let medium = 0;
-      let high = 0;
-      let sumSuspicion = 0;
-      platformAnalysis.forEach((item) => {
-        if (item.suspicion_level === "low") low += 1;
-        else if (item.suspicion_level === "medium") medium += 1;
-        else if (item.suspicion_level === "high") high += 1;
-        sumSuspicion += Number(item.suspicion_score ?? 0);
-      });
-      const averageSuspicion = analyzed > 0
-        ? sumSuspicion / analyzed
-        : null;
-
-      const platformListings = listings.filter(
-        (listing) =>
-          String(
-            platformNames?.get(listing.platform_id) ?? "",
-          ).toLowerCase() === code,
-      );
-
-      return {
-        code,
-        label,
-        reviews: [...platformReviews]
-          .map((review) => ({
-            ...review,
-            suspicion: analysisByReviewId.get(review.id) ?? null,
-          }))
-          .sort(
-            (left, right) =>
-              (right.suspicion?.suspicion_score ?? -1) -
-              (left.suspicion?.suspicion_score ?? -1),
-          ),
-        marketplace: summariseMarketplaceRatings(platformListings),
-        isListed: platformListings.length > 0,
-        total,
-        averageRating,
-        distribution,
-        analyzed,
-        low,
-        medium,
-        high,
-        averageSuspicion,
-      };
-    }).filter((group) => group.isListed || group.total > 0);
-  }, [reviewsResponse, analysis, listings, platformNames]);
-
-  // Daraz gets its own box built from its published ratings; it has no
-  // review text VEXTRO may collect. Shown whenever Daraz lists the product.
+  // Daraz's box also lists each seller's Daraz rating, built from the
+  // rating and review count Daraz publishes with every offer.
   const darazSummary = useMemo(() => {
     const darazListings = listings.filter(
       (listing) =>
@@ -745,8 +521,37 @@ function ReviewsPanel({ productId, listings = [], platformNames }) {
       : null;
   }, [listings, platformNames]);
 
-  const boxCount =
-    platformGroups.length + communitySources.length + (darazSummary ? 1 : 0);
+  const platformGroups = useMemo(
+    () =>
+      REVIEW_PLATFORM_CODES.map((code) => {
+        const platformListings = listings.filter(
+          (listing) =>
+            String(
+              platformNames?.get(listing.platform_id) ?? "",
+            ).toLowerCase() === code,
+        );
+        const marketplace =
+          code === "daraz"
+            ? darazSummary?.rating
+              ? { count: darazSummary.count, rating: darazSummary.rating }
+              : null
+            : summariseMarketplaceRatings(platformListings);
+
+        return {
+          code,
+          label: PLATFORM_LABELS[code],
+          ...summariseStoreReviews(
+            storeReviews?.[code]?.reviews,
+            storeReviews?.[code]?.analysis,
+          ),
+          marketplace,
+          isListed: platformListings.length > 0,
+        };
+      }).filter((group) => group.isListed || group.total > 0),
+    [storeReviews, listings, platformNames, darazSummary],
+  );
+
+  const boxCount = platformGroups.length + communitySources.length;
 
   const comparesMarketplaces = platformGroups.length > 1;
   // Counted from the boxes on screen, so a marketplace without a box
@@ -755,14 +560,13 @@ function ReviewsPanel({ productId, listings = [], platformNames }) {
     (sum, group) => sum + group.total,
     0,
   );
-  const marketplaceTotal =
-    platformGroups.reduce(
-      (sum, group) =>
-        sum + Math.max(group.marketplace?.count ?? 0, group.total),
-      0,
-    ) + (darazSummary?.count ?? 0);
+  const marketplaceTotal = platformGroups.reduce(
+    (sum, group) =>
+      sum + Math.max(group.marketplace?.count ?? 0, group.total),
+    0,
+  );
 
-  if (isLoading && reviewsResponse === null) {
+  if (isLoading && storeReviews === null) {
     return (
       <section className="mt-10 rounded-3xl border border-vextro-border bg-white p-6 shadow-sm sm:p-9">
         <span className="text-xs font-black uppercase tracking-[0.18em] text-vextro-primary">
@@ -829,7 +633,13 @@ function ReviewsPanel({ productId, listings = [], platformNames }) {
         }`}
       >
         {platformGroups.map((group) =>
-          group.total > 0 ? (
+          group.code === "daraz" && darazSummary ? (
+            <DarazRatingBox
+              key={group.code}
+              summary={darazSummary}
+              group={group}
+            />
+          ) : group.total > 0 ? (
             <PlatformReviewBox
               key={group.code}
               label={group.label}
@@ -844,7 +654,6 @@ function ReviewsPanel({ productId, listings = [], platformNames }) {
             />
           ),
         )}
-        {darazSummary ? <DarazRatingBox summary={darazSummary} /> : null}
         {boxCount === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center">
             <span className="text-4xl" aria-hidden="true">

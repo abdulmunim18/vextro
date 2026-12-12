@@ -202,6 +202,7 @@ class ReviewService:
         listing_id: int | None,
         page: int,
         page_size: int,
+        platform_code: str | None = None,
     ) -> ProductReviewsResponse:
         if self.repository.get_product(database_session, product_id) is None:
             raise HTTPException(
@@ -224,11 +225,13 @@ class ReviewService:
             listing_id=listing_id,
             offset=(page - 1) * page_size,
             limit=page_size,
+            platform_code=platform_code,
         )
         average, distribution = self.repository.get_product_rating_aggregates(
             database_session,
             product_id=product_id,
             listing_id=listing_id,
+            platform_code=platform_code,
         )
         items = [
             ReviewResponse(

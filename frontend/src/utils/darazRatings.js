@@ -1,7 +1,7 @@
-// Daraz shows the text of its reviews only on its own site, and its review
-// service may not be crawled. What it does publish with every offer is the
-// offer's star rating and how many buyers rated it. This turns those into
-// one figure per seller and their overall, weighted by number of reviews.
+// Daraz publishes with every offer the offer's star rating and how many
+// buyers rated it, which covers far more buyers than the reviews VEXTRO
+// reads. This turns those into one figure per seller and their overall,
+// weighted by number of reviews.
 export function summariseDarazRatings(listings) {
   const bySeller = new Map();
 

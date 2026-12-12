@@ -1,7 +1,10 @@
 import { useState } from "react";
 
-// Built from Daraz's own rating and review count per offer; see
-// utils/darazRatings.js for why there is no review text.
+import ReviewEvidence from "./ReviewEvidence";
+
+// Daraz's box: Daraz's own rating per seller (from the rating and review
+// count Daraz publishes with every offer, see utils/darazRatings.js), then
+// the Daraz reviews VEXTRO read and how its review-risk engine scored them.
 const SELLERS_SHOWN = 5;
 
 function Stars({ value }) {
@@ -21,7 +24,7 @@ function Stars({ value }) {
   );
 }
 
-function DarazRatingBox({ summary }) {
+function DarazRatingBox({ summary, group = null }) {
   const [showAll, setShowAll] = useState(false);
   const sellers = showAll
     ? summary.sellers
@@ -125,10 +128,24 @@ function DarazRatingBox({ summary }) {
         ) : null}
       </div>
 
-      <p className="mt-4 text-[11px] leading-5 text-vextro-muted">
-        Daraz shows the text of its reviews only on its own site, so
-        VEXTRO shows Daraz's own rating for each seller here.
-      </p>
+      {group && group.total > 0 ? (
+        <>
+          <p className="mt-4 text-[11px] leading-5 text-vextro-muted">
+            Below: the {group.total === 1 ? "review" : `${group.total.toLocaleString()} reviews`}{" "}
+            VEXTRO read from Daraz
+            {group.averageRating !== null
+              ? `, average ${group.averageRating.toFixed(1)} / 5`
+              : ""}
+            .
+          </p>
+          <ReviewEvidence label="Daraz" group={group} />
+        </>
+      ) : (
+        <p className="mt-4 text-[11px] leading-5 text-vextro-muted">
+          VEXTRO has not read any Daraz reviews of this product yet, so
+          Daraz's own rating for each seller is shown here.
+        </p>
+      )}
 
       {summary.url ? (
         <a
