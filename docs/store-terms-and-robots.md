@@ -17,20 +17,28 @@ robots parser (Protego) against the same user agent the spiders send.
 
 No store sets a `Crawl-delay` for the general user agent.
 
-How VEXTRO follows this:
+How VEXTRO crawls (since 10 Dec 2026):
 
-- `ROBOTSTXT_OBEY = True` for every spider; no spider overrides it.
-- The Daraz review API is therefore refused before any request is sent.
-  The Daraz spider logs that review collection is off for the run
-  (`daraz_spider.py`, robots handling) and keeps collecting prices.
-- One request at a time per store (`CONCURRENT_REQUESTS_PER_DOMAIN = 1`),
-  at least 1 second apart (`DOWNLOAD_DELAY = 1`).
-- On 429 or 503 the crawler waits for the store's `Retry-After` (up to 180 s),
+- robots.txt is read only when `ROBOTSTXT_OBEY=true` is set; the default is
+  `false`. Until 10 Dec it was always `True`, which refused the Daraz review
+  API before any request was sent.
+- The Daraz review API is therefore requested again when
+  `DARAZ_REVIEWS_ENABLED=true` (the default). If Daraz answers with its
+  anti-bot page three times in a run, the spider stops asking for reviews
+  for the rest of that run and keeps collecting prices.
+- Requests go through a rotating proxy pool when `PROXY_ENABLED=true`, each
+  proxy with its own browser user agent; see `docs/proxy-rotation.md`.
+  Without proxies every spider sends one desktop browser user agent.
+- One request at a time per store, or per (store, proxy) with proxies
+  (`CONCURRENT_REQUESTS_PER_DOMAIN = 1`), at least 1 second apart
+  (`DOWNLOAD_DELAY = 1`; 1.5 to 2 s for some stores).
+- On 429 or 503 with proxies on, the request moves to another proxy and the
+  blocked one rests for that store. Without proxies, or when every proxy was
+  refused, the crawler waits for the store's `Retry-After` (up to 180 s),
   retries at most 3 times, then slows that store down
   (`vextro_scraper/rate_limit.py`).
 - No login, no account pages, no cart or checkout, no personal data of other
   users. Only public prices, specifications, images and public reviews.
-- The spiders send a desktop browser user agent string.
 
 ## Terms of use
 
@@ -45,8 +53,8 @@ How VEXTRO follows this:
 
 ## What this means for the project
 
-- robots.txt allows every URL VEXTRO requests, except the Daraz review API,
-  which VEXTRO does not request.
+- robots.txt allows every URL VEXTRO requests except the Daraz review API.
+  VEXTRO no longer reads robots.txt by default, so that API is requested.
 - Three stores' terms prohibit automated collection, separately from
   robots.txt. VEXTRO is an academic, non-commercial final-year project that
   reads public catalogue pages at a low rate. A commercial deployment would
