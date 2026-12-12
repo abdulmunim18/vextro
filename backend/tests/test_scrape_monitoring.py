@@ -452,3 +452,60 @@ def test_a_full_crawl_with_a_sharp_drop_is_flagged_as_a_layout_change(
     body = response.json()
     assert body["status"] == "partial"
     assert "Possible layout change: found 12 items, usually about 300" in body["error_summary"]
+
+
+def test_finished_run_keeps_proxy_numbers_without_passwords(client: TestClient) -> None:
+    run = start_run(client)
+    proxy = {
+        "id": "p1",
+        "proxy": "http://user:s3cret@10.0.0.1:8080",
+        "state": "healthy",
+        "requests": 5,
+        "successes": 4,
+        "failures": 0,
+        "blocks": 1,
+        "avg_latency_ms": 1200,
+        "blocked_stores": ["priceoye.pk"],
+    }
+    response = client.patch(
+        f"{RUNS_ENDPOINT}/{run['id']}",
+        headers=headers(),
+        json={
+            "crawl_succeeded": True,
+            "items_discovered": 3,
+            "items_ingested": 3,
+            "items_rejected": 0,
+            "items_failed": 0,
+            "error_count": 0,
+            "proxy_stats": [proxy],
+        },
+    )
+    assert response.status_code == 200
+    stored = response.json()["proxy_stats"]
+    assert stored[0]["proxy"] == "http://user:***@10.0.0.1:8080"
+    assert "s3cret" not in response.text
+    assert stored[0]["blocks"] == 1
+
+    bad = start_run(client)
+    response = client.patch(
+        f"{RUNS_ENDPOINT}/{bad['id']}",
+        headers=headers(),
+        json={
+            "crawl_succeeded": True,
+            "items_discovered": 1,
+            "items_ingested": 1,
+            "items_rejected": 0,
+            "items_failed": 0,
+            "error_count": 0,
+            "proxy_stats": [{**proxy, "requests": -1}],
+        },
+    )
+    assert response.status_code == 422
+
+
+def test_run_without_proxies_has_no_proxy_numbers(client: TestClient) -> None:
+    run = start_run(client)
+    response = finish_run(
+        client, run["id"], crawl_succeeded=True, discovered=1, ingested=1, rejected=0, failed=0, errors=0
+    )
+    assert response.json()["proxy_stats"] is None

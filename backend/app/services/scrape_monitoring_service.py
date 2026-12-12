@@ -299,6 +299,11 @@ class ScrapeMonitoringService:
                 price_changes=payload.price_changes,
                 reviews_added=payload.reviews_added,
                 error_summary=self._sanitize_text(error_summary),
+                proxy_stats=(
+                    None
+                    if payload.proxy_stats is None
+                    else [stat.model_dump() for stat in payload.proxy_stats]
+                ),
             )
             # A run that probably misread the pages proves nothing about
             # which listings are gone.

@@ -409,3 +409,31 @@ def test_a_store_rate_limit_is_named_in_the_run_summary():
     extension.spider_closed(spider, reason='finished')
 
     assert session.calls[1][2]['json']['error_summary'] == 'rate_limited=2'
+
+
+def test_finish_payload_carries_proxy_numbers_only_when_rotation_is_on():
+    from scrapy.statscollectors import MemoryStatsCollector
+    from scrapy.utils.test import get_crawler
+
+    from vextro_scraper.proxy_pool import ProxyPool
+
+    spider = SimpleNamespace(name='priceoye_tablets', platform_code='priceoye', parser_version='priceoye-v1')
+
+    session = RecordingSession(FakeResponse(201, {'id': 60}), FakeResponse(200, {'id': 60, 'status': 'partial'}))
+    extension = build_extension(session)
+    crawler = get_crawler()
+    extension.stats = MemoryStatsCollector(crawler)
+    extension.stats.set_value('vextro/proxy/all_proxies_blocked', 2)
+    crawler.vextro_proxy_pool = ProxyPool(['http://u:secret@10.0.0.1:80'])
+    extension.crawler = crawler
+    extension.spider_opened(spider)
+    extension.spider_closed(spider, reason='finished')
+    finish = session.calls[1][2]['json']
+    assert finish['proxy_stats'][0]['proxy'] == 'http://u:***@10.0.0.1:80'
+    assert 'all_proxies_blocked=2' in finish['error_summary']
+
+    session = RecordingSession(FakeResponse(201, {'id': 61}), FakeResponse(200, {'id': 61, 'status': 'completed'}))
+    extension = build_extension(session)
+    extension.spider_opened(spider)
+    extension.spider_closed(spider, reason='finished')
+    assert 'proxy_stats' not in session.calls[1][2]['json']

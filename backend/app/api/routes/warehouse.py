@@ -48,6 +48,24 @@ class ScrapeRunResponse(BaseModel):
     error_message: str | None
     started_at: datetime
     finished_at: datetime | None
+    spider_name: str | None = None
+    proxy_stats: list[dict[str, Any]] | None = None
+
+
+class ProxyPoolResponse(BaseModel):
+    """The proxy pool as the most recent proxied run saw it."""
+
+    run_id: int | None
+    spider_name: str | None
+    finished_at: datetime | None
+    proxied_runs_last_7_days: int
+    proxies: list[dict[str, Any]]
+    total: int
+    healthy: int
+    requests: int
+    successes: int
+    blocks: int
+    failures: int
 
 
 class WarehouseMetricsResponse(BaseModel):
@@ -92,6 +110,8 @@ def _serialize_scrape_run(run: ScrapeRun) -> dict[str, Any]:
         "error_message": run.error_summary,
         "started_at": run.started_at,
         "finished_at": run.finished_at,
+        "spider_name": run.spider_name,
+        "proxy_stats": run.proxy_stats,
     }
 
 
@@ -207,6 +227,44 @@ def list_scrape_runs(
         _serialize_scrape_run(run)
         for run in db.scalars(stmt).all()
     ]
+
+
+
+def summarize_proxy_pool(run: ScrapeRun | None, proxied_runs_last_7_days: int) -> dict[str, Any]:
+    """Totals for the admin panel from one run's per-proxy numbers."""
+
+    proxies = list(run.proxy_stats or []) if run else []
+    return {
+        "run_id": run.id if run else None,
+        "spider_name": run.spider_name if run else None,
+        "finished_at": run.finished_at if run else None,
+        "proxied_runs_last_7_days": proxied_runs_last_7_days,
+        "proxies": proxies,
+        "total": len(proxies),
+        "healthy": sum(1 for proxy in proxies if proxy.get("state") == "healthy"),
+        "requests": sum(int(proxy.get("requests") or 0) for proxy in proxies),
+        "successes": sum(int(proxy.get("successes") or 0) for proxy in proxies),
+        "blocks": sum(int(proxy.get("blocks") or 0) for proxy in proxies),
+        "failures": sum(int(proxy.get("failures") or 0) for proxy in proxies),
+    }
+
+
+@router.get("/proxy-pool", response_model=ProxyPoolResponse)
+def get_proxy_pool(db: Session = Depends(get_db)) -> dict[str, Any]:
+    """The latest finished run that went out through the proxy pool."""
+
+    proxied = ScrapeRun.proxy_stats.is_not(None)
+    latest = db.scalars(
+        select(ScrapeRun)
+        .where(proxied, ScrapeRun.finished_at.is_not(None))
+        .order_by(ScrapeRun.finished_at.desc())
+        .limit(1)
+    ).first()
+    week_ago = datetime.now(timezone.utc) - timedelta(days=7)
+    recent = db.scalar(
+        select(func.count()).select_from(ScrapeRun).where(proxied, ScrapeRun.started_at >= week_ago)
+    )
+    return summarize_proxy_pool(latest, int(recent or 0))
 
 
 STALE_AFTER_DAYS = 3

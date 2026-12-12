@@ -81,6 +81,7 @@ class ScrapeMonitoringExtension:
             ),
         )
         extension.stats = crawler.stats
+        extension.crawler = crawler
         crawler.signals.connect(extension.spider_opened, signals.spider_opened)
         crawler.signals.connect(extension.item_scraped, signals.item_scraped)
         crawler.signals.connect(extension.item_dropped, signals.item_dropped)
@@ -392,6 +393,12 @@ class ScrapeMonitoringExtension:
             )
         )
 
+    def _proxy_payload(self):
+        """Per-proxy numbers when the run used the proxy pool, else nothing."""
+
+        pool = getattr(getattr(self, 'crawler', None), 'vextro_proxy_pool', None)
+        return {'proxy_stats': pool.stats()} if pool is not None else {}
+
     def spider_closed(self, spider, reason):
         # Pages the store kept refusing with 429/503 after we waited as it
         # asked (rate_limit.py). Named in the summary, so a run that found
@@ -400,6 +407,10 @@ class ScrapeMonitoringExtension:
         rate_limited = stats.get_value('vextro/rate_limited/gave_up', 0) if stats else 0
         if rate_limited:
             self.error_types['rate_limited'] = rate_limited
+        # Requests dropped because every proxy was resting for that store.
+        all_blocked = stats.get_value('vextro/proxy/all_proxies_blocked', 0) if stats else 0
+        if all_blocked:
+            self.error_types['all_proxies_blocked'] = all_blocked
         if self.run_id is None:
             logging.error(
                 'Scrape run could not be finalized because no run ID exists.'
@@ -423,6 +434,7 @@ class ScrapeMonitoringExtension:
                 ),
                 'error_summary': self._error_summary(),
                 **self.counters,
+                **self._proxy_payload(),
             },
         )
         if result is None:

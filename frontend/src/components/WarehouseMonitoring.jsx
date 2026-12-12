@@ -2,11 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import {
   getWarehouseMetrics,
   getScrapeRuns,
+  getProxyPool,
 } from "../services/warehouseService";
+import ProxyPoolPanel from "./ProxyPoolPanel";
 
 export default function WarehouseMonitoring() {
   const [metrics, setMetrics] = useState(null);
   const [scrapeRuns, setScrapeRuns] = useState([]);
+  const [proxyPool, setProxyPool] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -14,12 +17,15 @@ export default function WarehouseMonitoring() {
     setLoading(true);
     setError(null);
     try {
-      const [mRes, rRes] = await Promise.all([
+      const [mRes, rRes, pRes] = await Promise.all([
         getWarehouseMetrics(),
         getScrapeRuns({ limit: 15 }),
+        // An older backend without this route must not hide the rest.
+        getProxyPool().catch(() => null),
       ]);
       setMetrics(mRes);
       setScrapeRuns(rRes || []);
+      setProxyPool(pRes);
     } catch (err) {
       console.error("Failed to load warehouse metrics:", err);
       setError("Unable to connect to Centralized Data Warehouse API.");
@@ -178,6 +184,8 @@ export default function WarehouseMonitoring() {
         })}
       </div>
 
+      <ProxyPoolPanel pool={proxyPool} />
+
       {/* Scrape Run Audit History Log Table */}
       <div className="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">
         <div className="p-5 border-b border-slate-800 flex items-center justify-between">
@@ -198,6 +206,7 @@ export default function WarehouseMonitoring() {
                 <tr>
                   <th className="p-3.5">Run ID</th>
                   <th className="p-3.5">Platform</th>
+                  <th className="p-3.5">Route</th>
                   <th className="p-3.5">Triggered By</th>
                   <th className="p-3.5">Status</th>
                   <th className="p-3.5">Items Scraped</th>
@@ -211,6 +220,9 @@ export default function WarehouseMonitoring() {
                   <tr key={r.id} className="hover:bg-slate-800/40 transition">
                     <td className="p-3.5 font-bold text-white">#{r.id}</td>
                     <td className="p-3.5 font-semibold text-slate-200">{r.platform}</td>
+                    <td className="p-3.5 text-slate-400">
+                      {r.proxy_stats?.length ? `via ${r.proxy_stats.length} proxies` : "direct"}
+                    </td>
                     <td className="p-3.5 text-slate-400">{r.triggered_by}</td>
                     <td className="p-3.5">
                       <span
