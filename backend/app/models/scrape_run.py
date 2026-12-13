@@ -13,6 +13,7 @@ from sqlalchemy import (
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -176,6 +177,12 @@ class ScrapeRun(Base):
     # covered smartphones.
     category: Mapped[str | None] = mapped_column(
         String(50),
+        nullable=True,
+    )
+    # Per-proxy numbers for runs sent through the proxy pool (masked
+    # addresses only). None when the run used this machine's connection.
+    proxy_stats: Mapped[list[dict] | None] = mapped_column(
+        JSONB,
         nullable=True,
     )
     parser_version: Mapped[str] = mapped_column(

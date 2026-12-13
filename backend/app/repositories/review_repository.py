@@ -17,6 +17,23 @@ from app.models.raw_review import RawReview
 DATE_SHIFT_DAYS = 3
 
 
+def product_review_filters(product_id: int, listing_id: int | None, platform_code: str | None) -> list:
+    """WHERE clauses for one product's reviews, optionally of one listing or one store.
+
+    The caller joins ProductListing and ProductVariant. A store is matched by
+    its code (``daraz``), so an unknown code simply finds no reviews.
+    """
+
+    filters = [ProductVariant.canonical_product_id == product_id]
+    if listing_id is not None:
+        filters.append(RawReview.product_listing_id == listing_id)
+    if platform_code is not None:
+        filters.append(
+            RawReview.platform_id.in_(select(Platform.id).where(Platform.code == platform_code))
+        )
+    return filters
+
+
 class ReviewRepository:
     @staticmethod
     def get_listing(
@@ -238,10 +255,9 @@ class ReviewRepository:
         listing_id: int | None,
         offset: int,
         limit: int,
+        platform_code: str | None = None,
     ) -> tuple[list[tuple[RawReview, str]], int]:
-        filters = [ProductVariant.canonical_product_id == product_id]
-        if listing_id is not None:
-            filters.append(RawReview.product_listing_id == listing_id)
+        filters = product_review_filters(product_id, listing_id, platform_code)
 
         base = (
             select(RawReview)
@@ -285,10 +301,9 @@ class ReviewRepository:
         *,
         product_id: int,
         listing_id: int | None,
+        platform_code: str | None = None,
     ) -> tuple[float | None, dict[int, int]]:
-        filters = [ProductVariant.canonical_product_id == product_id]
-        if listing_id is not None:
-            filters.append(RawReview.product_listing_id == listing_id)
+        filters = product_review_filters(product_id, listing_id, platform_code)
 
         statement = (
             select(

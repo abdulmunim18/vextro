@@ -616,3 +616,88 @@ def test_misread_priceoye_rating_is_corrected_in_place(
     assert rows[0].raw_metadata["rating_corrected_from"] == 5
     refreshed = database_session.get(ProductListing, listing.id)
     assert float(refreshed.rating) == 3.0
+
+
+def test_review_reads_can_be_limited_to_one_store(
+    client: TestClient,
+    database_session: Session,
+) -> None:
+    """A product sold on two stores: each store's reviews can be read on
+    their own, so a store with many reviews does not push another store's
+    off the first page. Without platform_code both stores are returned."""
+
+    product, daraz_listing, _seller = create_review_listing(database_session)
+    priceoye = database_session.scalar(select(Platform).where(Platform.code == "priceoye"))
+    priceoye_listing = ProductListing(
+        platform_id=priceoye.id,
+        product_variant_id=daraz_listing.product_variant_id,
+        external_id=unique("priceoye-listing"),
+        title="PriceOye Review Test Listing",
+        product_url="https://priceoye.pk/mobiles/review-test",
+        current_price=Decimal("99000.00"),
+        currency="PKR",
+        is_available=True,
+        raw_payload={},
+    )
+    database_session.add(priceoye_listing)
+    database_session.commit()
+
+    # Review ids are global per store, and other tests here send
+    # build_batch()'s fixed ids; fresh ids keep this test independent.
+    daraz_batch = build_batch(daraz_listing)
+    for review in daraz_batch["reviews"]:
+        if review.get("external_review_id"):
+            review["external_review_id"] = unique("daraz-review")
+    assert client.post(
+        "/api/v1/internal/acquisition/reviews",
+        headers=ingestion_headers(),
+        json=daraz_batch,
+    ).status_code == 200
+    assert client.post(
+        "/api/v1/internal/acquisition/reviews",
+        headers=ingestion_headers(),
+        json={
+            "platform_code": "priceoye",
+            "external_listing_id": priceoye_listing.external_id,
+            "source_url": priceoye_listing.product_url,
+            "reviews": [
+                {
+                    "external_review_id": unique("priceoye-review"),
+                    "reviewer_display_name": "PriceOye Buyer",
+                    "rating": 1,
+                    "review_text": "Phone arrived late but works",
+                    "reviewed_at": "2026-03-10T00:00:00Z",
+                }
+            ],
+        },
+    ).status_code == 200
+
+    url = f"/api/v1/products/{product.id}"
+    both = client.get(f"{url}/reviews").json()
+    assert both["total"] == 4
+
+    daraz = client.get(f"{url}/reviews", params={"platform_code": "daraz"}).json()
+    assert daraz["total"] == 3
+    assert {item["platform_code"] for item in daraz["items"]} == {"daraz"}
+    assert daraz["average_rating"] == 4.0
+    assert daraz["rating_distribution"]["1"] == 0
+
+    only_priceoye = client.get(f"{url}/reviews", params={"platform_code": "priceoye"}).json()
+    assert only_priceoye["total"] == 1
+    assert only_priceoye["rating_distribution"]["1"] == 1
+    assert [item["platform_code"] for item in only_priceoye["items"]] == ["priceoye"]
+
+    analysis_all = client.get(f"{url}/review-analysis").json()
+    analysis_daraz = client.get(f"{url}/review-analysis", params={"platform_code": "daraz"}).json()
+    analysis_priceoye = client.get(f"{url}/review-analysis", params={"platform_code": "priceoye"}).json()
+    assert analysis_all["total_reviews"] == 4
+    assert analysis_daraz["total_reviews"] == 3
+    assert analysis_priceoye["total_reviews"] == 1
+    daraz_ids = {item["id"] for item in daraz["items"]}
+    assert {item["review_id"] for item in analysis_daraz["reviews"]} <= daraz_ids
+    assert analysis_daraz["analyzed_reviews"] + analysis_priceoye["analyzed_reviews"] == analysis_all["analyzed_reviews"]
+
+    unknown = client.get(f"{url}/reviews", params={"platform_code": "no-such-store"})
+    assert unknown.status_code == 200
+    assert unknown.json()["total"] == 0
+    assert client.get(f"{url}/reviews", params={"platform_code": ""}).status_code == 422

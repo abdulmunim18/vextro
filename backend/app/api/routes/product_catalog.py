@@ -309,6 +309,12 @@ def refresh_product_offers(
 def read_product_reviews(
     product_id: int = Path(..., ge=1),
     listing_id: int | None = Query(default=None, ge=1),
+    platform_code: str | None = Query(
+        default=None,
+        min_length=1,
+        max_length=50,
+        description="Only this store's reviews, by platform code (e.g. daraz).",
+    ),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
     database_session: Session = Depends(get_db),
@@ -325,6 +331,7 @@ def read_product_reviews(
         listing_id=listing_id,
         page=page,
         page_size=page_size,
+        platform_code=platform_code,
     )
 
 
@@ -360,6 +367,12 @@ def read_product_review_insights(
 def read_product_review_analysis(
     product_id: int = Path(..., ge=1),
     listing_id: int | None = Query(default=None, ge=1),
+    platform_code: str | None = Query(
+        default=None,
+        min_length=1,
+        max_length=50,
+        description="Only this store's reviews, by platform code (e.g. daraz).",
+    ),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
     database_session: Session = Depends(get_db),
@@ -367,7 +380,7 @@ def read_product_review_analysis(
     """Read persisted suspicion evidence; scores are not fraud labels."""
     return review_analysis_service.product_summary(
         database_session, product_id=product_id, listing_id=listing_id,
-        page=page, page_size=page_size,
+        page=page, page_size=page_size, platform_code=platform_code,
     )
 
 

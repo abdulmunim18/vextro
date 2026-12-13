@@ -19,6 +19,23 @@ from vextro_scraper.normalizers import (
 )
 
 
+# Daraz's guided review form has three boxes and sends the buyer's answers as
+# one text with the box names in it: "Content:good Subcategory:good
+# Depth:good". The names are Daraz's, not the buyer's, so they are removed and
+# the answers kept. Daraz always writes them capitalised; a buyer's lower-case
+# "content:" is left alone.
+DARAZ_REVIEW_FORM_LABEL = re.compile(r'\b(?:Content|Subcategory|Depth)\s*:\s*')
+
+
+def strip_daraz_review_labels(text):
+    """Return review text without Daraz's form labels (None if nothing is left)."""
+
+    if not isinstance(text, str):
+        return text
+    cleaned = ' '.join(DARAZ_REVIEW_FORM_LABEL.sub(' ', text).split())
+    return cleaned or None
+
+
 class DarazParserError(ValueError):
     """A Daraz response could not be parsed as the expected JSON payload."""
 
@@ -858,7 +875,7 @@ class DarazSpider(scrapy.Spider):
                 ),
                 'rating': rating,
                 'review_text': optional_text(
-                    raw_review.get('reviewContent'),
+                    strip_daraz_review_labels(raw_review.get('reviewContent')),
                     max_length=10000,
                 ),
                 'reviewed_at': self._parse_review_date(

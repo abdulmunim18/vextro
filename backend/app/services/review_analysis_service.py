@@ -75,13 +75,16 @@ class ReviewAnalysisService:
             signals=analysis.signals, reasons=analysis.reasons, analyzed_at=analysis.analyzed_at,
         )
 
-    def product_summary(self, session: Session, *, product_id: int, listing_id: int | None, page: int, page_size: int) -> ProductReviewAnalysisResponse:
+    def product_summary(
+        self, session: Session, *, product_id: int, listing_id: int | None, page: int, page_size: int,
+        platform_code: str | None = None,
+    ) -> ProductReviewAnalysisResponse:
         review_repository = ReviewRepository()
         if review_repository.get_product(session, product_id) is None:
             raise HTTPException(status_code=404, detail="Product not found")
         if listing_id is not None and not review_repository.listing_belongs_to_product(session, listing_id=listing_id, product_id=product_id):
             raise HTTPException(status_code=404, detail="Listing not found for this product")
-        rows = self.repository.product_rows(session, product_id, listing_id, VERSION)
+        rows = self.repository.product_rows(session, product_id, listing_id, VERSION, platform_code)
         analyzed = [(review, result) for review, result in rows if result is not None]
         counts = {level: sum(result.suspicion_level == level for _, result in analyzed) for level in ("low", "medium", "high")}
         total = len(analyzed)

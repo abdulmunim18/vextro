@@ -8,6 +8,7 @@ from app.models.product_listing import ProductListing
 from app.models.product_variant import ProductVariant
 from app.models.raw_review import RawReview
 from app.models.review_analysis import ReviewAnalysis
+from app.repositories.review_repository import product_review_filters
 
 
 class ReviewAnalysisRepository:
@@ -45,17 +46,17 @@ class ReviewAnalysisRepository:
         session.execute(statement)
 
     @staticmethod
-    def product_rows(session: Session, product_id: int, listing_id: int | None, version: str) -> list[tuple[RawReview, ReviewAnalysis | None]]:
+    def product_rows(
+        session: Session, product_id: int, listing_id: int | None, version: str, platform_code: str | None = None
+    ) -> list[tuple[RawReview, ReviewAnalysis | None]]:
         statement = (
             select(RawReview, ReviewAnalysis)
             .join(ProductListing, ProductListing.id == RawReview.product_listing_id)
             .join(ProductVariant, ProductVariant.id == ProductListing.product_variant_id)
             .outerjoin(ReviewAnalysis, (ReviewAnalysis.raw_review_id == RawReview.id) & (ReviewAnalysis.analysis_version == version))
-            .where(ProductVariant.canonical_product_id == product_id)
+            .where(*product_review_filters(product_id, listing_id, platform_code))
             .order_by(RawReview.reviewed_at.desc().nulls_last(), RawReview.id.desc())
         )
-        if listing_id is not None:
-            statement = statement.where(RawReview.product_listing_id == listing_id)
         return list(session.execute(statement.execution_options(populate_existing=True)).all())
 
     @staticmethod

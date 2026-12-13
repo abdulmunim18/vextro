@@ -119,8 +119,19 @@ python ..\scripts\restore_drill.py
 - Start the API with `--workers 2` for the demo (see `docs/performance.md`).
 - Install the daily backup task once: `scripts\install-backup-schedule.ps1 -WhatIf`,
   then without `-WhatIf`.
-- Let the scheduler run a full crawl of every store before the demo; the
-  warehouse health score counts listings not seen for 3 days.
+- Proxy rotation (required, R04): copy the proxy list file to the laptop
+  (outside git), create `vextro_scraper\.env` with `PROXY_ENABLED=true` and
+  `PROXY_LIST_FILE=<full path>`, then run
+  `..\backend\.venv\Scripts\python.exe -m vextro_scraper.proxy_check` from
+  `vextro_scraper` on the network used for the demo. Expect
+  `N of N working`. Details and troubleshooting: `docs/proxy-rotation.md`.
+- `SCRAPER_AUTOSTART_WITH_API=true` in `backend\.env` makes every backend
+  start launch the scheduler, which resumes or starts a full crawl at once.
+  To start the API without it for one session, set
+  `$env:SCRAPER_AUTOSTART_WITH_API = "false"` in that terminal first.
+- Let the scheduler run a full crawl of every store before the demo, through
+  the proxies; the warehouse health score counts listings not seen for 3
+  days. Admin > Data Warehouse > Proxy Pool then shows the last proxied run.
 - PriceOye listing ratings stored before 3 Dec show 5.0 (the old spider read
   the whole-star structured rating). The first full PriceOye crawl by the
   scheduler replaces them with the rating the store shows (for example 4.8),

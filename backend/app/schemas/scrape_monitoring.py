@@ -2,6 +2,7 @@
 
 from datetime import datetime
 import json
+import re
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -47,6 +48,31 @@ class ScrapeRunStartInput(BaseModel):
         return profile_for(value).slug
 
 
+_PROXY_PASSWORD = re.compile(r"//([^:/@\s]+):[^@\s]*@")
+
+
+class ProxyStat(BaseModel):
+    """What one proxy did during a run. The address never carries a password."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    id: str = Field(max_length=20)
+    proxy: str = Field(max_length=200)
+    state: Literal["healthy", "resting", "disabled"]
+    requests: int = Field(ge=0)
+    successes: int = Field(ge=0)
+    failures: int = Field(ge=0)
+    blocks: int = Field(ge=0)
+    avg_latency_ms: int | None = Field(default=None, ge=0)
+    blocked_stores: list[str] = Field(default_factory=list, max_length=20)
+
+    @field_validator("proxy")
+    @classmethod
+    def hide_password(cls, value: str) -> str:
+        # The scraper masks it already; a password must still never be stored.
+        return _PROXY_PASSWORD.sub(r"//\1:***@", value)
+
+
 class ScrapeRunFinishInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -66,6 +92,7 @@ class ScrapeRunFinishInput(BaseModel):
     price_changes: int = Field(default=0, ge=0)
     reviews_added: int = Field(default=0, ge=0)
     error_summary: str | None = Field(default=None, max_length=500)
+    proxy_stats: list[ProxyStat] | None = Field(default=None, max_length=50)
 
 
 class ScrapeErrorInput(BaseModel):
@@ -137,6 +164,7 @@ class ScrapeRunResponse(BaseModel):
     price_changes: int
     reviews_added: int
     error_summary: str | None
+    proxy_stats: list[ProxyStat] | None = None
     trigger_type: TriggerType
     parser_version: str
     created_at: datetime

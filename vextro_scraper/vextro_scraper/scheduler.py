@@ -40,6 +40,7 @@ from pathlib import Path
 
 from apscheduler.schedulers.blocking import BlockingScheduler
 
+from vextro_scraper.local_env import load_local_env
 from vextro_scraper.single_instance import (
     SchedulerAlreadyRunningError,
     SingleInstanceLock,
@@ -235,6 +236,24 @@ def _api_is_ready() -> bool:
 
 def _log(message: str) -> None:
     print(f"[SCHEDULER] {message}", flush=True)
+
+
+def _check_proxies() -> None:
+    """Log which proxies work before crawling; never stops the scheduler."""
+
+    if not _environment_flag("PROXY_ENABLED", default=False):
+        return
+    from vextro_scraper import proxy_check
+
+    try:
+        rows = proxy_check.check_pool(proxy_check.project_settings())
+    except Exception as error:  # a bad list must still be visible in the log
+        _log(f"Proxy check failed: {error}")
+        return
+    for line in proxy_check.format_table(rows).splitlines():
+        _log(f"Proxy check: {line}")
+    if not any(row["ok"] for row in rows):
+        _log("No proxy works; store requests will fail until one does.")
 
 
 def _run_spider(spider: str) -> None:
@@ -446,6 +465,9 @@ def build_scheduler(
 def main() -> int:
     """Start the scheduler process, enforcing a single instance."""
 
+    # The spiders it starts inherit these, including the proxy settings.
+    load_local_env()
+
     if not _environment_flag("SCRAPER_ENABLED", default=True):
         _log("SCRAPER_ENABLED is false; the scheduler will not start.")
         return 0
@@ -464,6 +486,7 @@ def main() -> int:
         return 0
 
     try:
+        _check_proxies()
         if "--once" in sys.argv:
             # A full manual run counts as a refresh. A partial one must not
             # replace the record of the last full crawl.

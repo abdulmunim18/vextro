@@ -252,6 +252,7 @@ class ScrapeMonitoringRepository:
         price_changes: int = 0,
         reviews_added: int = 0,
         error_summary: str | None = None,
+        proxy_stats: list[dict] | None = None,
     ) -> None:
         run.status = status
         run.finished_at = datetime.now(UTC)
@@ -266,6 +267,8 @@ class ScrapeMonitoringRepository:
         run.price_changes = max(run.price_changes, price_changes)
         run.reviews_added = max(run.reviews_added, reviews_added)
         run.error_summary = error_summary
+        if proxy_stats is not None:
+            run.proxy_stats = proxy_stats
 
     @staticmethod
     def list_runs(

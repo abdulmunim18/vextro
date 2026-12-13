@@ -27,6 +27,7 @@ ROUTES = [
         {"status": "SUCCESS"},
     ),
     ("POST", "/api/v1/warehouse/maintenance/audit", None),
+    ("GET", "/api/v1/warehouse/proxy-pool", None),
 ]
 
 
@@ -171,3 +172,40 @@ def test_health_score_counts_stale_listings_and_an_idle_scheduler():
 def test_metrics_report_freshness(admin: dict[str, str]):
     health = client.get("/api/v1/warehouse/metrics", headers=admin).json()["data_health"]
     assert {"stale_available_listings_count", "hours_since_scheduler_run", "scheduler_idle"} <= set(health)
+
+
+def test_proxy_pool_shows_the_latest_proxied_run(
+    admin: dict[str, str],
+    database_session: Session,
+) -> None:
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc) + timedelta(days=1)
+    stats = [
+        {"id": "p1", "proxy": "http://u:***@10.0.0.1:80", "state": "healthy", "requests": 10,
+         "successes": 9, "failures": 1, "blocks": 0, "avg_latency_ms": 900, "blocked_stores": []},
+        {"id": "p2", "proxy": "http://10.0.0.2:80", "state": "resting", "requests": 4,
+         "successes": 0, "failures": 0, "blocks": 4, "avg_latency_ms": None, "blocked_stores": ["priceoye.pk"]},
+    ]
+    older = ScrapeRun(platform="priceoye", spider_name="priceoye_tablets", status="completed",
+                      started_at=now - timedelta(hours=2), finished_at=now - timedelta(hours=1),
+                      parser_version="test", proxy_stats=stats[:1])
+    latest = ScrapeRun(platform="priceoye", spider_name="priceoye_smartphones", status="partial",
+                       started_at=now - timedelta(minutes=30), finished_at=now,
+                       parser_version="test", proxy_stats=stats)
+    direct = ScrapeRun(platform="daraz", spider_name="daraz_tvs", status="completed",
+                       started_at=now, finished_at=now + timedelta(minutes=5), parser_version="test")
+    database_session.add_all([older, latest, direct])
+    database_session.commit()
+
+    body = client.get("/api/v1/warehouse/proxy-pool", headers=admin).json()
+    assert body["run_id"] == latest.id
+    assert body["spider_name"] == "priceoye_smartphones"
+    assert (body["total"], body["healthy"], body["requests"], body["successes"]) == (2, 1, 14, 9)
+    assert (body["blocks"], body["failures"]) == (4, 1)
+    assert body["proxies"][1]["blocked_stores"] == ["priceoye.pk"]
+
+    runs = client.get("/api/v1/warehouse/scrape-runs", headers=admin, params={"limit": 100}).json()
+    by_id = {run["id"]: run for run in runs}
+    assert len(by_id[latest.id]["proxy_stats"]) == 2
+    assert by_id[direct.id]["proxy_stats"] is None

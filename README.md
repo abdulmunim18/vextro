@@ -419,10 +419,32 @@ Only one scheduler can run at a time; a second copy exits on its own file
 lock. To keep it running without a terminal, use
 `scripts\install-scheduler-task.ps1` (add `-WhatIf` to see what it would do
 first, or `-Remove` to undo it). PostgreSQL must be started separately. To have the backend start it for you instead, set
-`SCRAPER_AUTOSTART_WITH_API=true` in `backend\.env`. See
+`SCRAPER_AUTOSTART_WITH_API=true` in `backend\.env`; it then starts (or
+resumes) a crawl every time the backend starts. See
 `docs/smartphone-price-sync.md` for the full configuration, the optional
 Windows startup task, and how marketplace prices, history and reviews flow
 through the system.
+
+## Proxy rotation for the scrapers
+
+Store requests can go through a rotating proxy pool. Put the settings in
+`vextro_scraper\.env` (gitignored; template: `vextro_scraper\.env.example`):
+
+```env
+PROXY_ENABLED=true
+PROXY_LIST_FILE=D:/path/to/proxies.txt
+```
+
+Check every proxy and its exit IP before crawling:
+
+```powershell
+cd vextro_scraper
+..\backend\.venv\Scripts\python.exe -m vextro_scraper.proxy_check
+```
+
+Each crawl's per-proxy results appear under Admin > Data Warehouse > Proxy
+Pool. robots.txt is read only when `ROBOTSTXT_OBEY=true`. Full description:
+`docs/proxy-rotation.md`.
 
 # Docker Startup
 

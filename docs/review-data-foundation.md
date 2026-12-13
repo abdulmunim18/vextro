@@ -8,16 +8,16 @@ or seller trust.
 
 | Field | Daraz | PriceOye |
 |---|---|---|
-| Review text | Unavailable to the current collector | Available per visible review record; a missing value is accepted as a rating-only review |
-| Rating | Unavailable to the current collector | Available as 1–5 rendered stars |
-| External review ID | Unavailable/unknown | Unavailable in the rendered review record |
-| Reviewer display name | Visible on product pages, but unsupported by the current collector | Available |
-| Reviewer identifier | Unavailable/unknown | Unavailable |
-| Review date | Visible on product pages, but unsupported by the current collector | Available at day precision |
-| Helpful votes | Unavailable/unknown | Unavailable |
-| Verified purchase | Visible on product pages, but unsupported by the current collector | Available |
+| Review text | Available (`reviewContent` of Daraz's review service, read through the proxy pool since 10 Dec 2026; the form labels "Content:/Subcategory:/Depth:" are removed) | Available per visible review record; a missing value is accepted as a rating-only review |
+| Rating | Available, 1–5 | Available as 1–5 rendered stars |
+| External review ID | Available (`reviewRateId`) | Unavailable in the rendered review record |
+| Reviewer display name | Available, masked by Daraz (`M***i`) | Available |
+| Reviewer identifier | Available (`buyerId`) | Unavailable |
+| Review date | Available at day precision (`boughtDate`) | Available at day precision |
+| Helpful votes | Available (`upVotes`) | Unavailable |
+| Verified purchase | Available (`isPurchased`) | Available |
 | Seller information | Not present in the current category-list collector | Not present on the review record |
-| Product rating/count aggregate | Not collected from the current category response | Available on product and review pages |
+| Product rating/count aggregate | Available per offer (rating and review count), shown per seller in Daraz's box | Available on product and review pages |
 
 This classification was based on the existing spiders and saved scrape output,
 plus inspection of current public marketplace pages on 2026-09-14. PriceOye's
@@ -119,14 +119,22 @@ Authenticated application users can call:
 `GET /api/v1/products/{product_id}/reviews?page=1&page_size=20`
 
 An optional `listing_id` limits the response to one listing that belongs to the
-product. The response includes persisted reviews, total, pagination, arithmetic
+product, and an optional `platform_code` (`daraz`, `priceoye`, ...) to one
+store's reviews; total, average and distribution then describe that store
+only. The product page asks for each store separately, so a store with
+hundreds of reviews cannot push another store's off the first page. The response includes persisted reviews, total, pagination, arithmetic
 average rating, and a 1–5 distribution. It deliberately contains no sentiment,
 fake/genuine/suspicious label, probability, or trust score.
 
 ## Known limitations
 
-- Daraz review extraction is not enabled because no reliable review response is
-  represented in the current collector or fixtures.
+- Daraz reviews are read only through the proxy pool (`docs/proxy-rotation.md`);
+  without proxies Daraz closes its review service to VEXTRO. Daraz masks
+  reviewer names, and its guided review form adds "Content:", "Subcategory:"
+  and "Depth:" to the text, which the spider removes
+  (`scripts/strip_daraz_review_labels.py` repaired the reviews stored before).
+- The product page loads the newest 100 reviews of each store; its counts and
+  review-risk figures cover all of a store's reviews.
 - PriceOye exposes no review/reviewer IDs in the inspected DOM, so fallback
   identity is required. A marketplace edit to the reviewer name, rating or
   text can appear as a new review because no immutable source ID exists (a

@@ -48,7 +48,10 @@ crawl, review-risk and freshness state.
   Jalal, Telemart today) stay at "not enough data".
 - Review integrity inherits the limits of review-risk-v3
   (`docs/review-risk-analysis.md`). It covers only stores whose review text
-  VEXTRO may collect; Daraz review text is excluded by its robots.txt.
+  VEXTRO collects. Daraz review text was not collected before 10 Dec 2026
+  (robots.txt was obeyed). Since then it is read through the proxy pool: the
+  smartphone crawl of 12 Dec 2026 stored 1,314 Daraz reviews, and the product
+  page shows them in Daraz's box with their review-risk results.
 - Freshness measures VEXTRO's own crawl, not the store's behaviour. A store
   VEXTRO has not crawled recently scores lower until the next crawl; this is
   intentional, because old prices and stock are less trustworthy.

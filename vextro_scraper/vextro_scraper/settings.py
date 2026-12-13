@@ -1,5 +1,9 @@
 import os
 
+from vextro_scraper.local_env import load_local_env
+
+# vextro_scraper/.env, so every way of starting a crawl gets the same settings.
+load_local_env()
 
 # Scrapy settings for vextro_scraper project
 #
@@ -21,8 +25,12 @@ ADDONS = {}
 # Crawl responsibly by identifying yourself (and your website) on the user-agent
 #USER_AGENT = "vextro_scraper (+http://www.yourdomain.com)"
 
-# Obey robots.txt rules
-ROBOTSTXT_OBEY = True
+def _env_flag(name: str, default: str) -> bool:
+    return os.getenv(name, default).strip().lower() in {"1", "true", "yes", "on"}
+
+
+# robots.txt is read only when ROBOTSTXT_OBEY=true in the environment.
+ROBOTSTXT_OBEY = _env_flag("ROBOTSTXT_OBEY", "false")
 
 # Concurrency and throttling settings
 #CONCURRENT_REQUESTS = 16
@@ -55,9 +63,41 @@ DOWNLOAD_DELAY = 1
 # 429/503 wait for the store's Retry-After (vextro_scraper/rate_limit.py).
 # It sits after RetryMiddleware (550) so it sees those answers first, and
 # RetryMiddleware no longer retries them at the normal delay.
+#
+# With proxy rotation on, ProxyRotationMiddleware (740) sees a block first
+# and re-sends the request through another proxy; only when every attempt
+# was blocked does RetryAfterMiddleware wait as the store asked.
 DOWNLOADER_MIDDLEWARES = {
     "vextro_scraper.rate_limit.RetryAfterMiddleware": 560,
+    "vextro_scraper.proxy_rotation.ProxyRotationMiddleware": 740,
 }
+
+# Proxy rotation (vextro_scraper/proxy_rotation.py). Off by default: the
+# crawl then uses this machine's own connection as before.
+PROXY_ENABLED = _env_flag("PROXY_ENABLED", "false")
+# http://user:pass@host:port, comma separated, and/or a file with one per line.
+PROXY_LIST = os.getenv("PROXY_LIST", "")
+PROXY_LIST_FILE = os.getenv("PROXY_LIST_FILE", "")
+PROXY_STRATEGY = os.getenv("PROXY_STRATEGY", "round_robin")
+# Also use this machine's own connection as one member of the pool.
+PROXY_INCLUDE_DIRECT = _env_flag("PROXY_INCLUDE_DIRECT", "false")
+# Delay and concurrency apply per (store, proxy), so more proxies crawl faster.
+PROXY_SLOT_PER_PROXY = _env_flag("PROXY_SLOT_PER_PROXY", "true")
+PROXY_BLOCK_STATUSES = os.getenv("PROXY_BLOCK_STATUSES", "403,429,503")
+# Text in the URL or the start of an HTML page that means "anti-bot page".
+# Daraz serves its challenge with HTTP 200 under /_____tmd_____/punish.
+PROXY_BLOCK_MARKERS = os.getenv("PROXY_BLOCK_MARKERS", "punish,waf_block,_____tmd_____")
+PROXY_MAX_ATTEMPTS = int(os.getenv("PROXY_MAX_ATTEMPTS", "5"))
+PROXY_COOLDOWN_BASE = float(os.getenv("PROXY_COOLDOWN_BASE", "30"))
+PROXY_COOLDOWN_MAX = float(os.getenv("PROXY_COOLDOWN_MAX", "600"))
+PROXY_MAX_WAIT = float(os.getenv("PROXY_MAX_WAIT", "300"))
+# Seconds a request through a proxy may take before the next proxy is tried.
+PROXY_DOWNLOAD_TIMEOUT = float(os.getenv("PROXY_DOWNLOAD_TIMEOUT", "40"))
+USER_AGENT_ROTATION = _env_flag("USER_AGENT_ROTATION", "true")
+# python -m vextro_scraper.proxy_check asks this IP echo service through
+# every proxy; the scheduler does the same when it starts.
+PROXY_CHECK_URL = os.getenv("PROXY_CHECK_URL", "https://icanhazip.com/")
+PROXY_CHECK_TIMEOUT = float(os.getenv("PROXY_CHECK_TIMEOUT", "15"))
 RETRY_HTTP_CODES = [500, 502, 504, 522, 524, 408]
 RATE_LIMIT_MAX_RETRIES = 3
 RATE_LIMIT_DEFAULT_WAIT = 60
